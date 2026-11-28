@@ -787,7 +787,7 @@ Application dependencies added later (React, Vite, the HTTP server, Vitest, Type
 
 ## 13. Sources
 
-- `references/Final Project Proposal.pdf` (pp. 2–3) and `references/948_final_project_guide-slides (2).pdf` (slides 2–4, 6–9, 11–18). These are outside the repository and must not be copied in.
+- `references/Final Project Proposal.pdf` (pp. 2–3) and `references/948_final_project_guide-slides (2).pdf` (slides 2–4, 6–9, 11–18). Both are kept in `references/` in the repository (added 2026-11-28; the course materials are public).
 - `EVALUATION.md`: upstream investigation, experiments E1–E13, alternatives, and decisions.
 - JSON Resume schema 1.11.0 `SPEC.md` / `DECISIONS.md` (inline Markdown, #600; deprecated `projects.description`, #296; entry skill references, #313).
 - resumed: https://github.com/rbardini/resumed · Even: https://github.com/rbardini/jsonresume-theme-even

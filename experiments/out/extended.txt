@@ -1,0 +1,22 @@
+--- page 1 ---
+Sample Candidate
+sample@example.com
+EXPERIENCE
+Research Intern May 2025 – Aug 2025Northwind Lab · Sample City
+Documented access review findings for the team.
+Reviewed alert patterns to identify suspicious requests.
+Software Intern May 2024 – Aug 2024
+Harbor Studio
+Added regression tests for data validation.
+PROJECTS
+Synthetic Project Beta
+Project summary text.
+PROJECT-B-1 second project first bullet.
+PROJECT-B-2 second project second bullet.
+Synthetic Project Alpha
+PROJECT-A-1 alpha only bullet.
+EDUCATION
+Sample UniversityBS · Computer Science
+SKILLS
+Zeta Skill zk1 · zk2
+Alpha Skill

@@ -1,0 +1,22 @@
+{
+  "name": "exp",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@jsonresume/schema": "1.11.0",
+    "jsonresume-theme-even": "0.27.0",
+    "jsonresume-theme-jake-technical": "0.2.2",
+    "pdfjs-dist": "6.5.438",
+    "playwright-core": "1.65.1",
+    "puppeteer": "25.18.1",
+    "resumed": "7.1.0"
+  }
+}

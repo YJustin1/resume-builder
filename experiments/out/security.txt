@@ -1,0 +1,11 @@
+--- page 1 ---
+Sample Candidate
+sample@example.com
+EXPERIENCE
+Research Intern May 2025 – Aug 2025
+Northwind Lab · Sample City
+Documented access review findings for the team.
+Reviewed alert patterns to identify suspicious requests.
+Software Intern May 2024 – Aug 2024
+Harbor Studio
+Added regression tests for data validation.

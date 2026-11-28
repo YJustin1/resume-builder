@@ -1,0 +1,8 @@
+--- page 1 ---
+Sample Candidate
+PROJECTS
+P1
+SUMMARY-FIELD-TEXT
+P1-H1
+P2
+DESCRIPTION-FIELD-TEXT

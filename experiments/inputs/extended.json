@@ -1,0 +1,63 @@
+{
+  "basics": {
+    "name": "Sample Candidate",
+    "email": "sample@example.com"
+  },
+  "work": [
+    {
+      "name": "Northwind Lab",
+      "position": "Research Intern",
+      "location": "Sample City",
+      "startDate": "2025-05-01",
+      "endDate": "2025-08-01",
+      "highlights": [
+        "Documented access review findings for the team.",
+        "Reviewed alert patterns to identify suspicious requests."
+      ]
+    },
+    {
+      "name": "Harbor Studio",
+      "position": "Software Intern",
+      "startDate": "2024-05-01",
+      "endDate": "2024-08-01",
+      "highlights": [
+        "Added regression tests for data validation."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Synthetic Project Beta",
+      "description": "Project summary text.",
+      "highlights": [
+        "PROJECT-B-1 second project first bullet.",
+        "PROJECT-B-2 second project second bullet."
+      ]
+    },
+    {
+      "name": "Synthetic Project Alpha",
+      "highlights": [
+        "PROJECT-A-1 alpha only bullet."
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Zeta Skill",
+      "keywords": [
+        "zk1",
+        "zk2"
+      ]
+    },
+    {
+      "name": "Alpha Skill"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Sample University",
+      "area": "Computer Science",
+      "studyType": "BS"
+    }
+  ]
+}

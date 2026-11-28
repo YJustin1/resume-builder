@@ -1,0 +1,8 @@
+--- page 1 ---
+Sample Candidate
+Work Intern
+Northwind Lab
+Image alt text here.
+Script click link.
+Data d link.
+Web site link.

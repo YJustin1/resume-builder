@@ -1,0 +1,16 @@
+{
+  "basics": {
+    "name": "Sample Candidate"
+  },
+  "work": [
+    {
+      "name": "Northwind Lab",
+      "position": "Research Intern",
+      "highlights": [
+        "Reviewed <script>alert(1)</script> tags & input.",
+        "Used **double asterisks** and `backticks` literally.",
+        "Linked [text](https://example.com) here."
+      ]
+    }
+  ]
+}

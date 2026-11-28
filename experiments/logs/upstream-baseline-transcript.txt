@@ -1,0 +1,16 @@
+# E8 output: scripts/upstream-baseline.sh against the upstream dev server
+# Upstream: https://github.com/jsonresume/jsonresume.org @ 7d482856f107515a5e7fcc6b1952c76bdab4aef8
+# Run 2026-11-24 from a scratch clone, Node v24.22.3, pnpm 8.15.9, `pnpm --filter app dev` on port 5199 (in-memory PGlite).
+signup:   200
+session:  {"id":"11b0a1f3-ced2-44e4-8af9-945abfb21e68","username":"samplecandidate","email":"sample@example.com","emailVerified":false,"github":null}
+save base:200
+variant security: {"slug":"security","name":"Security","jobId":null,"path":"/@samplecandidate/security","updatedAt":"2026-11-24T20:27:52.3
+variant cloud:    {"slug":"cloud","name":"Cloud","jobId":null,"path":"/@samplecandidate/cloud","updatedAt":"2026-11-24T20:27:52.338Z","res
+save security with corrected wording: 200
+security highlight now: ['Investigated suspicious requests using alert telemetry.']
+cloud highlight now: ['Reviewed alert patterns to identify suspicious requests.']
+base highlight now: ['Reviewed alert patterns to identify suspicious requests.']
+save base with corrected wording: 200
+cloud after base corrected: ['Reviewed alert patterns to identify suspicious requests.']
+delete base work entry used by variants -> save base with work []: 200
+cloud still has: [{'name': 'Northwind Lab', 'position': 'Research Intern', 'highlights': ['Reviewed alert patterns to identify suspicious requests.']}]

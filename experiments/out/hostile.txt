@@ -1,0 +1,8 @@
+--- page 1 ---
+Sample Candidate
+EXPERIENCE
+Research Intern
+Northwind Lab
+Reviewed <script>alert(1)</script> tags & input.
+Used double asterisks and backticks literally.
+Linked text here.

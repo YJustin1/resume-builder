@@ -16,3 +16,6 @@ out/
 .env
 .env.*
 .DS_Store
+
+# Experiment outputs are evidence for EVALUATION.md; keep them
+!experiments/out/
