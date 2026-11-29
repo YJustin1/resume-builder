@@ -1,0 +1,107 @@
+{
+  "case": "T28",
+  "spec": "SPEC §3.6 (D23–D25)",
+  "status": "hand-written from SPEC §3.6 before the theme was implemented; pending owner approval",
+  "convention": "Each document is rendered with the theme's render() directly unless a step says export. 'text' means the textContent of <body> (elements are not separated by added spaces, and CSS-generated separators are not part of it); checks on it are substring and order checks only. 'topLevelItems' means the normalized text of every <li> with no <li> ancestor, in document order.",
+  "base": {
+    "basics": { "name": "Sample Candidate" },
+    "work": [
+      {
+        "name": "Northwind Lab",
+        "position": "Research Intern",
+        "startDate": "2025-05-01",
+        "endDate": "2025-08-01",
+        "highlights": ["Documented access review findings for the team."]
+      }
+    ]
+  },
+  "determinism": "render(base) called twice returns identical strings",
+  "structure": {
+    "elementCounts": { "script": 0, "link": 0, "style": 1, "title": 1 },
+    "title": "Sample Candidate",
+    "lang": "en"
+  },
+  "dates": [
+    { "startDate": "2025-05-01", "endDate": "2025-08-01", "printed": "May 2025 – Aug 2025" },
+    { "startDate": "2024", "endDate": "2025-05", "printed": "2024 – May 2025" },
+    { "startDate": "2024-01-15", "printed": "Jan 2024 – Present" },
+    { "endDate": "2023-12", "printed": "Dec 2023" },
+    { "startDate": "2021-12", "endDate": "2022", "printed": "Dec 2021 – 2022" },
+    { "printed": null, "note": "no dates: no date text, and no '–' or 'Present' anywhere in the entry" }
+  ],
+  "contacts": [
+    {
+      "basics": { "name": "Sample Candidate", "phone": "+1 512 555 0100", "email": "sample@example.com", "url": "https://portfolio.sample.dev/" },
+      "items": ["+1 512 555 0100", "sample@example.com", "portfolio.sample.dev"],
+      "hrefs": ["tel:+15125550100", "mailto:sample@example.com", "https://portfolio.sample.dev/"]
+    },
+    {
+      "basics": { "name": "Sample Candidate", "url": "http://example.com/a/" },
+      "items": ["example.com/a"],
+      "hrefs": ["http://example.com/a/"]
+    },
+    {
+      "basics": { "name": "Sample Candidate", "phone": "(512) 555-0100" },
+      "items": ["(512) 555-0100"],
+      "hrefs": ["tel:5125550100"]
+    },
+    {
+      "basics": { "name": "Sample Candidate" },
+      "items": [],
+      "hrefs": [],
+      "note": "no contact list at all"
+    }
+  ],
+  "label": {
+    "basics": { "name": "Sample Candidate", "label": "Software Engineer", "email": "sample@example.com" },
+    "textOrder": ["Sample Candidate", "Software Engineer", "sample@example.com"]
+  },
+  "education": [
+    { "item": { "institution": "Sample University", "studyType": "BS", "area": "Computer Science" }, "degree": "BS in Computer Science" },
+    { "item": { "institution": "Sample University", "studyType": "BS" }, "degree": "BS" },
+    { "item": { "institution": "Sample University", "area": "Computer Science" }, "degree": "Computer Science" },
+    { "item": { "institution": "Sample University" }, "degree": null }
+  ],
+  "skills": {
+    "skills": [
+      { "name": "TypeScript", "keywords": ["Node.js", "React"] },
+      { "name": "SQL", "level": "Intermediate" }
+    ],
+    "topLevelItemsAfterHighlights": ["Node.js", "React"],
+    "skillNamesInOrder": ["TypeScript", "SQL"],
+    "absentText": ["Intermediate"],
+    "note": "the ', ' between keywords is CSS-generated, so it is not in the HTML text; the printed PDF line reads 'TypeScript: Node.js, React'"
+  },
+  "sectionOrder": {
+    "document": "sections.platform.expected.json",
+    "headings": ["Education", "Experience", "Projects", "Technical Skills"]
+  },
+  "emptySections": {
+    "document": "base",
+    "absentHeadings": ["Education", "Projects", "Technical Skills"],
+    "presentHeadings": ["Experience"]
+  },
+  "escaping": {
+    "value": "<b>x</b> & \"q\"",
+    "fields": ["basics.label", "work[0].name", "work[0].position", "work[0].location", "skills[0].keywords[0]"],
+    "expect": "the value appears literally in 'text' once per field, and the HTML contains no <b> element"
+  },
+  "highlights": [
+    { "text": "- shipped feature", "topLevelItems": ["shipped feature"], "nestedListInsideItem": true },
+    { "text": "**shipped** feature", "topLevelItems": ["shipped feature"], "itemContainsElement": "strong" }
+  ],
+  "topLevelItemOrder": {
+    "document": "sections.platform.expected.json",
+    "expect": "contacts (email), then work highlights, then project highlights, then skill keywords"
+  },
+  "offline": {
+    "export": "r-security from primary.input.json",
+    "chromeArgs": ["--proxy-server=127.0.0.1:<dead proxy port>", "--proxy-bypass-list=<-loopback>"],
+    "expect": "export 200 and the proxy receives zero requests"
+  },
+  "fonts": {
+    "export": "r-security from primary.input.json",
+    "pdfFontNames": ["LMRoman10-Bold", "LMRoman10-Italic", "LMRoman10-Regular", "LMRomanCaps10-Regular"],
+    "note": "pdf.js font names with the six-letter subset prefix removed, sorted; exactly this set"
+  }
+}

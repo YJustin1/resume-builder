@@ -8,6 +8,7 @@ These fixtures contain no real candidate data. Expected files are written by han
 |---|---|
 | `primary.input.json`, `security.expected.json`, `engineering.expected.json`, `deletion.expected.json`, `overflow.input.json` | Original set (approved by owner before v2) |
 | `security.pdf.expected.json`, `overflow.pdf.expected.json` | Original set, plus additive v2 fields (see change log) |
+| `theme.expected.json` (T28) | New for D23 — hand-written from SPEC §3.6 before the theme existed; **pending owner approval** |
 | `overflow.expected.json`, `first-run.expected.json`, `primary-mutations.expected.json`, `shared-edit.*`, `sections.*`, `sections-mutations.expected.json`, `deletion-more.expected.json`, `invalid-configs.json`, `text-handling.expected.json` | New in v2 — **approved by owner (2026-11-24)** |
 
 ## Input format (`*.input.json`)
@@ -31,7 +32,7 @@ Experience and project IDs share one namespace (one `entries` table in the datab
 - `shared-edit.input.json` and `shared-edit.expected.json` (T21): the three-resume shared correction (Security and Cloud share v11; Engineering uses v12). Before and after exports, the expected impact set, and the baseline comparison counts.
 - `sections.input.json`, `sections.platform.expected.json`, `sections.data.expected.json` (T18): Work, Projects, Skills and Education mapping with different per-resume selection and order. `sections-mutations.expected.json` (T19a–c) covers skill propagation, per-resume skill order, and section omission.
 - `overflow.expected.json` (T12 JSON oracle): the header fields were typed by hand, and `highlights` is the independently written `orderedBullets` list of `overflow.pdf.expected.json`.
-- `security.pdf.expected.json` (T11), `overflow.pdf.expected.json` (T12), `sections.pdf.expected.json` (T23): text oracles against the actual PDF bytes (SPEC §7.3). `orderedSequence` interleaves headers and bullets and is checked in position-sorted reading order. It encodes the chosen theme's fixed section order (Even 0.27.0: Work, Education, Projects, Skills); changing the theme requires owner review of this field. `overflowWarning` is the expected value of the page-count warning.
+- `security.pdf.expected.json` (T11), `overflow.pdf.expected.json` (T12), `sections.pdf.expected.json` (T23): text oracles against the actual PDF bytes (SPEC §7.3). `orderedSequence` interleaves headers and bullets and is checked in position-sorted reading order. It encodes the chosen theme's fixed section order (Jake-style theme, D23: Education, Experience, Projects, Technical Skills; Even 0.27.0 was Work, Education, Projects, Skills); changing the theme requires owner review of this field. `overflowWarning` is the expected value of the page-count warning.
 - `first-run.expected.json` (T27): first run from an empty database (no profile), impact across profile creation.
 - `text-handling.expected.json` (T16, T16b): HTML-like text is escaped, while inline Markdown is interpreted by the theme (a documented limitation); T26 covers the URL/link/asset policy (SPEC §3.5): Markdown images (including nested-bracket forms) rejected on write, unsafe link schemes neutralized, and runtime refusal (`CONTENT_POLICY_VIOLATION`) of an image that bypassed validation.
 - `<case>.pdf.text.txt` (T11, T12, T23; created in Phase 3): owner-reviewed full-text goldens (SPEC §7.3, "Approved full-text check"). These are an explicit, documented exception: they start from real output but are reviewed segment by segment against the independent expected JSON. Each carries an approval line.
@@ -57,3 +58,4 @@ Experience and project IDs share one namespace (one `entries` table in the datab
   - a new `theme.expected.json` (T28) is added.
 
   No JSON oracle changes. Until Phase 4b lands, the files above remain the Even versions.
+- **D23 applied (2026-11-28):** `sections.pdf.expected.json` `orderedSequence` moved `Sample University` first, and its `theme` note now names the Jake-style theme; no other value changed. Added `theme.expected.json` (T28), written by hand from SPEC §3.6 before any theme code existed, and pending owner approval. The `.pdf.text.txt` goldens are regenerated in a later commit.
