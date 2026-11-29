@@ -240,13 +240,13 @@ export function useSharedSave() {
         n > 0 ? (
           <>
             <p>
-              Saving this edit to <strong>{label}</strong> changes the export of {n === 1 ? 'this saved resume' : `these ${n} saved resumes`}:
+              Saving this edit to <strong>{label}</strong> changes what {n === 1 ? 'this saved resume prints' : `these ${n} saved resumes print`}:
             </p>
             <ResumeList resumes={affectedResumes} />
           </>
         ) : (
           <p>
-            No saved resume’s export changes: no saved resume uses <strong>{label}</strong> in a way this edit affects. Resumes that select it later will use the new value.
+            No saved resume prints anything different: none uses <strong>{label}</strong> in a way this edit affects. Resumes that select it later will use the new value.
           </p>
         ),
         [{ value: 'save', label: n > 0 ? `Save and update ${n === 1 ? '1 resume' : `${n} resumes`}` : 'Save', primary: true }],

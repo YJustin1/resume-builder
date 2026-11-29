@@ -263,40 +263,45 @@ export function createApp(lib: Library, options: AppOptions = {}): Hono {
   return app;
 }
 
-/** Nested library for the editor and picker, with per-record usage counts. */
+/** Nested library for the editor and picker, with per-record usage (count and resume IDs). */
 function libraryView(lib: Library) {
   const snap = lib.snapshot();
   const configs = [...snap.resumes.values()];
   const bullets = configs.flatMap((r) => [...r.experiences, ...r.projects].flatMap((s) => s.bullets.map((b) => ({ r: r.id, ...b }))));
-  const count = (ids: string[]) => new Set(ids).size;
+  // Per record: the IDs of the saved resumes that use it (`usedBy`, so the UI
+  // can name them) and their number (`usage`).
+  const users = (ids: string[]) => {
+    const usedBy = [...new Set(ids)].sort();
+    return { usage: usedBy.length, usedBy };
+  };
   const usage = {
     entry: (id: string) =>
-      count(configs.filter((r) => r.experiences.some((s) => s.experienceId === id) || r.projects.some((s) => s.projectId === id)).map((r) => r.id)),
-    accomplishment: (id: string) => count(bullets.filter((b) => b.accomplishmentId === id).map((b) => b.r)),
-    variant: (id: string) => count(bullets.filter((b) => b.variantId === id).map((b) => b.r)),
-    skill: (id: string) => count(configs.filter((r) => r.skills.includes(id)).map((r) => r.id)),
+      users(configs.filter((r) => r.experiences.some((s) => s.experienceId === id) || r.projects.some((s) => s.projectId === id)).map((r) => r.id)),
+    accomplishment: (id: string) => users(bullets.filter((b) => b.accomplishmentId === id).map((b) => b.r)),
+    variant: (id: string) => users(bullets.filter((b) => b.variantId === id).map((b) => b.r)),
+    skill: (id: string) => users(configs.filter((r) => r.skills.includes(id)).map((r) => r.id)),
   };
   const entryView = (kind: EntryKind) =>
     [...snap.entries.values()]
       .filter((e) => e.kind === kind)
       .map((e) => ({
         ...e,
-        usage: usage.entry(e.id),
+        ...usage.entry(e.id),
         accomplishments: [...snap.accomplishments.values()]
           .filter((a) => a.entryId === e.id)
           .map((a) => ({
             ...a,
-            usage: usage.accomplishment(a.id),
+            ...usage.accomplishment(a.id),
             variants: [...snap.variants.values()]
               .filter((v) => v.accomplishmentId === a.id)
-              .map((v) => ({ ...v, usage: usage.variant(v.id) })),
+              .map((v) => ({ ...v, ...usage.variant(v.id) })),
           })),
       }));
   return {
     profile: snap.profile,
     experiences: entryView('work'),
     projects: entryView('project'),
-    skills: [...snap.skills.values()].map((s) => ({ ...s, usage: usage.skill(s.id) })),
+    skills: [...snap.skills.values()].map((s) => ({ ...s, ...usage.skill(s.id) })),
     resumes: lib.listResumes(),
   };
 }

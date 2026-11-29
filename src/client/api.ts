@@ -7,17 +7,25 @@ export type { Entry, EntryKind, Profile, ResumeConfiguration, ResumeSummary };
 
 export interface VariantView extends Variant {
   usage: number;
+  /** IDs of the saved resumes that use this record (sorted). */
+  usedBy: string[];
 }
 export interface AccomplishmentView extends Accomplishment {
   usage: number;
+  /** IDs of the saved resumes that use this record (sorted). */
+  usedBy: string[];
   variants: VariantView[];
 }
 export interface EntryView extends Entry {
   usage: number;
+  /** IDs of the saved resumes that use this record (sorted). */
+  usedBy: string[];
   accomplishments: AccomplishmentView[];
 }
 export interface SkillView extends Skill {
   usage: number;
+  /** IDs of the saved resumes that use this record (sorted). */
+  usedBy: string[];
 }
 export interface LibraryData {
   profile: Profile | null;

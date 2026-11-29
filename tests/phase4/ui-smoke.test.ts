@@ -175,7 +175,7 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     await replaceText('Level', 'Advanced');
     await button('Save').click();
     await page.waitForSelector('dialog[open]');
-    expect(await page.$eval('dialog[open]', (d) => (d as HTMLElement).innerText)).toContain('No saved resume’s export changes');
+    expect(await page.$eval('dialog[open]', (d) => (d as HTMLElement).innerText)).toContain('No saved resume prints anything different');
     await button('Cancel').click();
     expect(lib.listSkills()[0]!.level).toBeUndefined();
     await button('Save').click();

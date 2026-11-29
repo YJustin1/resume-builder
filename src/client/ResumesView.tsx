@@ -3,7 +3,7 @@
 // local to the draft until Save, and Save affects only this resume.
 
 import { useEffect, useRef, useState } from 'react';
-import { api, type EntryView, type LibraryData, type PdfExport, type ResumeConfiguration } from './api.ts';
+import { api, type EntryView, type LibraryData, type PdfExport, type ResumeConfiguration, type ResumeSummary, type VariantView } from './api.ts';
 import {
   addBullet,
   addEntry,
@@ -54,7 +54,15 @@ function MoveButtons({ label, index, count, onMove }: { label: string; index: nu
 
 // ---------------------------------------------------------------- bullets and entries
 
-function AddBullet({ entry, selection, onAdd }: { entry: EntryView; selection: SelectionDraft; onAdd: (accomplishmentId: string, variantId: string) => void }) {
+/** Names of the other saved resumes that print this wording (the reference model, made visible). */
+const alsoIn = (v: VariantView, resumeId: string, resumes: ResumeSummary[]) => resumes.filter((r) => r.id !== resumeId && v.usedBy.includes(r.id)).map((r) => r.name);
+const optionText = (v: VariantView, resumeId: string, resumes: ResumeSummary[]) => {
+  const others = alsoIn(v, resumeId, resumes);
+  return others.length > 0 ? `${v.text} — also in ${others.join(', ')}` : v.text;
+};
+
+function AddBullet(props: { entry: EntryView; selection: SelectionDraft; resumeId: string; resumes: ResumeSummary[]; onAdd: (accomplishmentId: string, variantId: string) => void }) {
+  const { entry, selection, onAdd } = props;
   const [accomplishmentId, setAccomplishmentId] = useState('');
   const [variantId, setVariantId] = useState('');
   const addable = addableAccomplishments(entry, selection);
@@ -96,7 +104,7 @@ function AddBullet({ entry, selection, onAdd }: { entry: EntryView; selection: S
             <option value="">Choose a wording…</option>
             {chosen.variants.map((v) => (
               <option key={v.id} value={v.id}>
-                {v.text}
+                {optionText(v, props.resumeId, props.resumes)}
               </option>
             ))}
           </select>
@@ -119,7 +127,7 @@ function AddBullet({ entry, selection, onAdd }: { entry: EntryView; selection: S
   );
 }
 
-function SectionEditor({ library, sectionKey, draft, setDraft }: { library: LibraryData; sectionKey: SectionKey; draft: Draft; setDraft: (d: Draft) => void }) {
+function SectionEditor({ library, sectionKey, resumeId, draft, setDraft }: { library: LibraryData; sectionKey: SectionKey; resumeId: string; draft: Draft; setDraft: (d: Draft) => void }) {
   const [toAdd, setToAdd] = useState('');
   const entries = entriesFor(library, sectionKey);
   const selections = draft[sectionKey];
@@ -132,7 +140,13 @@ function SectionEditor({ library, sectionKey, draft, setDraft }: { library: Libr
       {selections.length === 0 && (
         <p className="blank">
           No {sectionKey === 'work' ? 'work entries' : 'projects'} selected.{' '}
-          {entries.length === 0 ? `Create one in the Library first.` : `Choose one below and press “Add ${noun}”.`}
+          {entries.length === 0 ? (
+            <>
+              <a href="#/library">Create one in the Library</a> first.
+            </>
+          ) : (
+            `Choose one below and press “Add ${noun}”.`
+          )}
         </p>
       )}
       <ol className="selections">
@@ -163,7 +177,12 @@ function SectionEditor({ library, sectionKey, draft, setDraft }: { library: Libr
                       <div className="bullet-body">
                       {/* The printed text, wrapped in full; the select below only switches it (a select is as wide as its longest option). */}
                       {chosen ? (
-                        <p className="bullet-text">{chosen.text}</p>
+                        <p className="bullet-text">
+                          {chosen.text}
+                          {alsoIn(chosen, resumeId, library.resumes).length > 0 && (
+                            <span className="also"> Same wording in {alsoIn(chosen, resumeId, library.resumes).join(', ')}.</span>
+                          )}
+                        </p>
                       ) : (
                         <p className="bullet-text missing">{stale ? 'The chosen wording was deleted. Choose another below.' : 'No wording chosen yet. Choose one below.'}</p>
                       )}
@@ -188,7 +207,7 @@ function SectionEditor({ library, sectionKey, draft, setDraft }: { library: Libr
                           )}
                           {(a?.variants ?? []).map((v) => (
                             <option key={v.id} value={v.id}>
-                              {v.text}
+                              {optionText(v, resumeId, library.resumes)}
                             </option>
                           ))}
                         </select>
@@ -204,7 +223,7 @@ function SectionEditor({ library, sectionKey, draft, setDraft }: { library: Libr
                   );
                 })}
               </ol>
-              {entry && <AddBullet entry={entry} selection={sel} onAdd={(aid, vid) => setDraft(addBullet(draft, sectionKey, i, aid, vid))} />}
+              {entry && <AddBullet entry={entry} selection={sel} resumeId={resumeId} resumes={library.resumes} onAdd={(aid, vid) => setDraft(addBullet(draft, sectionKey, i, aid, vid))} />}
             </li>
           );
         })}
@@ -246,7 +265,17 @@ function SkillsEditor({ library, draft, setDraft }: { library: LibraryData; draf
   return (
     <section aria-labelledby="sel-skills">
       <h3 id="sel-skills">Skills</h3>
-      {draft.skills.length === 0 && <p className="blank">No skills selected.{library.skills.length === 0 ? ' Create one in the Library first.' : ''}</p>}
+      {draft.skills.length === 0 && (
+        <p className="blank">
+          No skills selected.
+          {library.skills.length === 0 && (
+            <>
+              {' '}
+              <a href="#/library">Create one in the Library</a> first.
+            </>
+          )}
+        </p>
+      )}
       <ol className="selections">
         {draft.skills.map((id, i) => {
           const name = library.skills.find((s) => s.id === id)?.name ?? `Missing skill ${id}`;
@@ -612,8 +641,8 @@ export function ResumesView(props: {
                 </button>
               </span>
             </div>
-            <SectionEditor library={library} sectionKey="work" draft={draft} setDraft={setDraft} />
-            <SectionEditor library={library} sectionKey="projects" draft={draft} setDraft={setDraft} />
+            <SectionEditor library={library} sectionKey="work" resumeId={saved.id} draft={draft} setDraft={setDraft} />
+            <SectionEditor library={library} sectionKey="projects" resumeId={saved.id} draft={draft} setDraft={setDraft} />
             <SkillsEditor library={library} draft={draft} setDraft={setDraft} />
             {/* Remounted per resume and per library version: no preview or result outlives the state that produced it (review, 6). */}
             <OutputPanel key={`${saved.id}:${props.libraryVersion}`} id={saved.id} dirty={dirty} profileMissing={library.profile === null} active={props.active} onBusy={setOutputBusy} />

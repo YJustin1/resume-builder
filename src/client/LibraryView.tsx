@@ -3,8 +3,8 @@
 // impact prompt; facts and tags are internal and save directly; deletes are
 // checked against every saved resume.
 
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { api, type AccomplishmentView, type EntryKind, type EntryView, type LibraryData, type Profile, type SkillView, type VariantView } from './api.ts';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { api, type AccomplishmentView, type EntryKind, type EntryView, type LibraryData, type Profile, type ResumeSummary, type SkillView, type VariantView } from './api.ts';
 import {
   createBody,
   LibraryVersion,
@@ -163,8 +163,25 @@ function AddRecord(props: { label: string; fields: FieldDef[]; create: (body: Re
   );
 }
 
-function Usage({ n }: { n: number }) {
-  return <span className={n > 0 ? 'usage used' : 'usage'}>{n > 0 ? `Used by ${n} ${n === 1 ? 'resume' : 'resumes'}` : 'Unused'}</span>;
+/** The saved resumes, so usage chips can name them. */
+const ResumeNames = createContext<ResumeSummary[]>([]);
+
+/**
+ * Names the saved resumes that use a record (PRODUCT principle 2: name
+ * exactly which resumes), in the resume list's order. Past three names it
+ * shows two and a count; the full list is in the title.
+ */
+function Usage({ ids }: { ids: string[] }) {
+  const resumes = useContext(ResumeNames);
+  if (ids.length === 0) return <span className="usage">Unused</span>;
+  const names = resumes.filter((r) => ids.includes(r.id)).map((r) => r.name);
+  if (names.length < ids.length) return <span className="usage used">Used by {ids.length} {ids.length === 1 ? 'resume' : 'resumes'}</span>;
+  const shown = names.length > 3 ? `${names.slice(0, 2).join(', ')} +${names.length - 2}` : names.join(', ');
+  return (
+    <span className="usage used" title={`Used by ${names.join(', ')}`}>
+      Used by {shown}
+    </span>
+  );
 }
 
 /** Edit and Delete controls plus the edit form and any problem, for one shared record. */
@@ -176,6 +193,8 @@ function RecordControls(props: {
   children?: ReactNode;
   problem: Problem | null;
   onDismiss: () => void;
+  /** A short confirmation after a save ("Saved."). */
+  notice: string;
   /** A submission is in flight: Edit/Delete stay locked so it cannot close a newer form (verification, 4). */
   busy: boolean;
 }) {
@@ -197,6 +216,11 @@ function RecordControls(props: {
           Delete
         </button>
       </span>
+      {props.notice && (
+        <span role="status" className="saved-note">
+          {props.notice}
+        </span>
+      )}
       {props.editing && props.children}
       <ProblemBox problem={props.problem} onDismiss={props.onDismiss} />
     </>
@@ -213,6 +237,12 @@ function useRecord(refresh: () => Promise<void>) {
   // wrong, so it is dropped rather than left beside a usage chip that disagrees.
   const version = useContext(LibraryVersion);
   useEffect(() => setProblem(null), [version]);
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(''), 5000);
+    return () => clearTimeout(t);
+  }, [notice]);
   const checkedDelete = useCheckedDelete();
   const sharedSave = useSharedSave();
   const remove = async (...args: Parameters<typeof checkedDelete>) => {
@@ -226,7 +256,7 @@ function useRecord(refresh: () => Promise<void>) {
       setBusy(false);
     }
   };
-  return { editing, setEditing, busy, setBusy, problem, dismiss: () => setProblem(null), remove, sharedSave };
+  return { editing, setEditing, busy, setBusy, problem, dismiss: () => setProblem(null), notice, setNotice, remove, sharedSave };
 }
 
 // ---------------------------------------------------------------- profile and education
@@ -368,13 +398,14 @@ function VariantItem({ variant, refresh }: { variant: VariantView; refresh: () =
   const label = variant.text.length > 50 ? `${variant.text.slice(0, 47)}…` : variant.text;
   return (
     <li className="variant">
-      <span className="wording">{variant.text}</span> <Usage n={variant.usage} />
+      <span className="wording">{variant.text}</span> <Usage ids={variant.usedBy} />
       <RecordControls
         name={`wording “${label}”`}
         editing={r.editing}
         setEditing={r.setEditing}
         problem={r.problem}
         onDismiss={r.dismiss}
+        notice={r.notice}
         busy={r.busy}
         onDelete={() => r.remove({ op: 'delete', type: 'variant', id: variant.id }, label, '', () => api.deleteVariant(variant.id))}
       >
@@ -389,7 +420,10 @@ function VariantItem({ variant, refresh }: { variant: VariantView; refresh: () =
             const patch = patchBody(valuesOf(variant, ['text']), v);
             if (Object.keys(patch).length === 0) return true;
             const saved = await r.sharedSave({ op: 'edit', type: 'variant', id: variant.id, patch }, `wording “${label}”`, () => api.patchVariant(variant.id, patch));
-            if (saved) await refresh();
+            if (saved) {
+              await refresh();
+              r.setNotice('Saved.');
+            }
             return saved;
           }}
         />
@@ -404,7 +438,7 @@ function AccomplishmentItem({ accomplishment: a, refresh }: { accomplishment: Ac
   return (
     <li className="accomplishment">
       <div className="fact-line">
-        <span className="tag-internal">Fact</span> <span>{a.fact}</span> <Usage n={a.usage} />
+        <span className="tag-internal">Fact</span> <span>{a.fact}</span> <Usage ids={a.usedBy} />
         {a.tags.length > 0 && (
           <span className="tags" aria-label="Tags (internal)">
             {a.tags.map((t) => (
@@ -420,6 +454,7 @@ function AccomplishmentItem({ accomplishment: a, refresh }: { accomplishment: Ac
           setEditing={r.setEditing}
           problem={r.problem}
           onDismiss={r.dismiss}
+        notice={r.notice}
           busy={r.busy}
           onDelete={() =>
             r.remove(
@@ -443,6 +478,7 @@ function AccomplishmentItem({ accomplishment: a, refresh }: { accomplishment: Ac
               if (Object.keys(patch).length > 0) {
                 await api.patchAccomplishment(a.id, patch);
                 await refresh();
+                r.setNotice('Saved. No resume prints facts or tags.');
               }
               return true;
             }}
@@ -465,8 +501,14 @@ function AccomplishmentItem({ accomplishment: a, refresh }: { accomplishment: Ac
 
 // ---------------------------------------------------------------- entries
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** As the printed resume shows them (SPEC §3.6): YYYY, or Mon YYYY; the day is not shown. */
+const date = (d: string) => {
+  const [y, m] = d.split('-');
+  return m ? `${MONTHS[Number(m) - 1] ?? m} ${y}` : d;
+};
 const dates = (e: { startDate?: string | undefined; endDate?: string | undefined }) =>
-  e.startDate || e.endDate ? `${e.startDate ?? '?'} – ${e.endDate ?? 'present'}` : '';
+  e.startDate ? `${date(e.startDate)} – ${e.endDate ? date(e.endDate) : 'Present'}` : e.endDate ? date(e.endDate) : '';
 
 function EntryCard({ entry, kind, refresh }: { entry: EntryView; kind: EntryKind; refresh: () => Promise<void> }) {
   const r = useRecord(refresh);
@@ -478,13 +520,14 @@ function EntryCard({ entry, kind, refresh }: { entry: EntryView; kind: EntryKind
     <article className="card" aria-label={title}>
       <header>
         <h3>{title}</h3>
-        <span className="muted">{[dates(entry), entry.location].filter(Boolean).join(' · ')}</span> <Usage n={entry.usage} />
+        <span className="muted">{[dates(entry), entry.location].filter(Boolean).join(' · ')}</span> <Usage ids={entry.usedBy} />
         <RecordControls
           name={entry.name}
           editing={r.editing}
           setEditing={r.setEditing}
           problem={r.problem}
           onDismiss={r.dismiss}
+        notice={r.notice}
           busy={r.busy}
           onDelete={() =>
             r.remove({ op: 'delete', type, id: entry.id }, entry.name, nested > 0 ? 'Its accomplishments and wordings are deleted with it.' : '', () =>
@@ -503,7 +546,10 @@ function EntryCard({ entry, kind, refresh }: { entry: EntryView; kind: EntryKind
               const patch = patchBody(valuesOf(entry, keys(fields)), v);
               if (Object.keys(patch).length === 0) return true;
               const saved = await r.sharedSave({ op: 'edit', type, id: entry.id, patch }, entry.name, () => api.patchEntry(kind, entry.id, patch));
-              if (saved) await refresh();
+              if (saved) {
+                await refresh();
+                r.setNotice('Saved.');
+              }
               return saved;
             }}
           />
@@ -543,13 +589,14 @@ function SkillItem({ skill, refresh }: { skill: SkillView; refresh: () => Promis
     <li className="card skill">
       <strong>{skill.name}</strong>
       {skill.level && <span className="muted"> · {skill.level}</span>}
-      {skill.keywords.length > 0 && <span className="muted"> · {skill.keywords.join(', ')}</span>} <Usage n={skill.usage} />
+      {skill.keywords.length > 0 && <span className="muted"> · {skill.keywords.join(', ')}</span>} <Usage ids={skill.usedBy} />
       <RecordControls
         name={`skill ${skill.name}`}
         editing={r.editing}
         setEditing={r.setEditing}
         problem={r.problem}
         onDismiss={r.dismiss}
+        notice={r.notice}
         busy={r.busy}
         onDelete={() => r.remove({ op: 'delete', type: 'skill', id: skill.id }, skill.name, '', () => api.deleteSkill(skill.id))}
       >
@@ -564,7 +611,10 @@ function SkillItem({ skill, refresh }: { skill: SkillView; refresh: () => Promis
             const patch = patchBody(valuesOf(skill, keys(SKILL_FIELDS), LISTS), v, LISTS);
             if (Object.keys(patch).length === 0) return true;
             const saved = await r.sharedSave({ op: 'edit', type: 'skill', id: skill.id, patch }, `skill ${skill.name}`, () => api.patchSkill(skill.id, patch));
-            if (saved) await refresh();
+            if (saved) {
+              await refresh();
+              r.setNotice('Saved.');
+            }
             return saved;
           }}
         />
@@ -593,6 +643,7 @@ function SkillsSection({ skills, refresh }: { skills: SkillView[]; refresh: () =
 export function LibraryView({ library, refresh }: { library: LibraryData; refresh: () => Promise<void> }) {
   const [profileNotice, setProfileNotice] = useState('');
   return (
+    <ResumeNames.Provider value={library.resumes}>
     <div className="library">
       <div className="scope shared" role="note">
         <strong>Shared library</strong> — edits change every resume that uses the record. Before a change reaches a saved resume, you’ll see which ones.
@@ -602,5 +653,6 @@ export function LibraryView({ library, refresh }: { library: LibraryData; refres
       <EntriesSection kind="project" entries={library.projects} refresh={refresh} />
       <SkillsSection skills={library.skills} refresh={refresh} />
     </div>
+    </ResumeNames.Provider>
   );
 }

@@ -120,6 +120,12 @@ describe('library view and creation endpoints', () => {
     expect(a1.usage).toBe(2);
     expect(Object.fromEntries(a1.variants.map((v: any) => [v.id, v.usage]))).toEqual({ v11: 1, v12: 1 });
     expect(lib.experiences.find((e: any) => e.id === 'e3').usage).toBe(0);
+    // usedBy names the resumes behind each count (sorted IDs), so the UI can show them.
+    expect(e1.usedBy).toHaveLength(2);
+    for (const r of [e1, a1, ...a1.variants]) expect(r.usedBy).toHaveLength(r.usage);
+    expect(new Set(a1.variants.flatMap((v: any) => v.usedBy))).toEqual(new Set(a1.usedBy));
+    expect(lib.experiences.find((e: any) => e.id === 'e3').usedBy).toEqual([]);
+    expect(lib.resumes.map((r: any) => r.id)).toEqual(expect.arrayContaining(e1.usedBy));
   });
   it('POST endpoints create with server-assigned UUIDs', async () => {
     const api = new Api(freshLibrary('primary.input.json'));
