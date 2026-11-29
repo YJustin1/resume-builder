@@ -11,6 +11,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "check": "npm run typecheck && npm run test",
+    "check:baseline": "node baseline/compare.mjs",
+    "check:baseline:start": "sh baseline/run-at-start.sh",
     "api": "node src/server/main.ts",
     "build": "vite build",
     "dev": "node src/server/dev.ts",
