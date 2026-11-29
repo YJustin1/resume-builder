@@ -384,6 +384,8 @@ Planted faults: a relative `outDir` and a `decodeURIComponent`-only check each f
 - **Jake-style demo data** (`326ab00`): the four sample resumes used 74–88% of the printable height; each now uses 95–96% (45–46 lines), by selecting existing accomplishments with their `-gen` wordings and a fourth skill line. No library text changed; `fixtures/README.md` logged.
 - **Baseline comparison** (`1c4e52f`, evidence `docs/evidence/baseline.txt`): `npm run check:baseline` and `check:baseline:start` (SPEC §7.5).
 - **Decisions:** added the deletion (restrict vs cascade vs placeholder) and reuse-vs-fork entries to `docs/decisions.md`.
+- **Fresh-clone check:** `git clone` of this repository, `PUPPETEER_SKIP_DOWNLOAD=1 npm ci`, both `demo:seed` variants, `npm run check` (394 passed, the same 5 golden failures), `npm run check:baseline` (PASS) and `npm run demo` (server up, library served) all worked from scratch.
+- **Planted fault (SPEC §7.4)** on a throwaway clone: skipping the variant dependency query in `impactOf` failed 5 of 42 deletion tests (service level and HTTP); restored, 42 of 42 passed. Recorded in `docs/evidence/planted-fault.txt`.
 
 **Results:**
 - `npm run check`: 394 passed, 5 failed; the same five golden comparisons as the baseline.

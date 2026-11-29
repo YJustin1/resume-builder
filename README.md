@@ -2,7 +2,7 @@
 
 A local, single-user resume builder. You keep **one library** of work experiences, projects, accomplishments, several **wording variants** per accomplishment, and skills. Each role-specific resume is a saved **configuration** that references library records rather than copying their text. Correcting a shared wording therefore updates every resume that uses it. Deleting a record that a saved resume still uses is blocked, and the affected resumes are listed. Exports are standard [JSON Resume](https://jsonresume.org) documents, rendered to HTML and PDF with reused third-party software.
 
-**Status:** Phases 0–4b are implemented: library and integrity rules, assembly and HTTP API, rendering and export, the UI, and our own Jake-style theme (SPEC D23). The three PDF full-text goldens regenerated for that theme await owner approval; until they are approved, `npm run check` reports those 5 comparisons as failures (394 of 399 pass). Phase 5 (delivery) is under way: the baseline comparison is done; the fresh-clone check, the planted-fault demo and the slides remain. See [SPEC.md](SPEC.md) §8 and [docs/agent-log.md](docs/agent-log.md).
+**Status:** Phases 0–4b are implemented: library and integrity rules, assembly and HTTP API, rendering and export, the UI, and our own Jake-style theme (SPEC D23). The three PDF full-text goldens regenerated for that theme await owner approval; until they are approved, `npm run check` reports those 5 comparisons as failures (394 of 399 pass). Phase 5 (delivery) is under way: the baseline comparison, a fresh-clone check and the planted-fault demonstration are done; the slides and a rehearsal remain. See [SPEC.md](SPEC.md) §8 and [docs/agent-log.md](docs/agent-log.md).
 
 ## Run the app
 
@@ -76,6 +76,7 @@ Everything in `git diff --stat start..HEAD`; the reused packages are listed in [
 
 - [docs/decisions.md](docs/decisions.md): the decisions with their alternatives, commits, checks and results (deletion policy, reuse vs fork, PDF extraction, theme).
 - [docs/evidence/baseline.txt](docs/evidence/baseline.txt): the measured baseline tables from both runs.
+- [docs/evidence/planted-fault.txt](docs/evidence/planted-fault.txt): a reversible fault in `impactOf` failing the deletion checks, then passing once restored (SPEC §7.4).
 - [docs/debugging.md](docs/debugging.md): real bugs with symptom, diagnosis, fix and check.
 - [docs/agent-log.md](docs/agent-log.md): each phase's instruction, agent work, reviews and actual test results.
 

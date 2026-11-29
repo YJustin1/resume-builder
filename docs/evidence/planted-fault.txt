@@ -1,0 +1,61 @@
+# Planted-fault demonstration (SPEC §7.4)
+
+A check that can fail: a reversible fault in the graded impact logic, run on a
+disposable clone (never on a shared branch), then restored.
+
+- Recorded: 2026-11-29T23:30Z
+- Base commit: b48dc31 (a throwaway `git clone` of this repository, branch `planted-fault`, deleted afterwards)
+- Fault: skip the dependency query for wording variants in `impactOf`'s delete path, so every variant looks unreferenced.
+
+## 1. Introduce the fault
+
+```diff
+--- a/src/core/impact.ts
++++ b/src/core/impact.ts
+@@ -51,7 +51,7 @@ function referencesRecord(snap: Snapshot, change: DeleteChange, resumeId: string
+   const allBullets = [...config.experiences, ...config.projects].flatMap((s) => s.bullets);
+   switch (change.type) {
+     case 'variant':
+-      return allBullets.some((b) => b.variantId === change.id);
++      return false; // PLANTED FAULT (SPEC §7.4): dependency query skipped
+     case 'accomplishment':
+       return allBullets.some((b) => b.accomplishmentId === change.id);
+     case 'experience':
+```
+
+## 2. Run the relevant check: it fails
+
+```text
+$ npx vitest run tests/phase1/deletion.test.ts tests/phase2/fixtures-http.test.ts
+     × variant v11 56ms
+     × T20c variant vp12 -> 409 30ms
+     × T05 through HTTP with exact exports and impact 37ms
+     × T04 deletion.expected.json: 409 bodies, unchanged rows and exports 18ms
+     × T07/T20 deletion-more.expected.json with unchanged exports 156ms
+ Test Files  2 failed (2)
+      Tests  5 failed | 37 passed (42)
+(exit 1)
+
+First failure:
+ FAIL  tests/phase1/deletion.test.ts > T04 referenced variant and accomplishment deletes are rejected without changes > variant v11
+AssertionError: expected { affectedResumes: [], blocked: false } to deeply equal { affectedResumes: [ { …(2) } ], …(1) }
+```
+
+The service now reports a referenced variant (v11, used by Security and Cloud)
+as deletable with no affected resumes. The T04 oracle, written by hand before
+the code, expects `409 RECORD_IN_USE` naming both resumes, so the
+service-level and HTTP versions of T04, T05, T07 and T20 fail.
+Through HTTP the faulty delete returned `500`, not `409` (`AssertionError:
+expected 500 to be 409`): the database's `ON DELETE RESTRICT` backstop still
+refused the write, so no data was lost, but the user got a generic error with
+no list of affected resumes. The application-level check is what names them.
+
+## 3. Restore the code and rerun: it passes
+
+```text
+$ git checkout -- src/core/impact.ts   # working tree clean again
+$ npx vitest run tests/phase1/deletion.test.ts tests/phase2/fixtures-http.test.ts
+ Test Files  2 passed (2)
+      Tests  42 passed (42)
+(exit 0)
+```
