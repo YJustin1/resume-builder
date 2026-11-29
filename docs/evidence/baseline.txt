@@ -1,0 +1,73 @@
+# Baseline comparison evidence (SPEC §7.5)
+
+Measured tables from both runs of the repeatable check. Regenerate with
+`npm run check:baseline` and `npm run check:baseline:start`.
+
+- Recorded: 2026-11-29T23:25Z
+- Runner commit (baseline/): 1c4e52fc23aabe397f5133ab5a966b2bb0c24501
+- Starting point: tag `start` = 2fbb73542866f3846b983cc34b6b2b4ed6b828ce
+- Environment: Node v24.22.3, Linux 6.18.33.2-microsoft-standard-WSL2 (WSL2), Google Chrome for Testing 157.0.8103.78 , resumed 7.1.0, jsonresume-theme-even 0.27.0, pdfjs-dist 6.5.438
+- Data: T21 (`fixtures/shared-edit.input.json` / `shared-edit.expected.json`): wording v11 is used by Security and Cloud; the correction replaces it.
+
+Expected for the completed app: Arm S = (edits needed 2, stale 1, Engineering
+unchanged true), with Cloud's PDF still holding the old wording exactly once;
+Arm A = (1, 0, true), with the JSON exports deep-equal to `after`.
+
+## Run 1: current checkout (`npm run check:baseline`)
+
+```text
+Arm S (starting point: independent JSON files, resumed 7.1.0 + jsonresume-theme-even 0.27.0)
+  files holding the old wording: security.json, cloud.json
+  one edit made in: security.json
+  security.json    old ×0, new ×1 -> corrected
+  cloud.json       old ×1, new ×0 -> stale
+  engineering.json control ×1 -> unchanged
+RESULT {"arm":"S","editsNeeded":2,"status":{"r-security":{"old":0,"new":1,"corrected":true},"r-cloud":{"old":1,"new":0,"corrected":false}},"stale":1,"engineeringUnchanged":true}
+
+Arm A (this application: one shared library, saved configurations)
+  one edit: PATCH /api/variants/v11
+  r-security       old ×0, new ×1 -> corrected
+  r-cloud          old ×0, new ×1 -> corrected
+  r-engineering    control ×1 -> unchanged
+  JSON exports deep-equal shared-edit.expected.json after: yes
+RESULT {"arm":"A","editsNeeded":1,"status":{"r-security":{"old":0,"new":1,"corrected":true},"r-cloud":{"old":0,"new":1,"corrected":true}},"stale":0,"engineeringUnchanged":true,"exportsMatchAfter":true,"mismatched":[]}
+
+Baseline comparison (SPEC §7.5, T21 data: one shared wording v11 used by Security and Cloud)
+                         edits needed   stale resumes   Engineering unchanged
+Arm S (starting point)   2              1               true
+Arm A (this application) 1              0               true
+Expected: Arm S = (2, 1, true); Arm A = (1, 0, true)
+
+PASS: every assertion held.
+```
+
+## Run 2: pinned starting point (`npm run check:baseline:start`)
+
+```text
+Comparison runner: baseline/ from commit 1c4e52fc23aabe397f5133ab5a966b2bb0c24501
+Starting point:    tag start = commit 460c3c846f615cc6bed0f971c92a40f7fabdc457
+
+npm ci at start (lockfile at start; Puppeteer's own browser download skipped)...
+
+added 53 packages in 3s
+
+Arm S (starting point: independent JSON files, resumed 7.1.0 + jsonresume-theme-even 0.27.0)
+  files holding the old wording: security.json, cloud.json
+  one edit made in: security.json
+  security.json    old ×0, new ×1 -> corrected
+  cloud.json       old ×1, new ×0 -> stale
+  engineering.json control ×1 -> unchanged
+RESULT {"arm":"S","editsNeeded":2,"status":{"r-security":{"old":0,"new":1,"corrected":true},"r-cloud":{"old":1,"new":0,"corrected":false}},"stale":1,"engineeringUnchanged":true}
+
+Arm A: UNAVAILABLE (application code not present)
+
+Baseline comparison (SPEC §7.5, T21 data: one shared wording v11 used by Security and Cloud)
+                         edits needed   stale resumes   Engineering unchanged
+Arm S (starting point)   2              1               true
+Arm A (this application) UNAVAILABLE (application code not present)
+Expected: Arm S = (2, 1, true); Arm A = (1, 0, true)
+
+Arm S as expected; Arm A unavailable (no src/).
+
+PASS (pinned run at start): Arm S as expected; Arm A UNAVAILABLE because src/ does not exist at start.
+```
