@@ -1,0 +1,314 @@
+---
+name: Reusable Resume Builder
+description: One library of resume building blocks, arranged into many role-specific resumes.
+colors:
+  resume-blue: "#1f5fbf"
+  resume-blue-tint: "#e8f0fc"
+  library-amber: "#8a5a00"
+  library-amber-tint: "#fff4dc"
+  stop-red: "#b3261e"
+  stop-red-tint: "#fdecea"
+  caution-tint: "#fff1c2"
+  workbench-grey: "#f7f7f5"
+  block-white: "#ffffff"
+  seam-grey: "#d9d9d6"
+  ink-black: "#1d1d1f"
+  note-grey: "#5f6368"
+  label-stone: "#eceae4"
+typography:
+  headline:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  title:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "1.15rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  title-sm:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "1.02rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  subhead:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "0.95rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  body:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "0.9rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  chip:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "0.8rem"
+    fontWeight: 400
+  tag:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+rounded:
+  tag: "4px"
+  sm: "6px"
+  md: "8px"
+  lg: "10px"
+  pill: "999px"
+spacing:
+  xs: "0.3rem"
+  sm: "0.5rem"
+  md: "0.75rem"
+  lg: "1.25rem"
+  xl: "1.5rem"
+components:
+  button-default:
+    backgroundColor: "{colors.block-white}"
+    textColor: "{colors.ink-black}"
+    rounded: "{rounded.sm}"
+    padding: "0.3rem 0.7rem"
+  button-primary:
+    backgroundColor: "{colors.resume-blue}"
+    textColor: "{colors.block-white}"
+    rounded: "{rounded.sm}"
+    padding: "0.3rem 0.7rem"
+  button-danger:
+    backgroundColor: "{colors.block-white}"
+    textColor: "{colors.stop-red}"
+    rounded: "{rounded.sm}"
+    padding: "0.3rem 0.7rem"
+  input:
+    backgroundColor: "{colors.block-white}"
+    textColor: "{colors.ink-black}"
+    rounded: "{rounded.sm}"
+    padding: "0.35rem 0.5rem"
+  input-needs-choice:
+    backgroundColor: "{colors.stop-red-tint}"
+    textColor: "{colors.ink-black}"
+    rounded: "{rounded.sm}"
+    padding: "0.35rem 0.5rem"
+  card:
+    backgroundColor: "{colors.block-white}"
+    textColor: "{colors.ink-black}"
+    rounded: "{rounded.md}"
+    padding: "0.75rem 1rem"
+  scope-banner-shared:
+    backgroundColor: "{colors.library-amber-tint}"
+    textColor: "{colors.ink-black}"
+    rounded: "{rounded.sm}"
+    padding: "0.6rem 0.9rem"
+  scope-banner-local:
+    backgroundColor: "{colors.resume-blue-tint}"
+    textColor: "{colors.ink-black}"
+    rounded: "{rounded.sm}"
+    padding: "0.6rem 0.9rem"
+  nav-link:
+    backgroundColor: "{colors.block-white}"
+    textColor: "{colors.ink-black}"
+    rounded: "{rounded.sm}"
+    padding: "0.35rem 0.8rem"
+  nav-link-active:
+    backgroundColor: "{colors.resume-blue-tint}"
+    textColor: "{colors.resume-blue}"
+    rounded: "{rounded.sm}"
+    padding: "0.35rem 0.8rem"
+  usage-chip:
+    backgroundColor: "{colors.block-white}"
+    textColor: "{colors.note-grey}"
+    typography: "{typography.chip}"
+    rounded: "{rounded.pill}"
+    padding: "0.05rem 0.45rem"
+  usage-chip-used:
+    backgroundColor: "{colors.block-white}"
+    textColor: "{colors.library-amber}"
+    typography: "{typography.chip}"
+    rounded: "{rounded.pill}"
+    padding: "0.05rem 0.45rem"
+  tag:
+    backgroundColor: "{colors.label-stone}"
+    textColor: "{colors.note-grey}"
+    typography: "{typography.tag}"
+    rounded: "{rounded.tag}"
+    padding: "0.05rem 0.4rem"
+  problem-box:
+    backgroundColor: "{colors.stop-red-tint}"
+    textColor: "{colors.ink-black}"
+    rounded: "{rounded.sm}"
+    padding: "0.5rem 0.8rem"
+  warning-box:
+    backgroundColor: "{colors.caution-tint}"
+    textColor: "{colors.ink-black}"
+    rounded: "{rounded.sm}"
+    padding: "0.4rem 0.8rem"
+  note-box:
+    backgroundColor: "{colors.resume-blue-tint}"
+    textColor: "{colors.ink-black}"
+    rounded: "{rounded.sm}"
+    padding: "0.4rem 0.8rem"
+  dialog:
+    backgroundColor: "{colors.block-white}"
+    textColor: "{colors.ink-black}"
+    rounded: "{rounded.lg}"
+    padding: "1.2rem 1.4rem"
+    width: "34rem"
+---
+
+# Design System: Reusable Resume Builder
+
+Scope: the app UI only (library editor, resume builder, impact and conflict dialogs, preview and export chrome). The printed resume theme in `src/render/theme/` is governed by SPEC D23–D25 and its PDF goldens, not by this file. Token values live in `:root` custom properties in `src/client/styles.css`; the root font size is 15px, so `1rem` is 15px throughout.
+
+## Overview
+
+**Creative North Star: "The Building Blocks"**
+
+The product's founding idea is to treat a resume "like a set of building blocks, and to swap one block for another." The interface makes that literal in structure. Each experience, accomplishment, wording variant and skill is a discrete block with a visible edge and a label saying what it is. A resume is an arrangement of blocks it references, never a copy of them. The library is where blocks are made and corrected. The resume builder is where they are picked, ordered and swapped.
+
+The mood is calm, orderly and trustworthy. Surfaces are flat and quiet, controls stay low-key until needed, and colour is reserved for meaning, not decoration. A viewer of the live demo should be able to tell which blocks are shared, which choices belong to one resume, and what a change will reach from the screen alone. The metaphor is structural, never pictorial: no toy-brick imagery, studs, isometric stacks or bright primary colours.
+
+**Key Characteristics:**
+- Discrete, edged, labelled blocks (cards) on a quiet workbench-grey page.
+- Two meaningful colours: Library Amber for the shared library, Resume Blue for this resume and for the primary action.
+- Flat surfaces; only a blocking dialog lifts off the page.
+- Controls quiet at rest; the content leads.
+- System UI type, small and steady, no display face.
+
+## Colors
+
+A near-neutral workbench, two scope inks with matching tints, and one red reserved for stops.
+
+### Primary
+- **Resume Blue** (`--local` and `--accent`): everything that belongs to the resume being edited (the "This resume only" banner, the left rule on resume cards, the selected resume in the list, the active nav link), and the fill of each step's primary action button.
+- **Resume Blue Tint** (`--local-bg`): background of the local scope banner, the active nav link, the selected resume and informational notes.
+
+### Secondary
+- **Library Amber** (`--shared`): the shared library (the "Shared library" banner rule, the left rule on library cards, the border and text of a "Used by N resumes" chip, the border of a warning).
+- **Library Amber Tint** (`--shared-bg`): background of the shared scope banner.
+
+### Tertiary
+- **Stop Red** (`--danger`): things that stop you: error and blocked-delete boxes, delete and remove buttons, a wording choice still to make, and the unsaved-changes marker.
+- **Stop Red Tint** (`--danger-bg`): background of problem boxes and of a select that still needs a choice.
+- **Caution Tint** (`--warn-bg`): background of warnings that don't block, such as the page-count warning.
+
+### Neutral
+- **Workbench Grey** (`--bg`): the page behind the blocks.
+- **Block White** (`--panel`): cards, inputs, buttons, the header bar, the dialog and the preview frame.
+- **Seam Grey** (`--line`): every 1px border and divider, the edge of each block.
+- **Ink Black** (`--text`): body and heading text.
+- **Note Grey** (`--muted`): secondary text, facts, hints, unused chips, the hover border on buttons.
+- **Label Stone** (hard-coded in `.tag`): background of tags and the internal "Fact" label.
+
+### Named Rules
+**The Two-Ink Rule.** Library Amber means the shared library; Resume Blue means this resume, and also marks the primary action of each step. No third accent colour is introduced. A scope colour never appears without its text label ("Shared library", "This resume only", "Used by 2 resumes"), so scope can be read without colour.
+
+**The Red Means Stop Rule.** Stop Red is used only for errors, blocked actions, destructive controls, missing required choices and unsaved work. It is never decorative and never a second accent.
+
+## Typography
+
+**Body Font:** system-ui (with -apple-system, 'Segoe UI', sans-serif)
+
+**Character:** One native sans at modest sizes. Hierarchy comes from weight and a narrow size step, so the interface reads like a well-kept form rather than a page with headlines.
+
+### Hierarchy
+- **Headline** (700, 1.25rem, 1.25): the app name in the header bar.
+- **Title** (700, 1.15rem, 1.25): section headings within a view (Profile, Experience, Skills).
+- **Title Small** (700, 1.02rem, 1.25): card and record headings, set inline with their controls.
+- **Subhead** (700, 0.95rem, 1.25, Note Grey): minor group headings.
+- **Body** (400, 15px, 1.5): all running text, wording variants, banners and dialogs.
+- **Label** (400, 0.9rem): form field labels and facts.
+- **Chip** (400, 0.8rem): usage chips ("Used by 2 resumes", "Unused").
+- **Tag** (400, 0.75rem): tags and the "Fact" label.
+
+### Named Rules
+**The No Display Face Rule.** The UI has no display or decorative font and no size above 1.25rem. The only serif in the product is the printed resume, which is a separate system.
+
+## Layout
+
+A single centred column, 1100px maximum, with 1.25rem side gutters and a generous 4rem bottom margin. A full-width white header bar holds the app name and the two-view nav (Library, Resumes), separated from the page by one Seam Grey rule.
+
+The Resumes view is a two-column grid: a 240px resume list on the left and the editor on the right, 1.5rem apart. Below 760px it collapses to one column. Forms use an auto-filling grid of fields at least 210px wide, with wide fields (multi-line text) spanning the row. The HTML preview is a full-width bordered frame, 900px tall.
+
+Spacing steps are small and steady: 0.3rem between inline controls, 0.5rem for action rows, 0.6–0.75rem between and inside cards, 1.5rem between sections. Density is moderate: enough blocks on screen to compare arrangements without crowding.
+
+## Elevation & Depth
+
+The system is flat. Blocks are separated from the page by Block White against Workbench Grey and by a 1px Seam Grey edge, never by shadow. The single exception is the modal dialog (`0 10px 40px rgb(0 0 0 / 25%)` over a 35% black backdrop), which lifts off the page because it must be answered before anything else happens.
+
+### Shadow Vocabulary
+- **Modal lift** (`box-shadow: 0 10px 40px rgb(0 0 0 / 25%)`): the confirmation dialog only (shared-edit impact, delete, save-or-discard).
+
+### Named Rules
+**The Lift Means Stop Rule.** A shadow means "answer this first". Cards, banners, menus and buttons stay flat; only a blocking dialog casts a shadow.
+
+## Shapes
+
+Gently rounded rectangles with clear edges. Radii step by size: 4px for tags, 6px for buttons, inputs, nav links and message boxes, 8px for cards, fieldsets and the preview frame, 10px for the dialog, and full pills for usage chips. Every block carries a visible 1px border.
+
+Scope is drawn as a thick left rule: 4px on cards (amber in the library, blue in the resume builder) and 5px on scope banners. Dashed borders mark something not yet made: the "add" buttons and the repeatable education block.
+
+### Named Rules
+**The Edge Rule.** Every block has a visible edge, and every card has a scope rule on its left. A borderless floating block doesn't belong in this system.
+
+**The Dashed Means New Rule.** A dashed border means "create a block here". Existing blocks are always solid.
+
+## Components
+
+### Buttons
+Quiet until needed.
+- **Shape:** gently rounded (6px), 1px Seam Grey border, Block White fill, body type.
+- **Primary:** Resume Blue fill and border, white text. One per step: the save action of a form, or the confirming choice in a dialog.
+- **Hover / Focus:** hover darkens the border to Note Grey; nothing else moves. Focus shows a 3px Resume Blue outline offset 2px (`:focus-visible`) on every control.
+- **Danger:** Block White fill with Stop Red text, for delete and remove.
+- **Add:** a default button with a dashed border.
+- **Disabled:** 50% opacity, not-allowed cursor.
+
+### Chips and Tags
+- **Usage chip:** a pill with a 1px border in chip type. Unused: Seam Grey border, Note Grey text, "Unused". In use: Library Amber border and text, "Used by N resumes".
+- **Tag:** Label Stone fill, Note Grey text, 4px corners. Tags and facts are internal metadata and are never exported.
+
+### Cards / Containers
+- **Corner Style:** 8px.
+- **Background:** Block White on Workbench Grey.
+- **Shadow Strategy:** none (see Elevation & Depth).
+- **Border:** 1px Seam Grey, plus a 4px left rule in the view's scope colour.
+- **Internal Padding:** 0.75rem by 1rem. Nested records (accomplishments, bullets) are separated by a Seam Grey top border, not by nested cards.
+
+### Inputs / Fields
+- **Style:** 1px Seam Grey border, white fill, 6px corners, body type. The label sits above in label type, with an optional Note Grey hint below.
+- **Focus:** the shared 3px Resume Blue focus outline.
+- **Needs a choice:** a select whose wording variant is unchosen or stale turns Stop Red on Stop Red Tint until a choice is made.
+
+### Navigation
+Two text links in the header bar, 6px corners. The active view has a Resume Blue Tint fill, Resume Blue text and weight 600, and carries `aria-current="page"`. The Resumes link appends "(unsaved)" while the active resume has unsaved changes.
+
+### Scope Banner (signature)
+The first element in each view says what editing there affects: a tinted box with a thick left rule and a bold label. Library: "**Shared library** — edits change every resume that uses the record…" in Library Amber. Resumes: "**This resume only** — selections, order and wording choices here change only the resume you are editing…" in Resume Blue.
+
+### Impact Dialog (signature)
+The native modal dialog, at most 34rem wide, 10px corners, the system's only shadow. It asks before a shared edit and names exactly which saved resumes will change. The confirming button says what will happen ("Save and update 2 resumes"); Cancel is always present.
+
+### Message Boxes
+- **Problem:** Stop Red Tint with a 1px Stop Red border, `role="alert"`. When an action is blocked it lists the affected resumes and says nothing was changed.
+- **Warning:** Caution Tint with a 1px Library Amber border, for warnings that don't block.
+- **Note:** Resume Blue Tint without a border, for guidance such as "Save your changes before previewing or exporting."
+
+## Do's and Don'ts
+
+### Do:
+- **Do** give every record its own edged block (1px Seam Grey border, 8px corners) with a 4px scope rule on the left.
+- **Do** pair every scope colour with its text label: "Shared library", "This resume only", "Used by N resumes".
+- **Do** keep exactly one filled Resume Blue button per step; every other control is a quiet bordered button.
+- **Do** name the affected resumes in any dialog or box that reports a shared edit or a blocked delete.
+- **Do** keep the 3px Resume Blue `:focus-visible` outline on every interactive element.
+
+### Don't:
+- **Don't** add a third accent colour, or use Library Amber or Resume Blue for decoration.
+- **Don't** use Stop Red for anything but errors, blocked or destructive actions, missing choices and unsaved work.
+- **Don't** put shadows on cards, banners or buttons; a shadow is reserved for the modal dialog.
+- **Don't** draw the Building Blocks metaphor literally: no brick imagery, studs, isometric stacks or bright primaries.
+- **Don't** introduce a display font or a size above 1.25rem in the app UI.
+- **Don't** apply this file to the printed resume theme; it follows SPEC D23–D25.

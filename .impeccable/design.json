@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T06:33:32+00:00",
+  "title": "Design System: Reusable Resume Builder",
+  "extensions": {
+    "colorMeta": {
+      "resume-blue": {
+        "role": "primary",
+        "displayName": "Resume Blue",
+        "canonical": "#1f5fbf",
+        "tonalRamp": [
+          "#000827",
+          "#032252",
+          "#123f82",
+          "#255eb5",
+          "#4781db",
+          "#75a6f2",
+          "#a4cbff",
+          "#d3f0ff"
+        ],
+        "cssVar": "--local, --accent"
+      },
+      "resume-blue-tint": {
+        "role": "primary",
+        "displayName": "Resume Blue Tint",
+        "cssVar": "--local-bg"
+      },
+      "library-amber": {
+        "role": "secondary",
+        "displayName": "Library Amber",
+        "canonical": "#8a5a00",
+        "tonalRamp": [
+          "#160700",
+          "#371f00",
+          "#5b3a00",
+          "#83570f",
+          "#a67838",
+          "#c49d6b",
+          "#e3c49c",
+          "#ffebce"
+        ],
+        "cssVar": "--shared"
+      },
+      "library-amber-tint": {
+        "role": "secondary",
+        "displayName": "Library Amber Tint",
+        "cssVar": "--shared-bg"
+      },
+      "stop-red": {
+        "role": "tertiary",
+        "displayName": "Stop Red",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#220000",
+          "#4c0302",
+          "#7a1711",
+          "#ab2d24",
+          "#d25346",
+          "#ed8274",
+          "#ffafa2",
+          "#ffdcd2"
+        ],
+        "cssVar": "--danger"
+      },
+      "stop-red-tint": {
+        "role": "tertiary",
+        "displayName": "Stop Red Tint",
+        "cssVar": "--danger-bg"
+      },
+      "caution-tint": {
+        "role": "tertiary",
+        "displayName": "Caution Tint",
+        "cssVar": "--warn-bg"
+      },
+      "workbench-grey": {
+        "role": "neutral",
+        "displayName": "Workbench Grey",
+        "canonical": "#f7f7f5",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252524",
+          "#424241",
+          "#616160",
+          "#828281",
+          "#a5a5a4",
+          "#c9c9c8",
+          "#eeeeee"
+        ],
+        "cssVar": "--bg"
+      },
+      "block-white": {
+        "role": "neutral",
+        "displayName": "Block White",
+        "cssVar": "--panel"
+      },
+      "seam-grey": {
+        "role": "neutral",
+        "displayName": "Seam Grey",
+        "cssVar": "--line"
+      },
+      "ink-black": {
+        "role": "neutral",
+        "displayName": "Ink Black",
+        "canonical": "#1d1d1f",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424243",
+          "#616163",
+          "#828284",
+          "#a5a5a7",
+          "#c9c9ca",
+          "#eeeeef"
+        ],
+        "cssVar": "--text"
+      },
+      "note-grey": {
+        "role": "neutral",
+        "displayName": "Note Grey",
+        "canonical": "#5f6368",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232528",
+          "#3f4246",
+          "#5e6266",
+          "#7f8387",
+          "#a2a5a9",
+          "#c7c9cd",
+          "#edeff1"
+        ],
+        "cssVar": "--muted"
+      },
+      "label-stone": {
+        "role": "neutral",
+        "displayName": "Label Stone"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The app name in the header bar."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings within a view."
+      },
+      "title-sm": {
+        "displayName": "Title Small",
+        "purpose": "Card and record headings, inline with their controls."
+      },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "Minor group headings, in Note Grey."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All running text, wording variants, banners and dialogs."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form field labels and facts."
+      },
+      "chip": {
+        "displayName": "Chip",
+        "purpose": "Usage chips."
+      },
+      "tag": {
+        "displayName": "Tag",
+        "purpose": "Tags and the internal Fact label."
+      }
+    },
+    "shadows": [
+      {
+        "name": "modal-lift",
+        "value": "0 10px 40px rgb(0 0 0 / 25%)",
+        "purpose": "The confirmation dialog only; backdrop rgb(0 0 0 / 35%)."
+      }
+    ],
+    "focus": [
+      {
+        "name": "focus-ring",
+        "value": "outline: 3px solid var(--accent); outline-offset: 2px",
+        "purpose": "Every interactive element, on :focus-visible."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "resumes-single-column",
+        "value": "760px",
+        "purpose": "Below this the Resumes view stacks the resume list above the editor."
+      }
+    ],
+    "layout": [
+      {
+        "name": "main-max-width",
+        "value": "1100px"
+      },
+      {
+        "name": "resume-list-width",
+        "value": "240px"
+      },
+      {
+        "name": "field-min-width",
+        "value": "210px"
+      },
+      {
+        "name": "preview-height",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Quiet bordered button used for every non-primary action.",
+      "html": "<button class=\"ds-btn\">Edit</button>",
+      "css": ".ds-btn { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid var(--line, #d9d9d6); background: var(--panel, #ffffff); color: var(--text, #1d1d1f); cursor: pointer; } .ds-btn:hover { border-color: var(--muted, #5f6368); } .ds-btn:focus-visible { outline: 3px solid var(--accent, #1f5fbf); outline-offset: 2px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled Resume Blue action per step: a form's save, a dialog's confirming choice.",
+      "html": "<button class=\"ds-btn-primary\">Save and update 2 resumes</button>",
+      "css": ".ds-btn-primary { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid var(--line, #d9d9d6); background: var(--panel, #ffffff); color: var(--text, #1d1d1f); cursor: pointer; background: var(--accent, #1f5fbf); border-color: var(--accent, #1f5fbf); color: #fff; } .ds-btn-primary:focus-visible { outline: 3px solid var(--accent, #1f5fbf); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Delete and remove controls: Stop Red text on a quiet button.",
+      "html": "<button class=\"ds-btn-danger\">Delete</button>",
+      "css": ".ds-btn-danger { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid var(--line, #d9d9d6); background: var(--panel, #ffffff); color: var(--text, #1d1d1f); cursor: pointer; color: var(--danger, #b3261e); } .ds-btn-danger:hover { border-color: var(--muted, #5f6368); } .ds-btn-danger:focus-visible { outline: 3px solid var(--accent, #1f5fbf); outline-offset: 2px; }"
+    },
+    {
+      "name": "Add Button",
+      "kind": "button",
+      "description": "Dashed border: create a new block here.",
+      "html": "<button class=\"ds-btn-add\">+ Add accomplishment</button>",
+      "css": ".ds-btn-add { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid var(--line, #d9d9d6); background: var(--panel, #ffffff); color: var(--text, #1d1d1f); cursor: pointer; border-style: dashed; margin: 0.4rem 0; } .ds-btn-add:hover { border-color: var(--muted, #5f6368); } .ds-btn-add:focus-visible { outline: 3px solid var(--accent, #1f5fbf); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above, bordered white input, optional hint below.",
+      "html": "<label class=\"ds-field\"><span>Position *</span><input class=\"ds-input\" value=\"Security Engineering Intern\"><small class=\"ds-hint\">As it should print.</small></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.15rem; font: 0.9rem/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text, #1d1d1f); max-width: 320px; } .ds-input { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 0.35rem 0.5rem; border: 1px solid var(--line, #d9d9d6); border-radius: 6px; background: #fff; } .ds-input:focus-visible { outline: 3px solid var(--accent, #1f5fbf); outline-offset: 2px; } .ds-hint { color: var(--muted, #5f6368); }"
+    },
+    {
+      "name": "Main Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Two-view header nav; the active view takes the Resume Blue tint.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"#\" aria-current=\"page\">Library</a><a href=\"#\">Resumes (unsaved)</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 0.5rem; font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; } .ds-nav a { padding: 0.35rem 0.8rem; border-radius: 6px; color: var(--text, #1d1d1f); text-decoration: none; } .ds-nav a[aria-current='page'] { background: var(--local-bg, #e8f0fc); color: var(--local, #1f5fbf); font-weight: 600; } .ds-nav a:focus-visible { outline: 3px solid var(--accent, #1f5fbf); outline-offset: 2px; }"
+    },
+    {
+      "name": "Usage Chip",
+      "kind": "chip",
+      "refersTo": "usage-chip-used",
+      "description": "Shows how many saved resumes reference a block; amber when used.",
+      "html": "<span class=\"ds-usage ds-usage-used\">Used by 2 resumes</span> <span class=\"ds-usage\">Unused</span>",
+      "css": ".ds-usage { font: 0.8rem/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 0.05rem 0.45rem; border-radius: 999px; border: 1px solid var(--line, #d9d9d6); color: var(--muted, #5f6368); white-space: nowrap; } .ds-usage-used { border-color: var(--shared, #8a5a00); color: var(--shared, #8a5a00); }"
+    },
+    {
+      "name": "Library Block Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "One shared record as an edged block with the Library Amber scope rule.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Northwind Labs</h3><span class=\"ds-usage-used\">Used by 2 resumes</span><p class=\"ds-wording\">Cut alert triage time by 40% with a rules-based classifier.</p></div>",
+      "css": ".ds-card { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text, #1d1d1f); background: var(--panel, #ffffff); border: 1px solid var(--line, #d9d9d6); border-left: 4px solid var(--shared, #8a5a00); border-radius: 8px; padding: 0.75rem 1rem; max-width: 520px; } .ds-card-title { display: inline; font-size: 1.02rem; line-height: 1.25; margin: 0 0.5rem 0 0; } .ds-usage-used { font-size: 0.8rem; padding: 0.05rem 0.45rem; border-radius: 999px; border: 1px solid var(--shared, #8a5a00); color: var(--shared, #8a5a00); } .ds-wording { margin: 0.5rem 0 0; } .ds-wording::before { content: '• '; color: var(--muted, #5f6368); }"
+    },
+    {
+      "name": "Scope Banner",
+      "kind": "custom",
+      "refersTo": "scope-banner-shared",
+      "description": "Signature: the first element of each view says what editing there affects.",
+      "html": "<div class=\"ds-scope ds-scope-shared\" role=\"note\"><strong>Shared library</strong> — edits change every resume that uses the record.</div><div class=\"ds-scope ds-scope-local\" role=\"note\"><strong>This resume only</strong> — changes here affect only the resume you are editing, and only when you save.</div>",
+      "css": ".ds-scope { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text, #1d1d1f); padding: 0.6rem 0.9rem; border-radius: 6px; border-left: 5px solid; margin: 0.5rem 0; } .ds-scope-shared { background: var(--shared-bg, #fff4dc); border-color: var(--shared, #8a5a00); } .ds-scope-local { background: var(--local-bg, #e8f0fc); border-color: var(--local, #1f5fbf); }"
+    },
+    {
+      "name": "Impact Dialog",
+      "kind": "custom",
+      "refersTo": "dialog",
+      "description": "Signature: the only lifted surface; names the resumes a shared edit will change.",
+      "html": "<div class=\"ds-dialog\" role=\"dialog\" aria-labelledby=\"ds-dt\"><h2 id=\"ds-dt\">Change a shared record?</h2><p>Saving this edit to <strong>Northwind Labs</strong> changes the export of these 2 saved resumes:</p><ul><li>Security</li><li>Engineering</li></ul><div class=\"ds-actions\"><button class=\"ds-btn-primary\">Save and update 2 resumes</button><button class=\"ds-btn\">Cancel</button></div></div>",
+      "css": ".ds-dialog { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text, #1d1d1f); background: var(--panel, #ffffff); border-radius: 10px; padding: 1.2rem 1.4rem; max-width: 34rem; box-shadow: 0 10px 40px rgb(0 0 0 / 25%); } .ds-dialog h2 { font-size: 1.15rem; line-height: 1.25; margin: 0 0 0.4rem; } .ds-actions { display: flex; gap: 0.5rem; margin-top: 0.6rem; } .ds-btn, .ds-btn-primary { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid var(--line, #d9d9d6); background: var(--panel, #ffffff); color: var(--text, #1d1d1f); cursor: pointer; } .ds-btn-primary { background: var(--accent, #1f5fbf); border-color: var(--accent, #1f5fbf); color: #fff; } .ds-btn:hover { border-color: var(--muted, #5f6368); } .ds-btn:focus-visible, .ds-btn-primary:focus-visible { outline: 3px solid var(--accent, #1f5fbf); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Building Blocks",
+    "overview": "The product's founding idea is to treat a resume \"like a set of building blocks, and to swap one block for another.\" The interface makes that literal in structure. Each experience, accomplishment, wording variant and skill is a discrete block with a visible edge and a label saying what it is. A resume is an arrangement of blocks it references, never a copy of them. The library is where blocks are made and corrected. The resume builder is where they are picked, ordered and swapped.\n\nThe mood is calm, orderly and trustworthy. Surfaces are flat and quiet, controls stay low-key until needed, and colour is reserved for meaning, not decoration. A viewer of the live demo should be able to tell which blocks are shared, which choices belong to one resume, and what a change will reach from the screen alone. The metaphor is structural, never pictorial: no toy-brick imagery, studs, isometric stacks or bright primary colours.",
+    "keyCharacteristics": [
+      "Discrete, edged, labelled blocks (cards) on a quiet workbench-grey page.",
+      "Two meaningful colours: Library Amber for the shared library, Resume Blue for this resume and for the primary action.",
+      "Flat surfaces; only a blocking dialog lifts off the page.",
+      "Controls quiet at rest; the content leads.",
+      "System UI type, small and steady, no display face."
+    ],
+    "rules": [
+      {
+        "name": "The Two-Ink Rule",
+        "body": "Library Amber means the shared library; Resume Blue means this resume, and also marks the primary action of each step. No third accent colour is introduced. A scope colour never appears without its text label (\"Shared library\", \"This resume only\", \"Used by 2 resumes\"), so scope can be read without colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Means Stop Rule",
+        "body": "Stop Red is used only for errors, blocked actions, destructive controls, missing required choices and unsaved work. It is never decorative and never a second accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Display Face Rule",
+        "body": "The UI has no display or decorative font and no size above 1.25rem. The only serif in the product is the printed resume, which is a separate system.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lift Means Stop Rule",
+        "body": "A shadow means \"answer this first\". Cards, banners, menus and buttons stay flat; only a blocking dialog casts a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Edge Rule",
+        "body": "Every block has a visible edge, and every card has a scope rule on its left. A borderless floating block doesn't belong in this system.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Dashed Means New Rule",
+        "body": "A dashed border means \"create a block here\". Existing blocks are always solid.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** give every record its own edged block (1px Seam Grey border, 8px corners) with a 4px scope rule on the left.",
+      "**Do** pair every scope colour with its text label: \"Shared library\", \"This resume only\", \"Used by N resumes\".",
+      "**Do** keep exactly one filled Resume Blue button per step; every other control is a quiet bordered button.",
+      "**Do** name the affected resumes in any dialog or box that reports a shared edit or a blocked delete.",
+      "**Do** keep the 3px Resume Blue `:focus-visible` outline on every interactive element."
+    ],
+    "donts": [
+      "**Don't** add a third accent colour, or use Library Amber or Resume Blue for decoration.",
+      "**Don't** use Stop Red for anything but errors, blocked or destructive actions, missing choices and unsaved work.",
+      "**Don't** put shadows on cards, banners or buttons; a shadow is reserved for the modal dialog.",
+      "**Don't** draw the Building Blocks metaphor literally: no brick imagery, studs, isometric stacks or bright primaries.",
+      "**Don't** introduce a display font or a size above 1.25rem in the app UI.",
+      "**Don't** apply this file to the printed resume theme; it follows SPEC D23–D25."
+    ]
+  }
+}
