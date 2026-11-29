@@ -7,7 +7,7 @@ This project builds on the software below. It is **reused, not original work**. 
 | Package | Version | Licence | Source | Role in this project |
 |---|---|---|---|---|
 | `resumed` | 7.1.0 | MIT | https://github.com/rbardini/resumed | Renders a JSON Resume document with a theme (`render`) and prints it to PDF (`pdf`, via Puppeteer). Also the starting-point CLI (`resumed export`) |
-| `jsonresume-theme-even` | 0.27.0 | MIT | https://github.com/rbardini/jsonresume-theme-even | HTML theme that defines the resume's layout, section order and styling |
+| `jsonresume-theme-even` | 0.27.0 | MIT | https://github.com/rbardini/jsonresume-theme-even | The starting point's HTML theme. Since Phase 4b (SPEC D23) the app renders with its own Jake-style theme, and Even is used only by the starting-point workflow, §7.5 Arm S and the debugging.md #1 regression test |
 | `@jsonresume/schema` | 1.11.0 | MIT | https://github.com/jsonresume/jsonresume.org/tree/master/packages/schema | JSON Resume schema and validator used to validate every exported document |
 | `puppeteer` | 25.18.1 | Apache-2.0 | https://github.com/puppeteer/puppeteer | Headless Chrome driver; peer dependency of `resumed` for PDF printing |
 | `pdfjs-dist` | 6.5.438 | Apache-2.0 | https://github.com/mozilla/pdf.js | Reads generated PDFs back (page count for the overflow warning; text extraction in tests) |
@@ -40,3 +40,11 @@ Application dependencies added after `start` (for example React, Vite, an HTTP s
 | `vite` (dev) | 8.3.7 | MIT | Phase 4 | UI dev server with the `/api` proxy (`npm run dev`) and production build (`npm run build`, served by the API server in `npm run demo`) |
 | `@vitejs/plugin-react` (dev) | 6.3.0 | MIT | Phase 4 | JSX/TSX support for Vite |
 | `@types/react`, `@types/react-dom` (dev) | 19.3.0 | MIT | Phase 4 | React type definitions |
+| `micromark` | 2.11.4 | MIT | Phase 4b | Markdown parser for highlights, now a direct dependency (SPEC D23): the theme renders highlights with it, and the write-time checks use it (§3.5, D21). It is the version Even already pulled in, so no parser behaviour changed |
+
+## Bundled assets and design credits (Phase 4b, SPEC D23–D24)
+
+| Item | Version | Licence | Source | Role |
+|---|---|---|---|---|
+| Latin Modern Roman: regular, bold, italic, and Caps | 2.005 | GUST Font License 1.0 (LPPL 1.3c with a rename request for modified fonts) | https://ctan.org/pkg/lm (`fonts/lm/fonts/opentype/public/lm/`) | The theme's fonts, kept **unmodified** in `src/render/theme/fonts/` with the licence text and SHA-256 sums, and embedded as `data:` URLs |
+| Jake's Resume (layout basis) | commit `3e64a933141a7cda3a328f0743f73a201628a4ba` | MIT, Copyright (c) Jake Gutierrez | https://github.com/jakegut/resume | The look the theme follows (`src/render/theme/index.ts`). No LaTeX or other code is copied; the HTML and CSS are ours |

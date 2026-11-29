@@ -79,3 +79,28 @@ Planted faults: removing neutralization, `protocolTimeout`, the new sort, or the
 **Owner decision on the phone link (D22):** keep it clickable. `tel:` joins the §3.5 allowlist; `neutralizeLinks` now blanks only `irc:`/`ircs:`/`xmpp:` and other disallowed schemes.
 
 Planted faults: counting zero-width characters as visible fails 7 tests; running the backstop before the policy fails 1.
+
+## Phase 4b — Jake-style theme (D23–D25, 2026-11-28)
+
+- **Decision:** replace Even with our own `resumed`-compatible theme following `jakegut/resume` (MIT).
+  - **Alternative rejected:** a second, selectable theme. It would keep both themes' goldens and add a selector the single-user tool does not need.
+  - **Prompt:** "Is there a way to change themes? I would prefer to use Jake's layout", then "lets do option 1".
+  - **Spec:** `a3cbaec` (Codex review `rb-d23-spec`, 3 rounds). **Fixtures:** `5ea6838`.
+- **Owner decision on the `<li>` rule:** the draft made highlights the only `<li>`. The owner kept D18 instead: contacts and skill keywords are inline `<li>` items with CSS separators, so the printed-bullet check still covers them.
+- **Small-caps spike (§3.6 precondition):**
+  - **Input:** a page with `Sample Candidate`, `Education` and `Technical Skills` in the Latin Modern Roman Caps face, plus a `font-variant: small-caps` control. Printed through Chrome for Testing 157 and the §7.3 extractor.
+  - **Result:** the Caps face extracts with its stored case. The synthesized control extracts as `SYNTHESIZED CONTROL`, which is why §3.6 forbids `font-variant`. pdf.js reports `LMRomanCaps10-Regular`, `LMRoman10-Regular`, `-Bold` and `-Italic`.
+- **Fonts:** Latin Modern 2.005, the original `.otf` files from CTAN, embedded unmodified as `data:` URLs.
+  - The GUST licence turned out to *request*, not require, renaming modified fonts. Its LPPL 1.3c terms govern modified files. SPEC D24's wording was corrected; the decision is unchanged.
+- **Offline check corrected:** SPEC said the dead proxy should receive zero requests.
+  - **Measured:** Chrome's own background services contact the proxy for any page, a blank one included: `update.googleapis.com`, `clients2.google.com/time`, `www.google.com`.
+  - **Page requests (Puppeteer `request` events on the exact printed HTML):** only the four `data:` font URLs.
+  - T28 now checks the page's own requests. SPEC §3.3 and T28 carry the correction.
+- **Margin check found a measurement artefact, not a layout defect:**
+  - The new right-margin check failed T11 (text "ending" at x 663.6 pt on a 612 pt page).
+  - The run was a whitespace-only item that pdf.js synthesizes across the flex gap before right-aligned dates, with a padded width. Every visible run ends at x = 576.0 (the 0.5 in margin).
+  - Fix: page geometry counts only runs with visible characters (`tests/support/pdf.ts`).
+- **Removed with Even's output:**
+  - Even's `<time-duration>` script: the theme has no script, and the smoke test now proves the sandbox with a test-only `srcdoc` script.
+  - D19's adapter stylesheet: the theme carries its own print CSS.
+  - The Google Fonts `<link>` allowance: D25 refuses every `<link>`.

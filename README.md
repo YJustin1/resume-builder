@@ -2,15 +2,16 @@
 
 A local, single-user resume builder. You keep **one library** of work experiences, projects, accomplishments, several **wording variants** per accomplishment, and skills. Each role-specific resume is a saved **configuration** that references library records rather than copying their text. Correcting a shared wording therefore updates every resume that uses it. Deleting a record that a saved resume still uses is blocked, and the affected resumes are listed. Exports are standard [JSON Resume](https://jsonresume.org) documents, rendered to HTML and PDF with reused third-party software.
 
-**Status:** Phases 0–4 done (library and integrity rules, assembly and HTTP API, rendering and export, UI). Phase 5 (delivery) is next; see [SPEC.md](SPEC.md) §8 and [docs/agent-log.md](docs/agent-log.md).
+**Status:** Phases 0–4 done (library and integrity rules, assembly and HTTP API, rendering and export, UI). Phase 4b (our own Jake-style theme replacing Even, SPEC D23) is implemented; the regenerated PDF goldens await owner review. Phase 5 (delivery) is next; see [SPEC.md](SPEC.md) §8 and [docs/agent-log.md](docs/agent-log.md).
 
 ## Run the app
 
-Requirements: Node.js 24 (`.nvmrc`) and Google Chrome (tested on macOS 15 with Chrome 158).
+Requirements: Node.js 24 (`.nvmrc`) and Google Chrome. Tested on macOS 15 with Chrome 158, and on Linux (Ubuntu under WSL2) with Chrome for Testing 157 installed by `npx puppeteer browsers install chrome` into `~/.cache/puppeteer`.
 
 ```sh
 PUPPETEER_SKIP_DOWNLOAD=1 npm ci
 export PUPPETEER_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"   # macOS
+export PUPPETEER_EXECUTABLE_PATH="$(ls -d ~/.cache/puppeteer/chrome/linux-*/chrome-linux64/chrome | tail -1)"   # Linux, Chrome for Testing
 npm run demo:seed -- --reset   # synthetic demo database at .demo/demo.sqlite (Security, Engineering, Overflow)
 npm run demo                   # builds the UI; UI + API on http://127.0.0.1:5174 with the demo database
 npm run dev                    # UI with live reload on http://127.0.0.1:5173 (API on 5174), personal database
