@@ -37,11 +37,11 @@
       "startDate": "2022-09"
     },
     {
-      "id": "e-ml",
-      "name": "Brightwater University",
-      "position": "Machine Learning Research Assistant",
-      "location": "Brightwater, OR",
-      "startDate": "2024-05",
+      "id": "e-soc",
+      "name": "Kestrel Bay Credit Union",
+      "position": "Security Operations Intern",
+      "location": "Portland, OR",
+      "startDate": "2024-06",
       "endDate": "2024-08"
     }
   ],
@@ -50,6 +50,11 @@
       "id": "p-commitlens",
       "name": "CommitLens",
       "startDate": "2025-01"
+    },
+    {
+      "id": "p-homelab",
+      "name": "Homelab",
+      "startDate": "2023-01"
     },
     {
       "id": "p-studybot",
@@ -67,17 +72,17 @@
         "TypeScript",
         "JavaScript",
         "SQL (PostgreSQL)",
-        "Java",
-        "HTML/CSS",
-        "R"
+        "Bash",
+        "PowerShell",
+        "Java"
       ]
     },
     {
       "id": "s-fw",
       "name": "Frameworks",
       "keywords": [
-        "Django",
         "FastAPI",
+        "Django",
         "React",
         "Vue",
         "Node.js",
@@ -91,32 +96,34 @@
         "Git",
         "Docker",
         "GitHub Actions",
-        "Linux",
         "VS Code",
-        "PowerShell"
+        "Linux"
       ]
     },
     {
-      "id": "s-lib",
-      "name": "Libraries",
+      "id": "s-sec",
+      "name": "Security",
       "keywords": [
-        "pandas",
-        "NumPy",
-        "scikit-learn",
-        "PyTorch",
-        "D3"
+        "Splunk",
+        "Nessus",
+        "Wazuh",
+        "MITRE ATT&CK",
+        "OPNsense",
+        "WireGuard"
       ]
     },
     {
-      "id": "s-data",
-      "name": "Data and Research",
+      "id": "s-sys",
+      "name": "Systems",
       "keywords": [
-        "Python",
-        "R",
-        "pandas",
-        "scikit-learn",
-        "PyTorch",
-        "PostgreSQL"
+        "Linux (Ubuntu)",
+        "Windows",
+        "Active Directory",
+        "Intune",
+        "Proxmox",
+        "Ansible",
+        "Prometheus",
+        "Grafana"
       ]
     }
   ],
@@ -124,7 +131,7 @@
     {
       "id": "a-lab-api",
       "experienceId": "e-lab",
-      "fact": "Built a FastAPI and PostgreSQL service that collects assignment submission data from the course platform.",
+      "fact": "Built a FastAPI and PostgreSQL service that collects about 2M assignment submission records from the course platform; covered by pytest.",
       "tags": [
         "backend",
         "api",
@@ -132,27 +139,38 @@
       ]
     },
     {
+      "id": "a-lab-access",
+      "experienceId": "e-lab",
+      "fact": "Added role-based access control and audit logging to the student-records API so researchers see only de-identified data, as FERPA requires.",
+      "tags": [
+        "security",
+        "privacy",
+        "backend"
+      ]
+    },
+    {
+      "id": "a-lab-deploy",
+      "experienceId": "e-lab",
+      "fact": "Deployed the lab's services with Docker Compose on an Ubuntu server hardened with key-only SSH, a host firewall and automatic security updates; nightly encrypted PostgreSQL backups with monthly restore tests.",
+      "tags": [
+        "linux",
+        "devops",
+        "security"
+      ]
+    },
+    {
       "id": "a-lab-dashboard",
       "experienceId": "e-lab",
-      "fact": "Built a React, D3 and Docker dashboard that shows instructors where students stall on assignments.",
+      "fact": "Built a React and D3 dashboard that shows instructors where students stall on assignments.",
       "tags": [
         "frontend",
         "visualization"
       ]
     },
     {
-      "id": "a-lab-model",
-      "experienceId": "e-lab",
-      "fact": "Trained scikit-learn early-warning models on submission history; 0.81 AUC on a held-out semester.",
-      "tags": [
-        "research",
-        "ml"
-      ]
-    },
-    {
       "id": "a-help-tickets",
       "experienceId": "e-help",
-      "fact": "Resolves about 40 hardware and software tickets a week for students, faculty and staff.",
+      "fact": "Resolves about 40 Windows, macOS and network tickets a week for students, faculty and staff.",
       "tags": [
         "it",
         "support"
@@ -161,10 +179,47 @@
     {
       "id": "a-help-imaging",
       "experienceId": "e-help",
-      "fact": "Images and deploys 120 lab computers each term with department coordinators.",
+      "fact": "Images and deploys 120 lab workstations each term with Intune and Autopilot, with department coordinators.",
       "tags": [
         "it",
-        "operations"
+        "endpoint"
+      ]
+    },
+    {
+      "id": "a-help-patching",
+      "experienceId": "e-help",
+      "fact": "Tracks monthly patch compliance for the 120 lab workstations; machines behind on updates fell from 30% to under 5%.",
+      "tags": [
+        "it",
+        "patching",
+        "security"
+      ]
+    },
+    {
+      "id": "a-help-mfa",
+      "experienceId": "e-help",
+      "fact": "Helped roll out multi-factor authentication to 600 staff accounts: ran enrollment sessions and handled lockout recovery.",
+      "tags": [
+        "security",
+        "identity"
+      ]
+    },
+    {
+      "id": "a-help-phish",
+      "experienceId": "e-help",
+      "fact": "Triages about 15 user-reported phishing emails a week, resets compromised accounts and escalates incidents to the security office.",
+      "tags": [
+        "security",
+        "incident-response"
+      ]
+    },
+    {
+      "id": "a-help-script",
+      "experienceId": "e-help",
+      "fact": "Automated Active Directory account setup with PowerShell scripts used by the 12-person help desk, saving about 5 technician hours a week.",
+      "tags": [
+        "automation",
+        "scripting"
       ]
     },
     {
@@ -177,67 +232,49 @@
       ]
     },
     {
-      "id": "a-help-script",
-      "experienceId": "e-help",
-      "fact": "Automated new-account setup with PowerShell, saving about 5 technician hours a week.",
+      "id": "a-soc-alerts",
+      "experienceId": "e-soc",
+      "fact": "Triaged about 60 Splunk SIEM alerts a day and escalated confirmed incidents to analysts with evidence.",
       "tags": [
+        "security",
+        "soc"
+      ]
+    },
+    {
+      "id": "a-soc-rules",
+      "experienceId": "e-soc",
+      "fact": "Wrote 12 Splunk detection rules mapped to MITRE ATT&CK and tuned noisy searches; false positives fell by 35%.",
+      "tags": [
+        "security",
+        "detection"
+      ]
+    },
+    {
+      "id": "a-soc-vuln",
+      "experienceId": "e-soc",
+      "fact": "Ran weekly Nessus scans of 300 servers and workstations and tracked remediation with system owners.",
+      "tags": [
+        "security",
+        "vulnerability-management"
+      ]
+    },
+    {
+      "id": "a-soc-enrich",
+      "experienceId": "e-soc",
+      "fact": "Built a Python tool, with caching and unit tests, that enriches alerts with VirusTotal and AbuseIPDB lookups; about 10 minutes saved per alert.",
+      "tags": [
+        "security",
         "automation",
-        "scripting"
+        "python"
       ]
     },
     {
-      "id": "a-ml-levels",
-      "experienceId": "e-ml",
-      "fact": "Researched generating puzzle game levels with variational autoencoders.",
+      "id": "a-soc-runbook",
+      "experienceId": "e-soc",
+      "fact": "Wrote incident response runbooks for four common alert types, which the SOC team adopted.",
       "tags": [
-        "research",
-        "ml",
-        "procedural-generation"
-      ]
-    },
-    {
-      "id": "a-ml-harness",
-      "experienceId": "e-ml",
-      "fact": "Built a Python and Pygame test bed to play-test generated levels.",
-      "tags": [
-        "python",
-        "games"
-      ]
-    },
-    {
-      "id": "a-ml-code",
-      "experienceId": "e-ml",
-      "fact": "Contributed 8K+ lines of code to the lab's shared codebase through reviewed pull requests.",
-      "tags": [
-        "engineering",
-        "git"
-      ]
-    },
-    {
-      "id": "a-ml-study",
-      "experienceId": "e-ml",
-      "fact": "Ran a 40-participant study comparing generated levels with hand-designed ones.",
-      "tags": [
-        "research",
-        "user-study"
-      ]
-    },
-    {
-      "id": "a-ml-paper",
-      "experienceId": "e-ml",
-      "fact": "Co-wrote a 6-page workshop paper on the results.",
-      "tags": [
-        "research",
+        "security",
         "writing"
-      ]
-    },
-    {
-      "id": "a-ml-poster",
-      "experienceId": "e-ml",
-      "fact": "Presented a poster at the Brightwater Undergraduate Research Symposium.",
-      "tags": [
-        "research",
-        "presentation"
       ]
     },
     {
@@ -259,10 +296,10 @@
     {
       "id": "a-cl-oauth",
       "projectId": "p-commitlens",
-      "fact": "Implemented GitHub OAuth to read commit history from users' repositories.",
+      "fact": "Implemented GitHub OAuth with read-only scopes, encrypted token storage and a CSRF state check.",
       "tags": [
         "auth",
-        "github"
+        "security"
       ]
     },
     {
@@ -276,16 +313,60 @@
     {
       "id": "a-cl-jobs",
       "projectId": "p-commitlens",
-      "fact": "Used Celery and Redis to run repository imports as background jobs.",
+      "fact": "Runs repository imports as Celery background jobs on Redis, in Docker, with retries for failed imports.",
       "tags": [
         "backend",
         "async"
       ]
     },
     {
+      "id": "a-hl-cluster",
+      "projectId": "p-homelab",
+      "fact": "Runs a three-node Proxmox cluster hosting 15 virtual machines and containers.",
+      "tags": [
+        "virtualization",
+        "linux"
+      ]
+    },
+    {
+      "id": "a-hl-ansible",
+      "projectId": "p-homelab",
+      "fact": "Configures every host with Ansible playbooks kept in Git and linted by GitHub Actions; any machine rebuilds from scratch in under 20 minutes.",
+      "tags": [
+        "automation",
+        "iac"
+      ]
+    },
+    {
+      "id": "a-hl-net",
+      "projectId": "p-homelab",
+      "fact": "Segmented the network into four VLANs behind an OPNsense firewall, with WireGuard as the only remote entry point.",
+      "tags": [
+        "networking",
+        "security"
+      ]
+    },
+    {
+      "id": "a-hl-monitor",
+      "projectId": "p-homelab",
+      "fact": "Monitors hosts and services with Prometheus and Grafana, alerting on disk, memory and failed backups.",
+      "tags": [
+        "monitoring"
+      ]
+    },
+    {
+      "id": "a-hl-siem",
+      "projectId": "p-homelab",
+      "fact": "Runs Wazuh to collect logs from every host, alerting on failed SSH logins and file-integrity changes.",
+      "tags": [
+        "security",
+        "monitoring"
+      ]
+    },
+    {
       "id": "a-sb-bot",
       "projectId": "p-studybot",
-      "fact": "Built a TypeScript Discord bot that runs flashcard quizzes for course study groups.",
+      "fact": "Built a TypeScript Discord bot that schedules study sessions and runs flashcard quizzes for course study groups.",
       "tags": [
         "typescript",
         "bots"
@@ -294,7 +375,7 @@
     {
       "id": "a-sb-usage",
       "projectId": "p-studybot",
-      "fact": "Reached 300+ servers and about 1.5K weekly active users.",
+      "fact": "Reached 300+ servers and about 1.5K weekly active users through word of mouth.",
       "tags": [
         "impact"
       ]
@@ -307,236 +388,343 @@
         "ci",
         "devops"
       ]
-    },
-    {
-      "id": "a-sb-feedback",
-      "projectId": "p-studybot",
-      "fact": "Worked with study-group moderators on feature ideas and bug reports.",
-      "tags": [
-        "collaboration"
-      ]
     }
   ],
   "variants": [
     {
-      "id": "v-lab-api-1",
+      "id": "v-lab-api-gen",
       "accomplishmentId": "a-lab-api",
       "text": "Developed a REST API with FastAPI and PostgreSQL to collect assignment submission data from the course platform"
     },
     {
-      "id": "v-lab-api-2",
+      "id": "v-lab-api-swe",
       "accomplishmentId": "a-lab-api",
-      "text": "Built a FastAPI and PostgreSQL service that ingests assignment submissions from the course platform"
+      "text": "Built a FastAPI and PostgreSQL ingestion service for about 2M assignment submission records, with pytest coverage"
     },
     {
-      "id": "v-lab-api-3",
-      "accomplishmentId": "a-lab-api",
-      "text": "Designed the data store for a learning-analytics study: a FastAPI and PostgreSQL API collecting submission records"
+      "id": "v-lab-access-gen",
+      "accomplishmentId": "a-lab-access",
+      "text": "Added role-based access control and audit logging so researchers see only de-identified student data"
     },
     {
-      "id": "v-lab-dashboard-1",
+      "id": "v-lab-access-cyber",
+      "accomplishmentId": "a-lab-access",
+      "text": "Enforced FERPA least privilege in the student-records API: role-based access, de-identified views and audit logging"
+    },
+    {
+      "id": "v-lab-access-swe",
+      "accomplishmentId": "a-lab-access",
+      "text": "Implemented role-based authorization and audit logging in the FastAPI service, exposing only de-identified records"
+    },
+    {
+      "id": "v-lab-deploy-gen",
+      "accomplishmentId": "a-lab-deploy",
+      "text": "Deployed the lab's services with Docker Compose on a Linux server, with nightly database backups"
+    },
+    {
+      "id": "v-lab-deploy-cyber",
+      "accomplishmentId": "a-lab-deploy",
+      "text": "Hardened the lab's Ubuntu server with key-only SSH, a host firewall and automatic security updates; kept encrypted nightly backups"
+    },
+    {
+      "id": "v-lab-deploy-sys",
+      "accomplishmentId": "a-lab-deploy",
+      "text": "Administer the lab's Ubuntu server: Docker Compose deployments, nightly PostgreSQL backups and monthly restore tests"
+    },
+    {
+      "id": "v-lab-dashboard-gen",
       "accomplishmentId": "a-lab-dashboard",
       "text": "Created a React and D3 dashboard that shows instructors where students stall on programming assignments"
     },
     {
-      "id": "v-lab-dashboard-2",
+      "id": "v-lab-dashboard-swe",
       "accomplishmentId": "a-lab-dashboard",
-      "text": "Shipped a containerized instructor dashboard (React, D3, Docker) that highlights where students get stuck"
+      "text": "Shipped a React and D3 instructor dashboard that highlights the assignment steps where students get stuck"
     },
     {
-      "id": "v-lab-model-1",
-      "accomplishmentId": "a-lab-model",
-      "text": "Trained scikit-learn models that flag students who may need help, using early submission history"
-    },
-    {
-      "id": "v-lab-model-2",
-      "accomplishmentId": "a-lab-model",
-      "text": "Evaluated early-warning models built from submission history, reaching 0.81 AUC on a held-out semester"
-    },
-    {
-      "id": "v-help-tickets-1",
+      "id": "v-help-tickets-gen",
       "accomplishmentId": "a-help-tickets",
       "text": "Resolve about 40 hardware and software tickets a week for students, faculty and staff"
     },
     {
-      "id": "v-help-tickets-2",
+      "id": "v-help-tickets-sys",
       "accomplishmentId": "a-help-tickets",
-      "text": "Diagnose and fix hardware, software and network issues for students, faculty and staff"
+      "text": "Troubleshoot Windows, macOS and network issues across about 40 tickets a week for students, faculty and staff"
     },
     {
-      "id": "v-help-imaging-1",
+      "id": "v-help-imaging-gen",
       "accomplishmentId": "a-help-imaging",
       "text": "Image and deploy 120 lab computers each term with department coordinators"
     },
     {
-      "id": "v-help-imaging-2",
+      "id": "v-help-imaging-sys",
       "accomplishmentId": "a-help-imaging",
-      "text": "Coordinate with departments to image, deploy and inventory 120 lab computers per term"
+      "text": "Build and deploy standard Windows images for 120 lab workstations each term with Intune and Autopilot"
     },
     {
-      "id": "v-help-docs-1",
-      "accomplishmentId": "a-help-docs",
-      "text": "Wrote 25 knowledge-base articles that cut repeat Wi-Fi tickets by a third"
+      "id": "v-help-patching-gen",
+      "accomplishmentId": "a-help-patching",
+      "text": "Track monthly updates for lab computers, bringing out-of-date machines from 30% to under 5%"
     },
     {
-      "id": "v-help-docs-2",
-      "accomplishmentId": "a-help-docs",
-      "text": "Documented common fixes in 25 knowledge-base articles, reducing repeat Wi-Fi tickets by a third"
+      "id": "v-help-patching-cyber",
+      "accomplishmentId": "a-help-patching",
+      "text": "Cut unpatched lab workstations from 30% to under 5% by tracking monthly patch compliance and chasing exceptions"
     },
     {
-      "id": "v-help-script-1",
+      "id": "v-help-patching-sys",
+      "accomplishmentId": "a-help-patching",
+      "text": "Own monthly patching for 120 lab workstations, reducing machines behind on updates from 30% to under 5%"
+    },
+    {
+      "id": "v-help-mfa-gen",
+      "accomplishmentId": "a-help-mfa",
+      "text": "Helped roll out multi-factor authentication to 600 staff accounts"
+    },
+    {
+      "id": "v-help-mfa-cyber",
+      "accomplishmentId": "a-help-mfa",
+      "text": "Supported the MFA rollout to 600 staff accounts, running enrollment sessions and handling lockout recovery"
+    },
+    {
+      "id": "v-help-phish-gen",
+      "accomplishmentId": "a-help-phish",
+      "text": "Triage user-reported phishing emails and reset compromised accounts"
+    },
+    {
+      "id": "v-help-phish-cyber",
+      "accomplishmentId": "a-help-phish",
+      "text": "Triage about 15 reported phishing emails a week, reset compromised accounts and escalate incidents to the security office"
+    },
+    {
+      "id": "v-help-script-gen",
       "accomplishmentId": "a-help-script",
       "text": "Automated new-account setup with PowerShell scripts, saving technicians about 5 hours a week"
     },
     {
-      "id": "v-help-script-2",
+      "id": "v-help-script-sys",
       "accomplishmentId": "a-help-script",
-      "text": "Scripted repetitive account provisioning in PowerShell, freeing about 5 technician hours a week"
+      "text": "Automated Active Directory account provisioning in PowerShell, saving about 5 technician hours a week"
     },
     {
-      "id": "v-ml-levels-1",
-      "accomplishmentId": "a-ml-levels",
-      "text": "Explored generating puzzle game levels with variational autoencoders"
+      "id": "v-help-script-swe",
+      "accomplishmentId": "a-help-script",
+      "text": "Wrote and maintain PowerShell provisioning tools used daily by the 12-person help desk"
     },
     {
-      "id": "v-ml-levels-2",
-      "accomplishmentId": "a-ml-levels",
-      "text": "Researched procedural level generation for puzzle games using variational autoencoders in PyTorch"
+      "id": "v-help-docs-gen",
+      "accomplishmentId": "a-help-docs",
+      "text": "Wrote 25 knowledge-base articles that cut repeat Wi-Fi tickets by a third"
     },
     {
-      "id": "v-ml-harness-1",
-      "accomplishmentId": "a-ml-harness",
-      "text": "Developed a Python and Pygame test bed to play-test generated levels"
+      "id": "v-help-docs-sys",
+      "accomplishmentId": "a-help-docs",
+      "text": "Documented 25 troubleshooting runbooks, cutting repeat Wi-Fi tickets by a third"
     },
     {
-      "id": "v-ml-harness-2",
-      "accomplishmentId": "a-ml-harness",
-      "text": "Built a playable Pygame harness for evaluating generated levels by hand and automatically"
+      "id": "v-soc-alerts-gen",
+      "accomplishmentId": "a-soc-alerts",
+      "text": "Triaged about 60 security alerts a day and escalated confirmed incidents"
     },
     {
-      "id": "v-ml-code-1",
-      "accomplishmentId": "a-ml-code",
-      "text": "Contributed 8K+ lines of code to the lab's shared research codebase through pull requests"
+      "id": "v-soc-alerts-cyber",
+      "accomplishmentId": "a-soc-alerts",
+      "text": "Triaged about 60 Splunk SIEM alerts a day, separating false positives from incidents and escalating with evidence"
     },
     {
-      "id": "v-ml-code-2",
-      "accomplishmentId": "a-ml-code",
-      "text": "Contributed 8K+ lines of reviewed Python to an established research codebase using Git"
+      "id": "v-soc-rules-gen",
+      "accomplishmentId": "a-soc-rules",
+      "text": "Wrote and tuned Splunk detection rules, cutting false positives by 35%"
     },
     {
-      "id": "v-ml-study-1",
-      "accomplishmentId": "a-ml-study",
-      "text": "Ran a 40-participant study comparing generated levels with hand-designed ones"
+      "id": "v-soc-rules-cyber",
+      "accomplishmentId": "a-soc-rules",
+      "text": "Wrote 12 detection rules mapped to MITRE ATT&CK and tuned noisy searches, cutting false positives by 35%"
     },
     {
-      "id": "v-ml-study-2",
-      "accomplishmentId": "a-ml-study",
-      "text": "Conducted a user study (n=40) measuring how players rated generated versus hand-designed levels"
+      "id": "v-soc-vuln-gen",
+      "accomplishmentId": "a-soc-vuln",
+      "text": "Ran weekly vulnerability scans of 300 hosts and tracked fixes with system owners"
     },
     {
-      "id": "v-ml-paper-1",
-      "accomplishmentId": "a-ml-paper",
-      "text": "Co-authored a 6-page workshop paper on the results"
+      "id": "v-soc-vuln-cyber",
+      "accomplishmentId": "a-soc-vuln",
+      "text": "Ran weekly Nessus vulnerability scans across 300 hosts and tracked remediation with system owners"
     },
     {
-      "id": "v-ml-paper-2",
-      "accomplishmentId": "a-ml-paper",
-      "text": "Co-wrote a 6-page workshop paper describing the model and the study"
+      "id": "v-soc-vuln-sys",
+      "accomplishmentId": "a-soc-vuln",
+      "text": "Coordinated patch remediation with system owners for findings from weekly scans of 300 servers and workstations"
     },
     {
-      "id": "v-ml-poster-1",
-      "accomplishmentId": "a-ml-poster",
-      "text": "Presented a poster at the Brightwater Undergraduate Research Symposium"
+      "id": "v-soc-enrich-gen",
+      "accomplishmentId": "a-soc-enrich",
+      "text": "Built a Python tool that enriches security alerts with threat-intelligence lookups"
     },
     {
-      "id": "v-ml-poster-2",
-      "accomplishmentId": "a-ml-poster",
-      "text": "Presented the findings as a poster at the university's undergraduate research symposium"
+      "id": "v-soc-enrich-cyber",
+      "accomplishmentId": "a-soc-enrich",
+      "text": "Automated indicator enrichment (VirusTotal, AbuseIPDB) for incoming alerts, saving about 10 minutes of triage per alert"
     },
     {
-      "id": "v-cl-app-1",
+      "id": "v-soc-enrich-swe",
+      "accomplishmentId": "a-soc-enrich",
+      "text": "Built a Python service that enriches alerts from two threat-intelligence APIs, with response caching and unit tests"
+    },
+    {
+      "id": "v-soc-runbook-gen",
+      "accomplishmentId": "a-soc-runbook",
+      "text": "Wrote incident response runbooks for four common alert types"
+    },
+    {
+      "id": "v-soc-runbook-cyber",
+      "accomplishmentId": "a-soc-runbook",
+      "text": "Wrote incident response runbooks for four common alert types, adopted by the SOC team"
+    },
+    {
+      "id": "v-cl-app-gen",
       "accomplishmentId": "a-cl-app",
       "text": "Developed a full-stack web application with a Django REST API and a Vue frontend"
     },
     {
-      "id": "v-cl-app-2",
+      "id": "v-cl-app-swe",
       "accomplishmentId": "a-cl-app",
       "text": "Built a full-stack web app: a Django REST Framework backend with a Vue frontend"
     },
     {
-      "id": "v-cl-stack-1",
+      "id": "v-cl-stack-swe",
       "accomplishmentId": "a-cl-stack",
       "text": "Built with Python, Django, Vue, PostgreSQL and Docker"
     },
     {
-      "id": "v-cl-oauth-1",
+      "id": "v-cl-oauth-gen",
       "accomplishmentId": "a-cl-oauth",
       "text": "Implemented GitHub OAuth to read commit history from users' repositories"
     },
     {
-      "id": "v-cl-oauth-2",
+      "id": "v-cl-oauth-cyber",
       "accomplishmentId": "a-cl-oauth",
-      "text": "Integrated GitHub OAuth so users can grant read access to their repositories"
+      "text": "Implemented GitHub OAuth with read-only scopes, encrypted token storage and CSRF-protected state"
     },
     {
-      "id": "v-cl-viz-1",
+      "id": "v-cl-oauth-swe",
+      "accomplishmentId": "a-cl-oauth",
+      "text": "Integrated GitHub OAuth so users can grant read-only access to their repositories"
+    },
+    {
+      "id": "v-cl-viz-gen",
       "accomplishmentId": "a-cl-viz",
       "text": "Visualized commit and review activity to show how teams collaborate"
     },
     {
-      "id": "v-cl-viz-2",
+      "id": "v-cl-viz-swe",
       "accomplishmentId": "a-cl-viz",
       "text": "Built charts showing who reviews whose code across a repository"
     },
     {
-      "id": "v-cl-jobs-1",
+      "id": "v-cl-jobs-gen",
       "accomplishmentId": "a-cl-jobs",
       "text": "Used Celery and Redis to run repository imports as background jobs"
     },
     {
-      "id": "v-cl-jobs-2",
+      "id": "v-cl-jobs-sys",
       "accomplishmentId": "a-cl-jobs",
-      "text": "Moved slow repository imports to asynchronous Celery workers backed by Redis"
+      "text": "Run Celery workers and Redis in Docker for background repository imports, with automatic retries"
     },
     {
-      "id": "v-sb-bot-1",
+      "id": "v-cl-jobs-swe",
+      "accomplishmentId": "a-cl-jobs",
+      "text": "Moved slow repository imports to asynchronous Celery workers backed by Redis, with retries"
+    },
+    {
+      "id": "v-hl-cluster-gen",
+      "accomplishmentId": "a-hl-cluster",
+      "text": "Built a three-node Proxmox homelab hosting 15 virtual machines and containers"
+    },
+    {
+      "id": "v-hl-cluster-sys",
+      "accomplishmentId": "a-hl-cluster",
+      "text": "Run a three-node Proxmox cluster hosting 15 virtual machines and containers"
+    },
+    {
+      "id": "v-hl-ansible-gen",
+      "accomplishmentId": "a-hl-ansible",
+      "text": "Configured every host with Ansible playbooks kept in Git"
+    },
+    {
+      "id": "v-hl-ansible-sys",
+      "accomplishmentId": "a-hl-ansible",
+      "text": "Manage every host with Ansible playbooks in Git, rebuilding any machine from scratch in under 20 minutes"
+    },
+    {
+      "id": "v-hl-ansible-swe",
+      "accomplishmentId": "a-hl-ansible",
+      "text": "Keep the infrastructure as code: Ansible playbooks in Git, linted on every push by GitHub Actions"
+    },
+    {
+      "id": "v-hl-net-gen",
+      "accomplishmentId": "a-hl-net",
+      "text": "Set up a segmented home network with an OPNsense firewall and WireGuard VPN"
+    },
+    {
+      "id": "v-hl-net-cyber",
+      "accomplishmentId": "a-hl-net",
+      "text": "Segmented the network into four VLANs behind an OPNsense firewall, with WireGuard as the only remote entry point"
+    },
+    {
+      "id": "v-hl-net-sys",
+      "accomplishmentId": "a-hl-net",
+      "text": "Designed the network: four VLANs, OPNsense routing and firewalling, and WireGuard remote access"
+    },
+    {
+      "id": "v-hl-monitor-gen",
+      "accomplishmentId": "a-hl-monitor",
+      "text": "Monitored hosts and services with Prometheus and Grafana"
+    },
+    {
+      "id": "v-hl-monitor-sys",
+      "accomplishmentId": "a-hl-monitor",
+      "text": "Monitor hosts and services with Prometheus and Grafana, alerting on disk, memory and failed backups"
+    },
+    {
+      "id": "v-hl-siem-gen",
+      "accomplishmentId": "a-hl-siem",
+      "text": "Ran a Wazuh SIEM to collect and alert on logs from every host"
+    },
+    {
+      "id": "v-hl-siem-cyber",
+      "accomplishmentId": "a-hl-siem",
+      "text": "Run a Wazuh SIEM collecting logs from every host, with alerts on failed SSH logins and file-integrity changes"
+    },
+    {
+      "id": "v-sb-bot-gen",
       "accomplishmentId": "a-sb-bot",
       "text": "Developed a Discord bot in TypeScript that runs flashcard quizzes for course study groups"
     },
     {
-      "id": "v-sb-bot-2",
+      "id": "v-sb-bot-swe",
       "accomplishmentId": "a-sb-bot",
       "text": "Built a TypeScript Discord bot that schedules study sessions and runs flashcard quizzes"
     },
     {
-      "id": "v-sb-usage-1",
+      "id": "v-sb-usage-gen",
       "accomplishmentId": "a-sb-usage",
       "text": "Grew to 300+ servers and about 1.5K weekly active users through word of mouth"
     },
     {
-      "id": "v-sb-usage-2",
+      "id": "v-sb-usage-swe",
       "accomplishmentId": "a-sb-usage",
       "text": "Reached 300+ Discord servers and about 1.5K weekly active users"
     },
     {
-      "id": "v-sb-ci-1",
+      "id": "v-sb-ci-gen",
       "accomplishmentId": "a-sb-ci",
       "text": "Set up GitHub Actions to test and deploy the bot on each new release"
     },
     {
-      "id": "v-sb-ci-2",
+      "id": "v-sb-ci-swe",
       "accomplishmentId": "a-sb-ci",
       "text": "Automated testing and deployment of every release with GitHub Actions"
-    },
-    {
-      "id": "v-sb-feedback-1",
-      "accomplishmentId": "a-sb-feedback",
-      "text": "Collaborated with study-group moderators to prioritize features and fix bugs"
-    },
-    {
-      "id": "v-sb-feedback-2",
-      "accomplishmentId": "a-sb-feedback",
-      "text": "Gathered feature requests and bug reports from server moderators"
     }
   ],
   "resumes": [
@@ -549,15 +737,15 @@
           "bullets": [
             {
               "accomplishmentId": "a-lab-api",
-              "variantId": "v-lab-api-1"
+              "variantId": "v-lab-api-gen"
             },
             {
               "accomplishmentId": "a-lab-dashboard",
-              "variantId": "v-lab-dashboard-1"
+              "variantId": "v-lab-dashboard-gen"
             },
             {
-              "accomplishmentId": "a-lab-model",
-              "variantId": "v-lab-model-1"
+              "accomplishmentId": "a-lab-deploy",
+              "variantId": "v-lab-deploy-gen"
             }
           ]
         },
@@ -566,44 +754,40 @@
           "bullets": [
             {
               "accomplishmentId": "a-help-tickets",
-              "variantId": "v-help-tickets-1"
+              "variantId": "v-help-tickets-gen"
             },
             {
               "accomplishmentId": "a-help-imaging",
-              "variantId": "v-help-imaging-1"
+              "variantId": "v-help-imaging-gen"
             },
             {
               "accomplishmentId": "a-help-docs",
-              "variantId": "v-help-docs-1"
+              "variantId": "v-help-docs-gen"
             }
           ]
         },
         {
-          "experienceId": "e-ml",
+          "experienceId": "e-soc",
           "bullets": [
             {
-              "accomplishmentId": "a-ml-levels",
-              "variantId": "v-ml-levels-1"
+              "accomplishmentId": "a-soc-alerts",
+              "variantId": "v-soc-alerts-gen"
             },
             {
-              "accomplishmentId": "a-ml-harness",
-              "variantId": "v-ml-harness-1"
+              "accomplishmentId": "a-soc-rules",
+              "variantId": "v-soc-rules-gen"
             },
             {
-              "accomplishmentId": "a-ml-code",
-              "variantId": "v-ml-code-1"
+              "accomplishmentId": "a-soc-vuln",
+              "variantId": "v-soc-vuln-gen"
             },
             {
-              "accomplishmentId": "a-ml-study",
-              "variantId": "v-ml-study-1"
+              "accomplishmentId": "a-soc-enrich",
+              "variantId": "v-soc-enrich-gen"
             },
             {
-              "accomplishmentId": "a-ml-paper",
-              "variantId": "v-ml-paper-1"
-            },
-            {
-              "accomplishmentId": "a-ml-poster",
-              "variantId": "v-ml-poster-1"
+              "accomplishmentId": "a-soc-runbook",
+              "variantId": "v-soc-runbook-gen"
             }
           ]
         }
@@ -614,40 +798,40 @@
           "bullets": [
             {
               "accomplishmentId": "a-cl-app",
-              "variantId": "v-cl-app-1"
+              "variantId": "v-cl-app-gen"
             },
             {
               "accomplishmentId": "a-cl-oauth",
-              "variantId": "v-cl-oauth-1"
+              "variantId": "v-cl-oauth-gen"
             },
             {
               "accomplishmentId": "a-cl-viz",
-              "variantId": "v-cl-viz-1"
+              "variantId": "v-cl-viz-gen"
             },
             {
               "accomplishmentId": "a-cl-jobs",
-              "variantId": "v-cl-jobs-1"
+              "variantId": "v-cl-jobs-gen"
             }
           ]
         },
         {
-          "projectId": "p-studybot",
+          "projectId": "p-homelab",
           "bullets": [
             {
-              "accomplishmentId": "a-sb-bot",
-              "variantId": "v-sb-bot-1"
+              "accomplishmentId": "a-hl-cluster",
+              "variantId": "v-hl-cluster-gen"
             },
             {
-              "accomplishmentId": "a-sb-usage",
-              "variantId": "v-sb-usage-1"
+              "accomplishmentId": "a-hl-net",
+              "variantId": "v-hl-net-gen"
             },
             {
-              "accomplishmentId": "a-sb-ci",
-              "variantId": "v-sb-ci-1"
+              "accomplishmentId": "a-hl-monitor",
+              "variantId": "v-hl-monitor-gen"
             },
             {
-              "accomplishmentId": "a-sb-feedback",
-              "variantId": "v-sb-feedback-1"
+              "accomplishmentId": "a-hl-siem",
+              "variantId": "v-hl-siem-gen"
             }
           ]
         }
@@ -656,7 +840,183 @@
         "s-lang",
         "s-fw",
         "s-tools",
-        "s-lib"
+        "s-sys"
+      ]
+    },
+    {
+      "id": "r-cyber",
+      "name": "Cybersecurity",
+      "experiences": [
+        {
+          "experienceId": "e-soc",
+          "bullets": [
+            {
+              "accomplishmentId": "a-soc-alerts",
+              "variantId": "v-soc-alerts-cyber"
+            },
+            {
+              "accomplishmentId": "a-soc-rules",
+              "variantId": "v-soc-rules-cyber"
+            },
+            {
+              "accomplishmentId": "a-soc-vuln",
+              "variantId": "v-soc-vuln-cyber"
+            },
+            {
+              "accomplishmentId": "a-soc-enrich",
+              "variantId": "v-soc-enrich-cyber"
+            },
+            {
+              "accomplishmentId": "a-soc-runbook",
+              "variantId": "v-soc-runbook-cyber"
+            }
+          ]
+        },
+        {
+          "experienceId": "e-help",
+          "bullets": [
+            {
+              "accomplishmentId": "a-help-phish",
+              "variantId": "v-help-phish-cyber"
+            },
+            {
+              "accomplishmentId": "a-help-mfa",
+              "variantId": "v-help-mfa-cyber"
+            },
+            {
+              "accomplishmentId": "a-help-patching",
+              "variantId": "v-help-patching-cyber"
+            }
+          ]
+        },
+        {
+          "experienceId": "e-lab",
+          "bullets": [
+            {
+              "accomplishmentId": "a-lab-access",
+              "variantId": "v-lab-access-cyber"
+            },
+            {
+              "accomplishmentId": "a-lab-deploy",
+              "variantId": "v-lab-deploy-cyber"
+            }
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "projectId": "p-homelab",
+          "bullets": [
+            {
+              "accomplishmentId": "a-hl-net",
+              "variantId": "v-hl-net-cyber"
+            },
+            {
+              "accomplishmentId": "a-hl-siem",
+              "variantId": "v-hl-siem-cyber"
+            }
+          ]
+        },
+        {
+          "projectId": "p-commitlens",
+          "bullets": [
+            {
+              "accomplishmentId": "a-cl-oauth",
+              "variantId": "v-cl-oauth-cyber"
+            }
+          ]
+        }
+      ],
+      "skills": [
+        "s-sec",
+        "s-lang",
+        "s-sys"
+      ]
+    },
+    {
+      "id": "r-systems",
+      "name": "Systems",
+      "experiences": [
+        {
+          "experienceId": "e-help",
+          "bullets": [
+            {
+              "accomplishmentId": "a-help-imaging",
+              "variantId": "v-help-imaging-sys"
+            },
+            {
+              "accomplishmentId": "a-help-patching",
+              "variantId": "v-help-patching-sys"
+            },
+            {
+              "accomplishmentId": "a-help-script",
+              "variantId": "v-help-script-sys"
+            },
+            {
+              "accomplishmentId": "a-help-tickets",
+              "variantId": "v-help-tickets-sys"
+            },
+            {
+              "accomplishmentId": "a-help-docs",
+              "variantId": "v-help-docs-sys"
+            }
+          ]
+        },
+        {
+          "experienceId": "e-lab",
+          "bullets": [
+            {
+              "accomplishmentId": "a-lab-deploy",
+              "variantId": "v-lab-deploy-sys"
+            }
+          ]
+        },
+        {
+          "experienceId": "e-soc",
+          "bullets": [
+            {
+              "accomplishmentId": "a-soc-vuln",
+              "variantId": "v-soc-vuln-sys"
+            }
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "projectId": "p-homelab",
+          "bullets": [
+            {
+              "accomplishmentId": "a-hl-cluster",
+              "variantId": "v-hl-cluster-sys"
+            },
+            {
+              "accomplishmentId": "a-hl-ansible",
+              "variantId": "v-hl-ansible-sys"
+            },
+            {
+              "accomplishmentId": "a-hl-net",
+              "variantId": "v-hl-net-sys"
+            },
+            {
+              "accomplishmentId": "a-hl-monitor",
+              "variantId": "v-hl-monitor-sys"
+            }
+          ]
+        },
+        {
+          "projectId": "p-commitlens",
+          "bullets": [
+            {
+              "accomplishmentId": "a-cl-jobs",
+              "variantId": "v-cl-jobs-sys"
+            }
+          ]
+        }
+      ],
+      "skills": [
+        "s-sys",
+        "s-lang",
+        "s-tools"
       ]
     },
     {
@@ -668,28 +1028,24 @@
           "bullets": [
             {
               "accomplishmentId": "a-lab-api",
-              "variantId": "v-lab-api-2"
+              "variantId": "v-lab-api-swe"
+            },
+            {
+              "accomplishmentId": "a-lab-access",
+              "variantId": "v-lab-access-swe"
             },
             {
               "accomplishmentId": "a-lab-dashboard",
-              "variantId": "v-lab-dashboard-2"
+              "variantId": "v-lab-dashboard-swe"
             }
           ]
         },
         {
-          "experienceId": "e-ml",
+          "experienceId": "e-soc",
           "bullets": [
             {
-              "accomplishmentId": "a-ml-harness",
-              "variantId": "v-ml-harness-2"
-            },
-            {
-              "accomplishmentId": "a-ml-code",
-              "variantId": "v-ml-code-2"
-            },
-            {
-              "accomplishmentId": "a-ml-levels",
-              "variantId": "v-ml-levels-2"
+              "accomplishmentId": "a-soc-enrich",
+              "variantId": "v-soc-enrich-swe"
             }
           ]
         },
@@ -698,11 +1054,7 @@
           "bullets": [
             {
               "accomplishmentId": "a-help-script",
-              "variantId": "v-help-script-2"
-            },
-            {
-              "accomplishmentId": "a-help-tickets",
-              "variantId": "v-help-tickets-2"
+              "variantId": "v-help-script-swe"
             }
           ]
         }
@@ -713,19 +1065,23 @@
           "bullets": [
             {
               "accomplishmentId": "a-cl-app",
-              "variantId": "v-cl-app-2"
+              "variantId": "v-cl-app-swe"
             },
             {
               "accomplishmentId": "a-cl-stack",
-              "variantId": "v-cl-stack-1"
+              "variantId": "v-cl-stack-swe"
             },
             {
               "accomplishmentId": "a-cl-oauth",
-              "variantId": "v-cl-oauth-2"
+              "variantId": "v-cl-oauth-swe"
+            },
+            {
+              "accomplishmentId": "a-cl-viz",
+              "variantId": "v-cl-viz-swe"
             },
             {
               "accomplishmentId": "a-cl-jobs",
-              "variantId": "v-cl-jobs-2"
+              "variantId": "v-cl-jobs-swe"
             }
           ]
         },
@@ -734,15 +1090,24 @@
           "bullets": [
             {
               "accomplishmentId": "a-sb-bot",
-              "variantId": "v-sb-bot-2"
+              "variantId": "v-sb-bot-swe"
             },
             {
               "accomplishmentId": "a-sb-ci",
-              "variantId": "v-sb-ci-2"
+              "variantId": "v-sb-ci-swe"
             },
             {
               "accomplishmentId": "a-sb-usage",
-              "variantId": "v-sb-usage-2"
+              "variantId": "v-sb-usage-swe"
+            }
+          ]
+        },
+        {
+          "projectId": "p-homelab",
+          "bullets": [
+            {
+              "accomplishmentId": "a-hl-ansible",
+              "variantId": "v-hl-ansible-swe"
             }
           ]
         }
@@ -751,73 +1116,6 @@
         "s-lang",
         "s-fw",
         "s-tools"
-      ]
-    },
-    {
-      "id": "r-research",
-      "name": "Research",
-      "experiences": [
-        {
-          "experienceId": "e-ml",
-          "bullets": [
-            {
-              "accomplishmentId": "a-ml-levels",
-              "variantId": "v-ml-levels-2"
-            },
-            {
-              "accomplishmentId": "a-ml-study",
-              "variantId": "v-ml-study-2"
-            },
-            {
-              "accomplishmentId": "a-ml-paper",
-              "variantId": "v-ml-paper-2"
-            },
-            {
-              "accomplishmentId": "a-ml-poster",
-              "variantId": "v-ml-poster-2"
-            },
-            {
-              "accomplishmentId": "a-ml-harness",
-              "variantId": "v-ml-harness-1"
-            }
-          ]
-        },
-        {
-          "experienceId": "e-lab",
-          "bullets": [
-            {
-              "accomplishmentId": "a-lab-model",
-              "variantId": "v-lab-model-2"
-            },
-            {
-              "accomplishmentId": "a-lab-dashboard",
-              "variantId": "v-lab-dashboard-1"
-            },
-            {
-              "accomplishmentId": "a-lab-api",
-              "variantId": "v-lab-api-3"
-            }
-          ]
-        }
-      ],
-      "projects": [
-        {
-          "projectId": "p-commitlens",
-          "bullets": [
-            {
-              "accomplishmentId": "a-cl-viz",
-              "variantId": "v-cl-viz-2"
-            },
-            {
-              "accomplishmentId": "a-cl-app",
-              "variantId": "v-cl-app-1"
-            }
-          ]
-        }
-      ],
-      "skills": [
-        "s-lang",
-        "s-data"
       ]
     }
   ]
