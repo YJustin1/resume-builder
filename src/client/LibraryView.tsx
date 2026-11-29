@@ -608,16 +608,16 @@ function EntryCard({ entry, kind, refresh }: { entry: EntryView; kind: EntryKind
           {open ? `Hide ${count} accomplishments` : `Show ${count} accomplishments`}
         </button>
       )}
-      {open && (
-        <div id={listId}>
-          <ul className="accomplishments" aria-label={`Accomplishments at ${entry.name}`}>
-            {entry.accomplishments.map((a) => (
-              <AccomplishmentItem key={a.id} accomplishment={a} refresh={refresh} />
-            ))}
-          </ul>
-          <AddRecord label={`Add accomplishment to ${entry.name}`} fields={ACCOMPLISHMENT_FIELDS} create={(body) => api.createAccomplishment(kind, entry.id, body)} refresh={refresh} />
-        </div>
-      )}
+      {/* Hidden, not unmounted: collapsing must keep open edit forms, their
+          unsaved text and any pending submission (Codex rb-theme-jake-code, 1). */}
+      <div id={listId} hidden={!open}>
+        <ul className="accomplishments" aria-label={`Accomplishments at ${entry.name}`}>
+          {entry.accomplishments.map((a) => (
+            <AccomplishmentItem key={a.id} accomplishment={a} refresh={refresh} />
+          ))}
+        </ul>
+        <AddRecord label={`Add accomplishment to ${entry.name}`} fields={ACCOMPLISHMENT_FIELDS} create={(body) => api.createAccomplishment(kind, entry.id, body)} refresh={refresh} />
+      </div>
     </article>
   );
 }

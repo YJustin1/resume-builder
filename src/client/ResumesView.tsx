@@ -525,14 +525,17 @@ export function ResumesView(props: {
   };
 
   // A link elsewhere (a blocked delete in the Library) asked for this resume.
-  // open() still asks before leaving unsaved changes; an unknown ID is ignored.
-  // Only a new request re-runs this (open() itself is recreated every render).
+  // While a save, open or export holds the lock, the request waits and runs
+  // when the lock clears, instead of being consumed and lost (Codex
+  // rb-theme-jake-code, 2). open() still asks before leaving unsaved changes;
+  // an unknown ID is dropped. Re-runs only on a new request or a lock change
+  // (open() itself is recreated every render).
   const { requested, onRequestHandled } = props;
   useEffect(() => {
-    if (requested === null) return;
+    if (requested === null || isLocked) return;
     onRequestHandled();
     if (library.resumes.some((r) => r.id === requested)) void open(requested);
-  }, [requested]);
+  }, [requested, isLocked]);
 
   const create = async () => {
     if (busyRef.current || newName.trim() === '' || !(await leave())) return;

@@ -11,7 +11,14 @@ import { LibraryVersion, ProblemBox, problemOf, PromptProvider, type Problem } f
 type View = 'library' | 'resumes';
 const viewFromHash = (): View => (location.hash === '#/resumes' || location.hash.startsWith('#/resumes/') ? 'resumes' : 'library');
 /** `#/resumes/<id>` asks the Resumes view to open one resume (links in blocked-delete problems). */
-const requestFromHash = (): string | null => (location.hash.startsWith('#/resumes/') ? decodeURIComponent(location.hash.slice('#/resumes/'.length)) || null : null);
+const requestFromHash = (): string | null => {
+  if (!location.hash.startsWith('#/resumes/')) return null;
+  try {
+    return decodeURIComponent(location.hash.slice('#/resumes/'.length)) || null;
+  } catch {
+    return null; // a malformed escape (#/resumes/%) is not a resume; never crash the render
+  }
+};
 
 export function App() {
   const [view, setView] = useState<View>(viewFromHash);

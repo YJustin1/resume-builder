@@ -426,6 +426,32 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     expect(await page.$eval('::-p-aria([name="Headline"][role="textbox"])', (i) => (i as HTMLInputElement).value)).toBe('Security Engineer');
   }, STEP);
 
+  it('collapsing a long entry keeps an open edit form and its unsaved text (Codex rb-theme-jake-code, 1)', async () => {
+    const overflow = [...lib.snapshot().entries.values()].find((e) => e.name === 'Overflow Lab')!;
+    const count = [...lib.snapshot().accomplishments.values()].filter((a) => a.entryId === overflow.id).length;
+    expect(count).toBeGreaterThan(8); // starts collapsed
+    await page.goto(`${base}/#/library`);
+    await button(`Show ${count} accomplishments`).click();
+    const card = `article[aria-label="${overflow.position}, ${overflow.name}"]`;
+    await page.$eval(`${card} .variant .controls button`, (b) => (b as HTMLButtonElement).click()); // Edit on its first wording
+    const input = `${card} form.record-form input`;
+    await page.waitForSelector(input);
+    await page.$eval(input, (i) => (i as HTMLInputElement).focus());
+    await page.keyboard.type(' (unsaved draft)');
+    await button(`Hide ${count} accomplishments`).click();
+    expect(await page.$eval(`${card} [id^="acc-"]`, (d) => (d as HTMLElement).hidden)).toBe(true);
+    await button(`Show ${count} accomplishments`).click();
+    expect(await page.$eval(input, (i) => (i as HTMLInputElement).value)).toMatch(/ \(unsaved draft\)$/);
+    await page.locator(`${card} form.record-form ::-p-aria([name="Cancel"][role="button"])`).click();
+  }, STEP);
+
+  it('a malformed resume link (#/resumes/%) is ignored, not a crash (Codex rb-theme-jake-code, 3)', async () => {
+    const before = consoleErrors.length;
+    await page.goto(`${base}/#/resumes/%`);
+    await waitForText('Saved resumes');
+    expect(consoleErrors.slice(before)).toEqual([]);
+  }, STEP);
+
   it('preview: the saved resume renders in a sandboxed iframe', async () => {
     await page.goto(`${base}/#/resumes`);
     await button('Security').click();
