@@ -51,3 +51,9 @@ Experience and project IDs share one namespace (one `entries` table in the datab
   - A Codex audit (session `rb-phase3-goldens`, one round) checked every segment against the expected JSON, the input selections and Even's template, and found no blockers. Its one note is recorded in the header of `sections.pdf.text.txt`.
   - The owner approved all three on that audit; each file carries an `# Approved:` line.
   - No other fixture changed.
+- **D23 (approved by owner 2026-11-28; files change with Phase 4b):** SPEC §7.1a lists the revision for the Jake-style theme:
+  - `sections.pdf.expected.json` gets Education first in `orderedSequence` and a new `theme` note;
+  - the three `.pdf.text.txt` goldens are regenerated and re-reviewed;
+  - a new `theme.expected.json` (T28) is added.
+
+  No JSON oracle changes. Until Phase 4b lands, the files above remain the Even versions.

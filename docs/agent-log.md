@@ -311,3 +311,25 @@ Planted faults that failed tests: no build-output check; only `index.html` check
 Planted faults: a relative `outDir` and a `decodeURIComponent`-only check each fail their regression.
 
 **Check:** `npm run check` gives 363 passed, 0 todo.
+
+## Spec revision D23–D25 — Jake-style theme (2026-11-28)
+
+**Instruction:** "Is there a way to change themes? I would prefer to use Jake's layout", then "lets do option 1. Draft the spec revision then do an audit" (replace Even rather than add a selectable second theme).
+
+**Agent work:**
+- Mapped every Even dependency in SPEC.md, the fixtures, `src/render`, `src/core/fields.ts` and the tests. Even applies Markdown (micromark 2.11.4) only to highlights. `resumed` only calls `theme.render` and reads `theme.pdfRenderOptions`.
+- Drafted D23 (own Jake-style theme, §3.6), D24 (unmodified Latin Modern `.otf` embedded as `data:` URLs; the GUST Font License requires renaming modified fonts) and D25 (no `<link>` at all, tighter preview CSP). Also drafted §7.1a fixture revision, T28 and the Phase 4b row.
+- Self-audit fixes: the D20 font-hang test relied on Even's Google Fonts request; the smoke test proved the sandbox via Even's blocked script; small caps must come from a real Caps face, because Chrome's synthesis prints uppercase; Chrome does not always honour `break-after: avoid`.
+
+**Codex spec review (session `rb-d23-spec`, 3 rounds):**
+- Round 1:
+  - 1 blocker: micromark list syntax (`- x`) nests an `<li>` inside a highlight, and rendered text differs from raw Markdown. Fixed with the top-level `<li>` rule and hand-stated visible text.
+  - 2 improvements: horizontal margins were claimed but not checked; the `fi` ligature regression depends on Even's offline font. It now renders with Even directly.
+- Round 2: 1 improvement. The self-test fault injection finds highlights by Even's `<li><p>` markup. Structural helpers now required, each asserting its mutation happened.
+- Round 3: no findings.
+
+**Owner decisions:**
+- Approved D23–D25: the label line is printed, skill level stays unprinted.
+- Rejected the draft's "only highlights are `<li>`" simplification. Contacts and skill keywords stay `<li>` (styled inline with CSS separators), so D18 and the printed-bullet check keep their coverage. This change came after the Codex review and restores approved v2 behaviour.
+
+**Not yet done:** no code or fixture file changed. Phase 4b starts with the small-caps extraction spike (§3.6 precondition).

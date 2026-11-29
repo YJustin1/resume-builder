@@ -1,6 +1,7 @@
 # Reusable Resume Builder — Implementation Specification (v2)
 
 **Status:** Revised contract for implementation. It supersedes v1 (the preliminary draft) and incorporates `EVALUATION.md`.
+**Revision D23–D25 (approved by owner 2026-11-28):** replace the Even theme with our own Jake-style theme (§3.6). Paragraphs this revision changes carry a *(D23)* note. Where a note and the v2 text it annotates differ, the note governs. Until Phase 4b lands, the code and tests still implement the v2 (Even) text.
 **Scope:** Local, single-user MVP; about one week of development.
 **Audience:** Project owner and AI coding agent.
 **Authority when sources conflict:** (1) course final-project requirements, (2) instructor feedback, (3) the owner's updated requirements, (4) the original proposal, (5) this spec and the fixtures. Report any remaining conflict; do not resolve it silently.
@@ -10,27 +11,31 @@
 | ID | Decision | Status |
 |---|---|---|
 | D1 | Architecture: a small independent application that reuses published JSON Resume packages. No fork of jsonresume.org; the upstream app is used only as the executed behavioural baseline (§7.5). | Approved by owner |
-| D2 | Rendering: `resumed` (`render`, `pdf`) with `jsonresume-theme-even` | Approved by owner |
-| D3 | Theme: `jsonresume-theme-even@0.27.0`; fallbacks in §3.3 | Approved by owner (2026-11-24) |
+| D2 | Rendering: `resumed` (`render`, `pdf`) with our Jake-style theme (§3.6). *Was: with `jsonresume-theme-even`.* | Approved by owner (2026-11-28) (D23); original approved by owner |
+| D3 | Theme: our Jake-style theme in `src/render/theme/` (§3.6); fallback F1 in §3.3. `jsonresume-theme-even@0.27.0` stays installed only for the starting-point workflow and Arm S (§7.5, §12). *Was: Even 0.27.0 as the app theme.* | Approved by owner (2026-11-28) (D23); original approved 2026-11-24 |
 | D4 | Runtime: Node 24 LTS (owner installed v24.22.3 via fnm) | Approved by owner (2026-11-24) |
 | D5 | Database: SQLite via built-in `node:sqlite` | Approved by owner (2026-11-24) |
 | D6 | Projects export `name`, `url`, `startDate`, `endDate`, `highlights`; no `summary`/`description` in the MVP (Even ignores `summary`, and `description` is deprecated) | Approved by owner (2026-11-24) |
 | D7 | Skills are selected per resume as whole records (no per-resume keyword subsets) | Approved by owner (2026-11-24) |
 | D8 | Education and profile (`basics`) are global and always included | Approved by owner (2026-11-24) |
 | D9 | Text is stored and exported exactly as entered. Inline Markdown is interpreted by the theme, per JSON Resume 1.11; documented as a known limitation (T16b) | Approved by owner (2026-11-24) |
-| D10 | No network control during printing (`resumed` exposes none). Export must still work offline; fonts fall back | Approved by owner (2026-11-24) |
+| D10 | No network control during printing (`resumed` exposes none). The theme makes **no network requests**: its fonts are embedded (D24), so offline and online exports are identical. *Was: export must still work offline; fonts fall back.* | Approved by owner (2026-11-28) (D23/D24); original approved 2026-11-24 |
 | D11 | The page-count / overflow warning comes from the generated PDF and is shown on PDF export | Approved by owner (2026-11-24) |
-| D12 | Section order is the theme's fixed order (Even: Work, Education, Projects, Skills); order within each section is ours | Approved by owner (2026-11-24) |
+| D12 | Section order is the theme's fixed order: **Education, Experience, Projects, Technical Skills** (Jake's order); order within each section is ours. *Was: Even's Work, Education, Projects, Skills.* | Approved by owner (2026-11-28) (D23); original approved 2026-11-24 |
 | D13 | `start` tag content as in §12 | Approved by owner (2026-11-24) |
 | D14 | New fixture files; existing expected values unchanged (additive fields only) | Approved by owner (2026-11-24) |
 | D15 | Keep the identifier `variant` in data, API and code, but call it a **wording variant** in UI and docs. It is never a "resume variant" (upstream's term for a whole-resume copy) | Approved by owner (2026-11-24) |
 | D16 | Dates use the JSON Resume `iso8601` subset: `YYYY`, `YYYY-MM`, `YYYY-MM-DD` | Approved by owner (2026-11-24) |
 | D17 | `basics.label` is global; `basics.summary` is **not supported** in the MVP; no per-resume headline | Approved by owner (summary excluded) |
-| D18 | The §7.3 printed-bullet check also expects the skill keywords as `<li>` (after the project highlights), because Even renders them that way; F2 must do the same | Approved by owner (2026-11-24, Phase 3) |
-| D19 | The render adapter adds a print stylesheet to Even's HTML: 0.5 in top and bottom page margins (none at the top of page 1, so Even's header band stays flush) and `li { break-inside: avoid }`. Even sets no margins and Puppeteer defaults to 0, so continuation pages started at the paper edge. Tests require text outside the margins and every bullet whole on one page | Approved by owner (2026-11-24, Phase 3 visual inspection) |
-| D20 | `resumed.pdf` loads Puppeteer through `src/render/puppeteer-tracked.ts` (its `moduleName` option). The adapter closes every browser it launched in a `finally`, because `resumed.pdf` closes it only on success; launch, page load, font wait and print time out after 15 s instead of Puppeteer's 30 s. A test requires that a black-holed font request returns `500 RENDER_FAILED` within the timeout and leaves no Chrome process | Approved by owner (2026-11-24, Phase 3) |
+| D18 | The §7.3 printed-bullet check also expects the skill keywords as `<li>` (after the project highlights), because Even renders them that way; F2 must do the same. *(D23: unchanged in substance. The Jake-style theme renders contacts, highlights and skill keywords as `<li>` too, styled inline where Jake's layout shows a line (§3.6). The check counts only top-level `<li>` elements, so Markdown lists inside a highlight stay part of that highlight.)* | Approved by owner (2026-11-24, Phase 3); refinement approved 2026-11-28 (D23) |
+| D19 | *(D23: replaced by the theme's own print CSS, §3.6 "Page": 0.5 in margins on every side of every page, `li { break-inside: avoid }`, an entry heading kept with its first bullet. The adapter no longer injects a stylesheet. Tests require text outside all four margins on every page, and every bullet whole on one page.)* Superseded v2 text: the render adapter adds a print stylesheet to Even's HTML: 0.5 in top and bottom page margins (none at the top of page 1, so Even's header band stays flush) and `li { break-inside: avoid }`. Even sets no margins and Puppeteer defaults to 0, so continuation pages started at the paper edge. Tests require text outside the margins and every bullet whole on one page | Approved by owner (2026-11-24, Phase 3 visual inspection) |
+| D20 | `resumed.pdf` loads Puppeteer through `src/render/puppeteer-tracked.ts` (its `moduleName` option). The adapter closes every browser it launched in a `finally`, because `resumed.pdf` closes it only on success; launch, page load, font wait and print time out after 15 s instead of Puppeteer's 30 s. A test requires that a black-holed font request returns `500 RENDER_FAILED` within the timeout and leaves no Chrome process. *(D23/D24: the theme makes no requests, so the test's print backend adds the black-holed font request to the HTML itself, after the content policy has run (D25 would refuse it earlier). The requirement on the printer is unchanged.)* | Approved by owner (2026-11-24, Phase 3) |
 | D21 | Wording-variant text that the theme's Markdown parser (micromark, as for the §3.5 image check) renders as **no visible text** (a `[label]: url` reference definition, a `---` rule, an empty fence, a bare `*`, `[]()`, `&nbsp;`) is rejected on write with `400 INVALID_INPUT`. As a backstop for rows that bypassed validation, export refuses such a highlight with `500 RENDER_FAILED` naming it, and nothing is printed. Reason: FR-06 forbids silently dropped content | Approved by owner (2026-11-24, Phase 3 Codex review) |
-| D22 | `tel:` joins the §3.5 link allowlist so Even's phone contact link stays clickable in the PDF. Markdown `tel:` links in user text are still blanked by micromark itself | Approved by owner (2026-11-24, Phase 3 Codex review) |
+| D22 | `tel:` joins the §3.5 link allowlist so the theme's phone contact link stays clickable in the PDF (*D23: the Jake-style theme keeps the `tel:` link; was "Even's"*). Markdown `tel:` links in user text are still blanked by micromark itself | Approved by owner (2026-11-24, Phase 3 Codex review) |
+
+| D23 | Replace Even with our own Jake-style theme (§3.6), a `resumed`-compatible module whose layout follows `jakegut/resume` (MIT). Markdown handling is unchanged: highlights go through the same `micromark` 2.11.4, now a direct dependency (§3.5). D2, D3, D10, D12, D18, D19 and §3.3, §3.5, §7.3, §7.5 B3, the PDF fixtures and the three full-text goldens are revised accordingly | Approved by owner (2026-11-28) |
+| D24 | Fonts: Latin Modern Roman (GUST Font License) regular, bold, italic and caps, embedded as **unmodified** `.otf` files via CSS `@font-face` `data:` URLs (no subsetting or format conversion, which the licence would treat as a modification requiring a rename). The page loads no external resources at all; a system serif is only the last fallback | Approved by owner (2026-11-28) |
+| D25 | The runtime content policy refuses **every** `<link>` element (the theme needs none), and the preview CSP drops the Google Fonts hosts and allows `font-src data:` (§3.5). *Was: font stylesheet and preconnect links to fonts.googleapis.com / fonts.gstatic.com allowed.* | Approved by owner (2026-11-28) |
 
 Agents must not change any of these without owner approval.
 
@@ -95,7 +100,7 @@ All application decisions are made in ordinary code; no model calls at runtime.
 | 2. Assembly and export (`src/core/assemble.ts`, `src/render`) | Validate a configuration, resolve references in order, map to JSON Resume, schema-validate, render HTML/PDF, count pages, report failures | Exact selection, order and exclusion; field mapping; determinism; export consistency; page-count warning |
 | 3. User interface (`src/client`) | Library editor, configuration builder, impact and conflict display, preview and export | Visible distinction between shared and local actions; affected-resume display; error recovery |
 
-Third-party software is reused and credited (§12), not claimed as original work: SQLite/Node, React, `resumed`, the JSON Resume schema and validator, the Even theme, Puppeteer/Chrome, and pdf.js. The assembler, the impact analysis and the referential-integrity rules are the main graded logic.
+Third-party software is reused and credited (§12), not claimed as original work: SQLite/Node, React, `resumed`, the JSON Resume schema and validator, the Even theme (*D23:* starting-point workflow only; the app's theme is ours, its layout credited to `jakegut/resume`), Latin Modern fonts (D24), Puppeteer/Chrome, and pdf.js. The assembler, the impact analysis and the referential-integrity rules are the main graded logic.
 
 ## 3. Architecture and implementation defaults
 
@@ -114,12 +119,13 @@ Third-party software is reused and credited (§12), not claimed as original work
 
 1. **Validate:** `@jsonresume/schema@1.11.0` `validate(resume, cb)` (the package's own `jsonschema`-based validator). The schema allows additional properties, so schema validity is a weak check. Deep equality with the fixtures is the real oracle, and invalid-schema tests must use type violations.
 2. **HTML:** `resumed@7.1.0` `render(resume, theme)` with `jsonresume-theme-even@0.27.0`. `resumed.render` just calls `theme.render`. The adapter then adds the D19 print stylesheet (page margins, unbroken bullets); preview and PDF get the same HTML.
+   - *(D23)* The theme is our module `src/render/theme/` (§3.6), passed to `resumed.render` and `resumed.pdf` like any JSON Resume theme. Its HTML carries its own print CSS, and the adapter adds none. Preview and PDF still get the same HTML.
 3. **PDF:** `resumed` `pdf(html, resume, theme)`. It launches Puppeteer (`puppeteer@25.x`, a peer dependency of `resumed`), sets the HTML content and prints. Puppeteer is loaded through our launch wrapper, so a failed print still closes Chrome (D20).
    - **Browser:** install with `PUPPETEER_SKIP_DOWNLOAD=1` and set `PUPPETEER_EXECUTABLE_PATH` to an installed Chrome. Alternatively, with owner approval, run `npx puppeteer browsers install chrome` (a user-level cache).
    - **Paper:** Letter is Puppeteer's default (verified 612×792 pt). Never add `meta.pdfRenderOptions` to the exported JSON.
 4. **Page count:** read the generated PDF bytes with `pdfjs-dist@6.5.438` (also used by the tests, §7.3).
-5. **Rendering adapter:** `renderHtml(resume) → string` and `renderPdf(resume) → {bytes, pageCount}` behind one interface, so tests can inject a failing adapter (T14). No remote images or user-supplied asset URLs are emitted: the mapping never produces `basics.image`. The theme may request web fonts when online and must still render offline (Phase 0 gate).
-6. **Escaping:** user text is never inserted as raw HTML by our code; the theme escapes HTML (verified for Even, T16).
+5. **Rendering adapter:** `renderHtml(resume) → string` and `renderPdf(resume) → {bytes, pageCount}` behind one interface, so tests can inject a failing adapter (T14). No remote images or user-supplied asset URLs are emitted: the mapping never produces `basics.image`. The theme may request web fonts when online and must still render offline (Phase 0 gate). *(D23/D24: the theme requests nothing; fonts are embedded.)*
+6. **Escaping:** user text is never inserted as raw HTML by our code; the theme escapes HTML (verified for Even, T16). *(D23: the theme is now our code, so the rule applies to it directly. Every field is HTML-escaped as plain text, except highlights, which go through `micromark` with its defaults: raw HTML escaped, unsafe URL schemes blanked. T16 verifies it.)*
 
 ### 3.3 Fallbacks (keep every core test unchanged)
 
@@ -136,9 +142,20 @@ Third-party software is reused and credited (§12), not claimed as original work
 | §3.5 URL/asset policy test (T26) | As written | Same | Write-time rejection of image syntax stays (it uses the theme's parser regardless of renderer). The template renders no Markdown, so, by revision: the link step expects the literal text, and the direct-SQL bypass step expects export `200` with the bypass string printed literally and no `<img>` (runtime enforcement still runs and finds nothing) |
 | Contact items in the printed-bullet check (§7.3) | Even's contact `<li>` list | Same | The template renders contact values (email, phone, url) as `<li>` in one list before the entries, and highlights and skill keywords as `<li>`, with nothing else as `<li>`. The §7.3 rule applies unchanged |
 
+*(D23)* **Under D23 the default renderer is `resumed.render` + our Jake-style theme + `resumed.pdf`.** That theme is already a fixed single-column local template, so **F2 is withdrawn**; F1 (direct print with JavaScript off and requests blocked) remains the only fallback. The default column above then reads:
+
+| Check | Default under D23 |
+|---|---|
+| Offline gate | Holds by construction (the page requests nothing, D24). A Phase 3-style test prints Security through a dead proxy and asserts the export succeeds **and** the proxy received zero requests |
+| T16b (Markdown) | Unchanged: highlights go through the same `micromark` 2.11.4 |
+| `orderedSequence` section order | Education, Experience, Projects, Technical Skills (D12), by owner-approved fixture revision (§7.1a) |
+| Approved full-text files | Re-created and re-approved for the new theme (§7.3 procedure) |
+| §3.5 URL/asset policy test (T26) | Unchanged |
+| Contact items in the printed-bullet check (§7.3) | As written: the theme's leading contact `<li>` list (§3.6) |
+
 ### 3.5 URL, link and asset policy
 
-The rules below are based on this behaviour of the pinned renderer, verified in EVALUATION.md E14:
+The rules below are based on this behaviour of the pinned renderer, verified in EVALUATION.md E14. *(D23: all three behaviours come from `micromark` 2.11.4, which Even calls for highlights, not from Even's own code. The Jake-style theme renders highlights through the same `micromark` call, so they carry over unchanged; T26 re-verifies them.)*
 
 - Even renders Markdown images in highlights as `<img>`, and **Chrome fetched the image URL while printing, including `http://127.0.0.1:…`**.
 - `javascript:` and `data:` Markdown links are rendered with `href=""`.
@@ -148,21 +165,66 @@ The rules below are based on this behaviour of the pinned renderer, verified in 
 
 1. **No user-supplied assets.**
    - **Policy scope:** the rule rejects syntax that **renders an image**, not image-like text. For example, `![alt][ref]` with no reference definition renders as literal text. It is accepted, and single-line fields cannot contain a definition.
-   - **Write-time check:** every exported text field (variant text, entry and skill fields, profile fields, education) is parsed with **the same Markdown parser the theme uses**. That is `micromark` as resolved from `jsonresume-theme-even`'s dependency (2.11.4 in the lockfile). If the output contains an `<img` element, the write is rejected with `400 INVALID_INPUT`. A regex is not acceptable: E14 follow-up showed `![a [b] c](url)` defeats a simple bracket regex but is still rendered as an image.
+   - **Write-time check:** every exported text field (variant text, entry and skill fields, profile fields, education) is parsed with **the same Markdown parser the theme uses**. That is `micromark` as resolved from `jsonresume-theme-even`'s dependency (2.11.4 in the lockfile). *(D23: `micromark@2.11.4` becomes a direct, exactly pinned dependency imported by both `src/core/fields.ts` and the theme, so the write-time check and the renderer cannot use different parsers.)* If the output contains an `<img` element, the write is rejected with `400 INVALID_INPUT`. A regex is not acceptable: E14 follow-up showed `![a [b] c](url)` defeats a simple bracket regex but is still rendered as an image.
    - The assembler never emits `basics.image` or `profiles`.
    - **Runtime enforcement (not only tests):** the render adapter parses every HTML document with an HTML parser (`parse5`) **before** returning it to the preview or passing it to `resumed.pdf`, and refuses it on any of the following:
      - an `img`, `picture`, `source`, `iframe`, `frame`, `object`, `embed`, `video` or `audio` element;
      - any `src`, `srcset`, `poster` or `data` attribute (inline `<svg>` without external references is allowed);
-     - a `<link>` other than `rel="stylesheet"`/`preconnect` to `https://fonts.googleapis.com` or `https://fonts.gstatic.com`;
+     - a `<link>` other than `rel="stylesheet"`/`preconnect` to `https://fonts.googleapis.com` or `https://fonts.gstatic.com` (*D25: any `<link>` element*);
      - an `<a href>` that is non-empty and not `http:`, `https:`, `mailto:` or `tel:` (D22).
 
      A violation returns `409 CONTENT_POLICY_VIOLATION`, naming the element, and **the printer is never invoked**. This guards against stored data that bypassed write validation (e.g. older rows or direct SQL).
-   - Theme assets (web fonts) are the only network loads.
+   - Theme assets (web fonts) are the only network loads. *(D24: there are no network loads; fonts are embedded `data:` URLs inside the theme's `<style>`.)*
 2. **URL fields** (`basics.url`; work and project `url`; education items have no URL in the MVP, by owner decision) must pass the schema `uri` format **and** use the `http:` or `https:` scheme; anything else is `400 INVALID_INPUT`.
-3. **Links inside text.** Inline Markdown links are allowed (schema #600). Only `http:`, `https:`, `mailto:` and `tel:` targets may appear as non-empty `href` values in the printed HTML (`tel:` is Even's phone contact link, D22). Other schemes must be neutralized; the renderer does this, and a test asserts it. Even blanks `javascript:`, `data:` and `ftp:` links itself; the render adapter blanks the ones Even keeps (`irc:`/`ircs:`/`xmpp:` links in user text) to `href=""`, keeping the link text, before the runtime policy runs.
-4. **Preview isolation.** The preview is served in an `<iframe sandbox>` with neither `allow-scripts` nor `allow-same-origin`, and the preview response carries `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:`.
+3. **Links inside text.** Inline Markdown links are allowed (schema #600). Only `http:`, `https:`, `mailto:` and `tel:` targets may appear as non-empty `href` values in the printed HTML (`tel:` is Even's phone contact link, D22). Other schemes must be neutralized; the renderer does this, and a test asserts it. Even blanks `javascript:`, `data:` and `ftp:` links itself; the render adapter blanks the ones Even keeps (`irc:`/`ircs:`/`xmpp:` links in user text) to `href=""`, keeping the link text, before the runtime policy runs. *(D23: read "Even" as "micromark": that blanking is micromark's, and it carries over. The theme's own links are `mailto:` for the email, `tel:` for the phone, and the `http(s)` URL fields; the adapter's `neutralizeLinks` step is unchanged.)*
+4. **Preview isolation.** The preview is served in an `<iframe sandbox>` with neither `allow-scripts` nor `allow-same-origin`, and the preview response carries `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:`. *(D25: `default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:`. The browser smoke test currently proves the sandbox applies by observing Chrome block Even's `<script>`. The new theme has no script, so that check goes: the smoke test keeps asserting `sandbox=""` on the iframe and the exact CSP header, and a test-only preview containing an inline `<script>` must log the sandbox block.)*
 
 **T26** (`text-handling.expected.json`) verifies rules 1–3 against the pinned renderer.
+
+### 3.6 Jake-style theme (D23–D25, approved by owner 2026-11-28)
+
+**Basis.** The layout follows `jakegut/resume` `resume.tex` (MIT, commit `3e64a933141a7cda3a328f0743f73a201628a4ba`), a one-column LaTeX resume. We write the HTML and CSS ourselves; no LaTeX is run and no code is copied. The licence and credit go in THIRD_PARTY.md. Where Jake's template and our data differ, the data wins: every exported field that has a printed form below is printed (FR-06).
+
+**Module contract.**
+- `src/render/theme/index.ts` exports `render(resume): string`. It is passed to `resumed.render` and `resumed.pdf` as the theme. It exports no `pdfRenderOptions`, so the paper stays Letter (§3.2 step 3).
+- `render` is a pure function. The same document gives the same string, with no clock, no locale APIs and no randomness. Dates use the table below, never `Intl` or `toLocaleDateString`.
+- The output is one HTML document: `<!doctype html>`, `<html lang="en">`, `<meta charset="utf-8">`, a `<title>` holding the escaped `basics.name`, and **one** `<style>` element containing the fonts, layout and print rules.
+- The output contains no `<script>`, `<link>`, `<img>` or other element §3.5 bans, and no attribute that loads a resource. The only `href`s are the contact and URL-field links below plus whatever micromark emits for highlights.
+- **Escaping:** every value is HTML-escaped (`& < > " '`) as plain text, in text and in attributes. The only exception is highlights, which are rendered with `micromark(text)` (2.11.4, default options). When micromark's output is exactly one `<p>…</p>`, that wrapper is removed and the inner HTML goes into the `<li>`. Otherwise the output goes in unchanged.
+
+**Layout, top to bottom** (sections in D12 order; a section with no items is omitted, matching T19c):
+
+| Part | Printed form |
+|---|---|
+| Name | `basics.name`, centered, large, small caps |
+| Label | `basics.label`, when present, centered on its own line below the name. Jake's template has no headline; it is printed so the field is not dropped |
+| Contact line | Centered. The present values in the order phone, email, url, as the `<li>` items of one `<ul>` placed before every section. The items sit inline, and CSS adds ` \| ` between them (`li + li::before`). Phone: text as stored, inside `<a href="tel:…">`, where the href keeps only the digits and a leading `+` (D22). Email: as stored, inside `<a href="mailto:…">`. URL: href as stored; the text drops a leading `http://` or `https://` and one trailing `/`, as Even did |
+| Section heading | Exactly `Education`, `Experience`, `Projects`, `Technical Skills`; small caps, with a full-width rule below |
+| Education item | Row 1: `institution` in bold. Row 2: the degree in italics on the left (`<studyType> in <area>` when both are present, otherwise whichever is present) and the date range on the right |
+| Experience item | Row 1: `position` in bold on the left, date range on the right. Row 2: company `name` in italics on the left (a link to `url` when present), `location` on the right. Then a `<ul>` with one `<li>` per highlight, in order |
+| Project item | One row: project `name` in bold on the left (a link to `url` when present), date range on the right. Then a `<ul>` of highlights. Jake's "\| tech stack" part has no source field (D6) and is omitted |
+| Technical Skills | One line per skill in resume order: the `name` in bold (not a list item), then `: ` and the keywords as the inline `<li>` items of one `<ul>`, with CSS adding `, ` between them; just the name when there are no keywords. `level` is not printed (Even did not print it either; recorded in the golden headers) |
+
+**`<li>` rule (D18).** The **top-level** `<li>` elements (those with no `<li>` ancestor) are exactly, in document order: the contact items, then each work highlight, then each project highlight, then each skill keyword, skill by skill. Nothing else is a list item. Markdown inside a highlight can produce nested elements, including a nested `<ul><li>` from list syntax: micromark renders `- shipped feature` as `<ul><li>shipped feature</li></ul>`. Such output stays inside that highlight's `<li>` and is part of its text. Separators added by CSS are not part of any `<li>`'s text in the HTML. They do print, so they appear in the PDF text and the full-text goldens.
+
+**Dates.** `YYYY` prints as `YYYY`. `YYYY-MM` and `YYYY-MM-DD` print as `Mon YYYY`, using `Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec`; the day is not printed. A range is `start – end` with U+2013 and single spaces:
+- start only: `start – Present`;
+- end only: `end`;
+- neither: nothing.
+
+This is Even's format, except that a year-only date no longer gains a `Jan`.
+
+**Page (replaces the D19 adapter stylesheet).**
+- `@page { margin: 0.5in }` on every side of every page.
+- `li { break-inside: avoid }`.
+- Section headings and entry heading rows use `break-after: avoid`, so a heading is never the last line on a page. Chrome does not honour `break-after: avoid` in every layout, so the implementation may instead wrap each heading and its first item in one `break-inside: avoid` block. The §7.3 margin check decides which works.
+- Body about 11 pt, highlights and second rows about 10 pt. Exact sizes are an implementation choice, settled at the owner's visual inspection against Jake's PDF.
+- On screen, the preview shows the same page centered at Letter width.
+
+**Fonts (D24).**
+- Latin Modern Roman regular, bold and italic, plus Latin Modern Roman Caps for small caps. Small caps come **only** from the Caps face, never from `font-variant` synthesis or `text-transform`, because Chrome would otherwise print uppercase glyphs and the PDF text would no longer match the stored case. **Precondition before implementation:** a spike prints `Sample Candidate` and `Education` in the Caps face and confirms that the §7.3 extractor returns exactly those strings, case included. If the face's ToUnicode mapping breaks that, small caps are dropped (plain bold) rather than weakening the oracle. The files are the original `.otf` files from CTAN `fonts/lm`, kept under `src/render/theme/fonts/` with the GUST Font License text and the source version.
+- They are embedded at module load as base64 `data:` URLs in `@font-face` rules.
+- The stack ends in `Georgia, "Times New Roman", serif` only as a safety net. A test asserts that the embedded faces are the ones actually used (pdf.js font names in the printed PDF).
 
 ### 3.4 Suggested layout (an implementation may adjust it with a documented reason)
 
@@ -171,7 +233,7 @@ SPEC.md  EVALUATION.md  README.md  THIRD_PARTY.md  package.json  package-lock.js
 src/core/      # pure: config validation, assemble(), impactOf(), mapping
 src/db/        # schema, migrations, repositories, transactions, seed loader
 src/server/    # HTTP endpoints
-src/render/    # resumed adapter, PDF page counting, (vendor/ for any copied third-party code)
+src/render/    # resumed adapter, PDF page counting, theme/ (D23), (vendor/ for any copied third-party code)
 src/client/    # React views
 fixtures/      # owner-approved synthetic inputs and expected outputs
 tests/         # unit, DB integration, export, PDF, baseline comparison
@@ -358,7 +420,7 @@ Expose a deterministic, side-effect-free core function: `assembleResume(snapshot
   - the UTF-8, schema-validated assembled object, served as `application/json`;
   - identical inputs give the same content.
 - **HTML preview:**
-  - the same assembled object, rendered by the same adapter as the PDF (`resumed.render` + Even);
+  - the same assembled object, rendered by the same adapter as the PDF (`resumed.render` + Even; *D23:* + the Jake-style theme);
   - displayed in a sandboxed iframe (`sandbox` without `allow-scripts`).
 - **PDF download:**
   - searchable text on Letter paper;
@@ -461,6 +523,18 @@ The owner reviews and approves fixtures and expected results **before** an agent
 
 Compare parsed JSON by deep equality, with array order significant, and validate it separately against the schema. Integration tests reload from SQLite rather than comparing in-memory objects.
 
+#### 7.1a Fixture revision for D23 (approved by owner 2026-11-28; applied with Phase 4b)
+
+None of the JSON oracles (`*.expected.json` documents, mutations, deletion, impact, T16, T16b, T26) change, because the theme doesn't affect assembly. Only the theme-dependent PDF fixtures change, each with a `fixtures/README.md` change-log entry:
+
+- `sections.pdf.expected.json` (T23):
+  - `orderedSequence` becomes `["Sample University", "Lakeside Systems", "Wrote runbooks for the internal deployment platform.", "Migrated build pipelines to a shared container base image.", "Ledger Tool", "Implemented double-entry validation for household budgets.", "Added CSV import with schema checks.", "TypeScript", "SQL"]`, putting Education first (D12).
+  - The `theme` note names the Jake-style theme and its order.
+  - Nothing else changes.
+- `security.pdf.expected.json` (T11) and `overflow.pdf.expected.json` (T12) are unchanged. Their sequences hold only work content.
+- The three goldens `security`, `overflow` and `sections` `.pdf.text.txt` are regenerated with the new theme and re-approved segment by segment (§7.3 procedure). The old files are replaced, not kept beside the new ones.
+- New: `theme.expected.json` (T28), hand-written from §3.6.
+
 ### 7.2 Required cases
 
 Each case starts from a fresh isolated database unless a sequence is stated.
@@ -494,6 +568,7 @@ Each case starts from a fresh isolated database unless a sequence is stated.
 | T24 | Invalid dates on write | `primary-mutations` T24: rejected with `INVALID_INPUT`, record unchanged; a year-only date is accepted |
 | T25 | Email/URL formats, blank strings, a valid-email control, clearing with `null`; impact proposals for profile edits | `primary-mutations` T25: invalid writes rejected with `INVALID_INPUT`, record unchanged; the valid control and the `null` clear succeed with the listed exports and `expectedImpact` |
 | T26 | URL/link/asset policy | `text-handling.expected.json` T26: image syntax (including the nested-bracket form) rejected on write; `javascript:`/`data:` links neutralized; `https:` link kept; an image row inserted by direct SQL makes export return `409 CONTENT_POLICY_VIOLATION` without calling the printer |
+| T28 | Theme contract (§3.6; *D23*) | `theme.expected.json`: `render` called twice gives identical strings; no `<script>` or `<link>`, and exactly one `<style>`; an entry name, position, location, label and skill keyword holding `<b>x</b> & "q"` print literally, and the HTML has no `<b>` from them; exact contact-line and date strings for phone/email/url combinations and for `YYYY`, `YYYY-MM`, `YYYY-MM-DD`, open-ended and end-only ranges; top-level `<li>` elements are exactly contacts, highlights and skill keywords in the §3.6 order; a highlight `- shipped feature` gives one top-level item with text `shipped feature` (its nested list inside it); a highlight `**shipped** feature` gives one item with text `shipped feature` and a `<strong>`; empty sections are absent; a Security export through a dead proxy succeeds with zero proxy requests; the printed PDF's fonts are the embedded Latin Modern faces |
 | T27 | First run without a profile | `first-run.expected.json`: fresh DB → `{"profile": null}`; a saved resume selecting e1 exports `409 PROFILE_REQUIRED`; an e1 edit proposal has impact `[]` before the profile exists and lists the resume after; the creation proposal lists the resume; the first `PUT` returns `201`, a later `PUT` `200` |
 
 T04, T05, T07 and T20 are the critical deletion cases from the instructor feedback. T11, T12 and T23 use real rendering and extraction (no mocked PDF); T14 is deliberately mocked. A browser smoke test or recorded manual steps demonstrate:
@@ -514,7 +589,8 @@ Unit and integration tests remain the correctness oracle.
   - For each page, collect the non-empty text runs and sort them by position: descending y, with runs whose y values differ by ≤ 2 pt treated as one line and ordered by ascending x.
   - **Joining runs:** on the same line, append a run with **no separator** when it abuts the previous one (`|x − (prevX + prevWidth)| < 1.5 pt`), and with one space otherwise. Between lines and between pages, insert one space. Concatenate the pages in order.
     - Why: with fallback fonts (offline), Chrome emits ligatures such as `fi` as separate abutting runs, and joining every run with a space produced `fi ndings` (docs/debugging.md, Phase 0). Upstream `@repo/resume-pdf` `readPdf` uses the same adjacency rule.
-  - Why position order: raw content-stream order is not reading order for Even (work highlights are emitted after later sections, EVALUATION.md E6).
+    - *(D23)* The regression test for that bug depends on Even's offline web-font fallback, not on the app theme. It keeps rendering Security with Even, imported directly by the test (Even stays installed, §12), through the dead proxy. It also keeps both assertions: the adjacency join passes, and the space-joined control fails on `Documented access review findings for the team.` The embedded Latin Modern fonts do not reproduce the split runs, so the app theme cannot serve as that control.
+  - Why position order: raw content-stream order is not reading order for Even (work highlights are emitted after later sections, EVALUATION.md E6). *(D23: kept for every theme, since stream order is never guaranteed. Under the Jake-style theme the right-aligned dates and locations share a visual line with the left-hand text and are joined into it by the same rule.)*
 - **Normalization:** replace only the Latin ligature code points U+FB00–U+FB06 (`ﬀ ﬁ ﬂ ﬃ ﬄ ﬅ ﬆ`) with their letter sequences, an extractor artefact. No other Unicode normalization is applied, so visible digits and symbols such as `²` or `①` are preserved and compared exactly. Then collapse whitespace runs, including line and page breaks, to one space, and trim. Preserve case, words and punctuation. Document any extractor-specific artefact you strip; never strip text broadly.
 - **Assertions:**
   - `orderedBullets` and `orderedHeaders`: each string occurs exactly once, at increasing offsets.
@@ -532,6 +608,7 @@ Unit and integration tests remain the correctness oracle.
 - **Same-object rule:** the PDF test also asserts that the document passed to the renderer deep-equals the fixture's expected JSON. Any extra or invented bullet is then caught by JSON equality before rendering, and anything lost or added by the renderer is caught by the text checks.
 - **Printed-bullet sequence check (catches bullets the renderer invents, drops, duplicates or reorders).**
   - **Where it applies:** the render adapter exposes the exact HTML string it passes to `resumed.pdf`, and the check runs on that string.
+  - *(D23)* **Refinement under the Jake-style theme:** the rule below is unchanged (leading contact items as a multiset, then work highlights, then project highlights, then skill keywords), applied to the **top-level** `<li>` elements only, those with no `<li>` ancestor. An injected `<li>` anywhere outside a highlight is top-level and is caught. One injected *inside* a highlight's `<li>` changes that item's text and is caught too. A highlight's expected text is its visible text. The PDF fixture cases (T11, T12, T23) have no Markdown in their highlights, so that is the highlight itself. Any other case using this check states its expected visible text by hand in its fixture, as T16b does for the PDF. It is never computed by the renderer. The URL contact keeps today's display rule (scheme and one trailing `/` dropped).
   - **Expected list:** take the text of every `<li>` element in document order (HTML-unescaped, whitespace-normalized). After the leading contact items, the list must equal exactly:
     1. the expected JSON's work highlights in order;
     2. then the project highlights in order (the theme's section order, D12);
@@ -539,7 +616,7 @@ Unit and integration tests remain the correctness oracle.
   - **Contact items:** the leading items are Even's contact list. As a multiset, they must equal the expected document's present `basics.email`, `basics.phone` and `basics.url` values.
   - **Effect:** occurrence counts and numeric content are preserved, so an extra `42%.` or `Sample Candidate` item fails.
   - **Basis:** Even 0.27.0 renders contact items, highlights and skill keywords (`ul.tag-list`) as `<li>`, and skill names without `<li>`. The skill-keyword `<li>` was found in Phase 3 by T23; the original basis (EVALUATION.md E5) had no keywords (D18). Education `courses` and project keywords would also be `<li>` in Even, but the assembler emits neither.
-  - **Other renderers:** the fallback template F2 must render the contact values (email, phone, url) as `<li>` in one list before the entries, highlights and skill keywords as `<li>`, and no other content as `<li>` (§3.3). Any other theme requires an owner-approved revision of this rule.
+  - **Other renderers:** *(D23: F2 is withdrawn; the Jake-style theme meets this same markup rule, §3.6.)* The fallback template F2 must render the contact values (email, phone, url) as `<li>` in one list before the entries, highlights and skill keywords as `<li>`, and no other content as `<li>` (§3.3). Any other theme requires an owner-approved revision of this rule.
   - **Coverage:** together with the PDF-text checks above (every expected bullet exactly once and in order in the PDF, plus the exclusion sets), this verifies the complete bullet sequence that reached the printer, and that it survived printing.
 - **Approved full-text check (catches invented visible content anywhere, including outside `<li>`).**
   - **The oracle:** each PDF fixture case (T11, T12, T23) has an owner-approved file `fixtures/<case>.pdf.text.txt`. The normalized, position-ordered full text of the PDF (§7.3 extraction) must equal it exactly. Exact equality preserves counts, digits and order, so any added, dropped or changed visible text fails.
@@ -549,6 +626,7 @@ Unit and integration tests remain the correctness oracle.
     3. Commit the file with an approval line naming the reviewer, the date and the renderer version.
   - **Honest limit:** this is a *reviewed golden*, an explicit, documented exception to the rule against deriving expectations from output. It is not independent in the way the hand-written JSON is; it adds change detection on top of the independent checks and never replaces them. A change of theme, renderer or Chrome major version that alters the text requires re-review, never a silent update.
 - **Oracle self-test (required, kept as tests).** The oracle must fail in each of these runs:
+  - *(D23)* **Mutation mechanics:** the fault-injection helpers currently find highlights by Even's `<li><p>` markup (`tests/support/render.ts` `insertBeforeFirstHighlight`; self-tests 2, 4 and 5). The new theme strips the `<p>` (§3.6), so those helpers must locate highlight items structurally, as top-level `<li>` elements found by parse5 source positions. Each self-test must first assert that its mutation really happened (the top-level `<li>` count rose by one for 2, fell by one for 4, and two items swapped order for 5). Only then does it assert that the oracle fails with the same named problem as today. A mutation that silently does nothing is a test failure, never a pass.
   1. renderer input corrupted with an extra unselected library bullet (e.g. `Automated collection of access review evidence.` added to Northwind Lab for Security) — caught by the same-object rule and the exclusion set;
   2. **correct renderer input, with a test-only render adapter that inserts extra `<li>` bullets into the HTML before printing.** It is run three times, once each with `Injected novel bullet text that matches no fixture string.`, `42%.` and `Sample Candidate`. Each run is caught by the printed-bullet sequence check;
   3. correct renderer input, with a test-only adapter that inserts a novel `<p>Injected paragraph outside any list.</p>` into the HTML before printing, caught by the approved full-text check;
@@ -558,9 +636,10 @@ Unit and integration tests remain the correctness oracle.
      - **(a) Positive control:** a PDF containing literal `µ` (U+00B5) and `²` must extract exactly as `µ` and `²`. This fails if pdf.js normalization is re-enabled, which would turn `µ` into `μ`.
      - **(b) Substitution with expected `μ` (U+03BC) and a PDF containing `µ`:** the full-text check must fail. With pdf.js normalization on, `µ` would be extracted as `μ` and this case would wrongly pass, so it detects the regression.
      - **(c) Substitution with expected `²` and a PDF containing `2`:** must fail, which detects normalization in our own code.
-- **Multi-column regions** (Even's skills grid) are checked by skill names only.
+- **Multi-column regions** (Even's skills grid) are checked by skill names only. *(D23: the Jake-style theme has no multi-column region. Skill lines are checked in full by the full-text golden.)*
 - **Hard failures:** fail if extraction is unavailable, the document is empty, or the page count is invalid. Report missing, duplicated, unexpected or out-of-order text with the case ID.
 - **Overflow fixture:** assemble and export through the real pipeline. Require ≥ 2 pages, never an exact count beyond that. Check every full bullet, not just the markers.
+- **Page margins** *(D23; replaces the D19 check)*: on every page, including page 1, no text baseline lies within 36 pt (0.5 in) of the top or bottom edge, no text run starts within 36 pt of the left edge, and no run ends (x + width) within 36 pt of the right edge. A 0.5 pt tolerance allows for width rounding of right-aligned dates. `PageGeometry` therefore also records page width and the leftmost and rightmost run extents. Every bullet is whole on one page. No section or entry heading is the last text line on a page. **Failing controls (kept as tests):** a test-only adapter that sets `white-space: nowrap` on one long overflow bullet, pushing it past the right margin, must fail the horizontal check; one that sets `@page { margin: 0 }` must fail the vertical check.
 - **Limits:** visual inspection is still required for overlap, clipping and awkward breaks. Text checks do not prove ATS compatibility or perfect layout.
 
 ### 7.4 Demonstrate a check that can fail
@@ -628,6 +707,7 @@ Other comparisons:
 - **B3 (control, T01/T11):**
   - At the initial state, our assembled Security document deep-equals the hand-written `security.expected.json`, which is what the starting point renders.
   - Both PDFs satisfy the same oracle, so the difference is maintenance semantics, not formatting.
+  - *(D23)* The arms now use different themes (the starting point keeps Even; the app uses the Jake-style theme). The shared oracle is therefore the theme-independent part of `security.pdf.expected.json`: `orderedHeaders`, `orderedBullets`, `orderedSequence` (work content only), `absentText`, `absentInternalText`, `pageCount` and `overflowWarning`. The full-text golden applies only to the app. The control still shows that the **content** is identical; the layout difference is intended and stated.
 - **Upstream corroboration (optional for graders):** commit `baseline/upstream-variants.sh` with its recorded transcript (setup: Node 24, pnpm 8.15.9, about 5 GB). Its setup differs from Arm S: one base document plus two copies (Security, Cloud), with the correction made in Security. Report it as corroboration of copy semantics on the full platform, not as the same measurement.
 - **No imitation:** do **not** build an in-app "document store" imitation of the baseline. Arm S uses the real starting-point tools on real files.
 
@@ -648,6 +728,7 @@ The human owns requirements, the data model, deletion and impact policy, expecte
 | 2 — Assembly + HTTP API (≈1 d) | Pure validation/resolution, mapping, schema validation, `impactOf` for **edits** (defined on assembled JSON, FR-04); all §6 endpoints except `/preview` and `/export/pdf` | T01–T03, T09 (including T09c), T10, T13, T17–T19, T21 and T25's impact steps on exact expected objects, including every `expectedImpact`; T27; the **HTTP** versions of T04–T08, T13, T15, T20, T24, T25 (status codes, error bodies, unchanged JSON exports) |
 | 3 — Render & export (≈1 d) | `resumed` adapter (exposing the printed HTML), `/preview` and `/export/pdf` endpoints, PDF page count, headers, failure path, PDF oracle utilities including the printed-bullet sequence check, the approved full-text files (owner review) and the self-tests; T26 printed-HTML/PDF steps | T11, T12, T14, T16, T16b, T22, T23 pass; output inspected visually; any fallback documented |
 | 4 — UI (≈1.5 d) | Library editor, configuration builder, impact/conflict display, preview/export/warning | Clean-start manual workflow works; shared vs local distinctions visible |
+| 4b — Theme (≈1 d; *D23*) | `src/render/theme/` (§3.6), embedded fonts, micromark as a direct dependency, adapter (drop the D19 stylesheet), policy and CSP (D25), revised oracle helpers (printed-bullet, margins), D20 test HTML no longer relies on the theme's font request, the debugging.md #1 offline-ligature regression renders with Even directly (§7.3), horizontal margin checks and their failing controls, structural fault-injection helpers for oracle self-tests 2, 4 and 5 (§7.3), smoke-test console expectation (no theme script), regenerated candidate goldens (`tests/tools/candidate-goldens.ts` names the new theme in its header line), THIRD_PARTY/README updates, and a `docs/decisions.md` entry for D23–D25 | Owner approves §7.1a fixture revision before implementation; T11, T12, T16, T16b, T22, T23, T26, T28 and the whole `npm run check` pass; owner re-approves the three goldens and passes visual inspection against Jake's PDF |
 | 5 — Delivery (≈1 d) | Full check run; `npm run check:baseline`; planted-fault demo; README/THIRD_PARTY; slide PDF; rehearsal | Fresh-clone procedure works; the slide PDF is exported; every file the slides cite passes `git ls-files --error-unmatch PATH` at the cited commit; owner can explain the decisions and the debugging story. **Owner handoff (not agent actions):** repository pushed with instructor and TA access (or public); repository URL and slide PDF submitted together in Canvas before the deadline (no late window); live demo slot booked |
 
 If time runs short, these are the candidate cuts, in order. **A cut build counts as complete only after the owner approves a spec and fixture revision that applies the listed changes; an agent never cuts on its own.**
@@ -778,12 +859,12 @@ Everything after `start` is project work, and `git diff --stat start..main` show
 | Package | Version | Licence | Source | Role |
 |---|---|---|---|---|
 | `resumed` | 7.1.0 | MIT | https://github.com/rbardini/resumed | JSON Resume → HTML (`render`) and → PDF (`pdf`, via Puppeteer) |
-| `jsonresume-theme-even` | 0.27.0 | MIT | https://github.com/rbardini/jsonresume-theme-even | HTML theme |
+| `jsonresume-theme-even` | 0.27.0 | MIT | https://github.com/rbardini/jsonresume-theme-even | HTML theme (*D23:* starting-point workflow and §7.5 Arm S only; no longer used by the app) |
 | `@jsonresume/schema` | 1.11.0 | MIT | https://github.com/jsonresume/jsonresume.org/tree/master/packages/schema | Schema and validator |
 | `puppeteer` | 25.18.1 | Apache-2.0 | https://github.com/puppeteer/puppeteer | Headless Chrome driver used by `resumed.pdf` |
 | `pdfjs-dist` | 6.5.438 | Apache-2.0 | https://github.com/mozilla/pdf.js | PDF text extraction and page count |
 
-Application dependencies added later (React, Vite, the HTTP server, Vitest, TypeScript) are recorded in THIRD_PARTY.md when they are added. jsonresume.org itself (`7d482856…`, MIT) is a reference and the baseline only; none of its code is included.
+Application dependencies added later (React, Vite, the HTTP server, Vitest, TypeScript) are recorded in THIRD_PARTY.md when they are added. *(D23/D24: `micromark` 2.11.4, MIT, becomes a direct dependency at the same version Even already pulls in. The theme's layout basis `jakegut/resume` (MIT) and the Latin Modern fonts (GUST Font License) are credited there too.)* jsonresume.org itself (`7d482856…`, MIT) is a reference and the baseline only; none of its code is included.
 
 ## 13. Sources
 
@@ -791,3 +872,4 @@ Application dependencies added later (React, Vite, the HTTP server, Vitest, Type
 - `EVALUATION.md`: upstream investigation, experiments E1–E13, alternatives, and decisions.
 - JSON Resume schema 1.11.0 `SPEC.md` / `DECISIONS.md` (inline Markdown, #600; deprecated `projects.description`, #296; entry skill references, #313).
 - resumed: https://github.com/rbardini/resumed · Even: https://github.com/rbardini/jsonresume-theme-even
+- Jake's Resume (layout basis, D23): https://github.com/jakegut/resume (MIT, commit `3e64a933141a7cda3a328f0743f73a201628a4ba`) · Latin Modern (D24): https://ctan.org/pkg/lm (GUST Font License)
