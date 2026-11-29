@@ -162,7 +162,8 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     await page.waitForSelector('dialog[open]');
     const dialog = await page.$eval('dialog[open]', (d) => (d as HTMLElement).innerText);
     expect(dialog).toContain('Change a shared record?');
-    expect(dialog).toContain('Security (r-security)');
+    expect(dialog).toContain('Security');
+    expect(dialog).not.toContain('r-security'); // IDs only where two names collide
     expect(dialog).not.toContain('Engineering');
     await button('Save and update 1 resume').click();
     await waitForText('Documented and shared access review findings with the team.');
@@ -188,9 +189,15 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     await button(`Delete wording “${short('Reviewed alert patterns to identify suspicious requests.')}”`).click();
     await waitForText('cannot be deleted');
     const alert = await page.$eval('[role="alert"]', (d) => (d as HTMLElement).innerText);
-    expect(alert).toContain('Security (r-security)');
+    expect(alert).toContain('Security');
+    expect(alert).toContain('Nothing was changed');
+    // Each listed resume is a link that opens it (critique 2026-11-29, P1).
+    expect(await page.$eval('[role="alert"] a', (a) => [a.textContent, a.getAttribute('href')])).toEqual(['Security', '#/resumes/r-security']);
     expect(await page.$('dialog[open]')).toBeNull(); // blocked before any confirmation
     expect(lib.getVariant('v11').text).toBe('Reviewed alert patterns to identify suspicious requests.');
+    await page.locator('[role="alert"] a').click();
+    await page.waitForFunction(() => document.querySelector('.resume-list button[aria-current="true"]')?.textContent === 'Security');
+    expect(await page.evaluate(() => location.hash)).toBe('#/resumes'); // the open request is consumed
   }, STEP);
 
   it('saving: reorder a bullet in Security, see it unsaved, save; switching with unsaved changes asks first', async () => {
@@ -330,10 +337,13 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
 
     await page.goto(`${base}/#/library`);
     await button(`Delete wording “Automated collection of access review evidence.”`).click();
-    await page.locator('dialog[open] ::-p-aria([name="Delete"][role="button"])').click();
+    await page.waitForSelector('dialog[open]');
+    // Irreversible: Cancel has the focus, so Enter cannot delete (critique 2026-11-29, P2).
+    expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Cancel');
+    await page.locator('dialog[open] ::-p-aria([name="Delete wording"][role="button"])').click();
     await page.waitForFunction(() => !document.body.innerText.includes('Automated collection of access review evidence.'));
     await button('Delete Unused Lab').click();
-    await page.locator('dialog[open] ::-p-aria([name="Delete"][role="button"])').click();
+    await page.locator('dialog[open] ::-p-aria([name="Delete work entry"][role="button"])').click();
     await page.waitForFunction(() => !document.body.innerText.includes('Unused Lab'));
 
     await page.goto(`${base}/#/resumes`);
@@ -378,7 +388,7 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
 
     await page.goto(`${base}/#/library`);
     await button('Delete wording “Maintained an internal deployment checklist.”').click(); // unused by saved resumes
-    await page.locator('dialog[open] ::-p-aria([name="Delete"][role="button"])').click();
+    await page.locator('dialog[open] ::-p-aria([name="Delete wording"][role="button"])').click();
     await page.waitForFunction(() => !document.body.innerText.includes('Maintained an internal deployment checklist.'));
 
     await page.goto(`${base}/#/resumes`);
@@ -400,7 +410,7 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     try {
       await button('Save profile').click();
       await page.waitForSelector('dialog[open]');
-      expect(await page.$eval('dialog[open]', (d) => (d as HTMLElement).innerText)).toContain('Security (r-security)');
+      expect(await page.$eval('dialog[open]', (d) => (d as HTMLElement).innerText)).toContain('Security');
       await page.locator('dialog[open] ::-p-aria([name="Save and update 3 resumes"][role="button"])').click();
       await waitForText('Saving…');
       expect(await page.$eval('::-p-aria([name="Headline"][role="textbox"])', (i) => i.matches(':disabled'))).toBe(true);

@@ -6,13 +6,22 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type LibraryData } from './api.ts';
 import { LibraryView } from './LibraryView.tsx';
 import { ResumesView } from './ResumesView.tsx';
-import { ProblemBox, problemOf, PromptProvider, type Problem } from './ui.tsx';
+import { LibraryVersion, ProblemBox, problemOf, PromptProvider, type Problem } from './ui.tsx';
 
 type View = 'library' | 'resumes';
-const viewFromHash = (): View => (location.hash === '#/resumes' ? 'resumes' : 'library');
+const viewFromHash = (): View => (location.hash === '#/resumes' || location.hash.startsWith('#/resumes/') ? 'resumes' : 'library');
+/** `#/resumes/<id>` asks the Resumes view to open one resume (links in blocked-delete problems). */
+const requestFromHash = (): string | null => (location.hash.startsWith('#/resumes/') ? decodeURIComponent(location.hash.slice('#/resumes/'.length)) || null : null);
 
 export function App() {
   const [view, setView] = useState<View>(viewFromHash);
+  const [requested, setRequested] = useState<string | null>(requestFromHash);
+  // The open request is consumed once: the address goes back to plain #/resumes
+  // (replaceState fires no hashchange), so reloading does not reopen it.
+  const requestHandled = useCallback(() => {
+    setRequested(null);
+    if (location.hash.startsWith('#/resumes/')) history.replaceState(null, '', '#/resumes');
+  }, []);
   const [library, setLibrary] = useState<LibraryData | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -42,7 +51,10 @@ export function App() {
 
   useEffect(() => {
     void refresh();
-    const onHash = () => setView(viewFromHash());
+    const onHash = () => {
+      setView(viewFromHash());
+      setRequested(requestFromHash());
+    };
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
   }, [refresh]);
@@ -57,6 +69,7 @@ export function App() {
 
   return (
     <PromptProvider>
+      <LibraryVersion.Provider value={version}>
       <header className="top">
         <h1>Resume Builder</h1>
         <nav aria-label="Main">
@@ -69,7 +82,7 @@ export function App() {
         </nav>
       </header>
       <main>
-        <ProblemBox problem={problem} />
+        <ProblemBox problem={problem} onDismiss={() => setProblem(null)} />
         {!library ? (
           !problem && <p>Loading…</p>
         ) : (
@@ -78,11 +91,20 @@ export function App() {
               <LibraryView library={library} refresh={refresh} />
             </div>
             <div hidden={view !== 'resumes'}>
-              <ResumesView library={library} libraryVersion={version} active={view === 'resumes'} refresh={refresh} onDirtyChange={setDirty} />
+              <ResumesView
+                library={library}
+                libraryVersion={version}
+                active={view === 'resumes'}
+                refresh={refresh}
+                onDirtyChange={setDirty}
+                requested={requested}
+                onRequestHandled={requestHandled}
+              />
             </div>
           </>
         )}
       </main>
+      </LibraryVersion.Provider>
     </PromptProvider>
   );
 }

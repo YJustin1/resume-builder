@@ -15,6 +15,7 @@ colors:
   ink-black: "#1d1d1f"
   note-grey: "#5f6368"
   label-stone: "#eceae4"
+  scrim: "rgb(0 0 0 / 35%)"
 typography:
   headline:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
@@ -75,6 +76,16 @@ components:
   button-primary:
     backgroundColor: "{colors.resume-blue}"
     textColor: "{colors.block-white}"
+    rounded: "{rounded.sm}"
+    padding: "0.3rem 0.7rem"
+  button-destructive:
+    backgroundColor: "{colors.stop-red}"
+    textColor: "{colors.block-white}"
+    rounded: "{rounded.sm}"
+    padding: "0.3rem 0.7rem"
+  button-quiet:
+    backgroundColor: "transparent"
+    textColor: "{colors.note-grey}"
     rounded: "{rounded.sm}"
     padding: "0.3rem 0.7rem"
   button-danger:
@@ -201,11 +212,12 @@ A near-neutral workbench, two scope inks with matching tints, and one red reserv
 - **Ink Black** (`--text`): body and heading text.
 - **Note Grey** (`--muted`): secondary text, facts, hints, unused chips, the hover border on buttons.
 - **Label Stone** (hard-coded in `.tag`): background of tags and the internal "Fact" label.
+- **Scrim** (`dialog::backdrop`): the 35% black wash behind the modal dialog.
 
 ### Named Rules
 **The Two-Ink Rule.** Library Amber means the shared library; Resume Blue means this resume, and also marks the primary action of each step. No third accent colour is introduced. A scope colour never appears without its text label ("Shared library", "This resume only", "Used by 2 resumes"), so scope can be read without colour.
 
-**The Red Means Stop Rule.** Stop Red is used only for errors, blocked actions, destructive controls, missing required choices and unsaved work. It is never decorative and never a second accent.
+**The Red Means Stop Rule.** Stop Red is used only for errors, blocked actions, destructive controls, missing required choices and unsaved work. It is never decorative and never a second accent. The confirming button of an irreversible dialog ("Delete wording", "Delete resume") is Stop Red, never Resume Blue, and Cancel holds the focus so Enter cannot confirm it.
 
 ## Typography
 
@@ -236,7 +248,7 @@ Spacing steps are small and steady: 0.3rem between inline controls, 0.5rem for a
 
 ## Elevation & Depth
 
-The system is flat. Blocks are separated from the page by Block White against Workbench Grey and by a 1px Seam Grey edge, never by shadow. The single exception is the modal dialog (`0 10px 40px rgb(0 0 0 / 25%)` over a 35% black backdrop), which lifts off the page because it must be answered before anything else happens.
+The system is flat. Blocks are separated from the page by Block White against Workbench Grey and by a 1px Seam Grey edge, never by shadow. The single exception is the modal dialog (`0 10px 40px rgb(0 0 0 / 25%)` over the Scrim), which lifts off the page because it must be answered before anything else happens.
 
 ### Shadow Vocabulary
 - **Modal lift** (`box-shadow: 0 10px 40px rgb(0 0 0 / 25%)`): the confirmation dialog only (shared-edit impact, delete, save-or-discard).
@@ -260,9 +272,11 @@ Scope is drawn as a thick left rule: 4px on cards (amber in the library, blue in
 ### Buttons
 Quiet until needed.
 - **Shape:** gently rounded (6px), 1px Seam Grey border, Block White fill, body type.
-- **Primary:** Resume Blue fill and border, white text. One per step: the save action of a form, or the confirming choice in a dialog.
+- **Primary:** Resume Blue fill and border, white text. One per step: the save action of a form, or the confirming choice in a dialog that can be undone or redone.
+- **Destructive confirm:** Stop Red fill and border, white text, for the confirming choice of an irreversible dialog. Its label names what is lost ("Delete wording"), and Cancel takes the initial focus.
 - **Hover / Focus:** hover darkens the border to Note Grey; nothing else moves. Focus shows a 3px Resume Blue outline offset 2px (`:focus-visible`) on every control.
 - **Danger:** Block White fill with Stop Red text, for delete and remove.
+- **Quiet:** no border or fill, Note Grey text; a Seam Grey border and Ink Black text on hover. For secondary actions inside a box, such as Dismiss.
 - **Add:** a default button with a dashed border.
 - **Disabled:** 50% opacity, not-allowed cursor.
 
@@ -292,7 +306,7 @@ The first element in each view says what editing there affects: a tinted box wit
 The native modal dialog, at most 34rem wide, 10px corners, the system's only shadow. It asks before a shared edit and names exactly which saved resumes will change. The confirming button says what will happen ("Save and update 2 resumes"); Cancel is always present.
 
 ### Message Boxes
-- **Problem:** Stop Red Tint with a 1px Stop Red border, `role="alert"`. When an action is blocked it lists the affected resumes and says nothing was changed.
+- **Problem:** Stop Red Tint with a 1px Stop Red border, `role="alert"`, with a quiet Dismiss button. When a delete is blocked it says nothing was changed and lists the resumes that still use the record as links that open each one. Resume IDs appear only when two listed names collide. A blocked-delete problem clears whenever the library changes, so it never contradicts a usage chip.
 - **Warning:** Caution Tint with a 1px Library Amber border, for warnings that don't block.
 - **Note:** Resume Blue Tint without a border, for guidance such as "Save your changes before previewing or exporting."
 

@@ -206,6 +206,21 @@ button.primary {
 button.danger {
   color: var(--danger);
 }
+/* The confirming choice of an irreversible dialog (Red Means Stop). */
+button.destructive {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+button.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+button.quiet:hover:not(:disabled) {
+  border-color: var(--line);
+  color: var(--text);
+}
 button.add {
   margin: 0.4rem 0;
   border-style: dashed;
@@ -265,6 +280,18 @@ select.needs-choice {
   border-radius: 6px;
   padding: 0.5rem 0.8rem;
   margin: 0.5rem 0;
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+.problem-text {
+  flex: 1;
+  min-width: 0;
+}
+.problem a {
+  color: var(--text);
+  font-weight: 600;
+  text-underline-offset: 0.15em;
 }
 .problem p {
   margin: 0.2rem 0;

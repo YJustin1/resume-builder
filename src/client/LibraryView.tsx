@@ -3,10 +3,11 @@
 // impact prompt; facts and tags are internal and save directly; deletes are
 // checked against every saved resume.
 
-import { useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, type AccomplishmentView, type EntryKind, type EntryView, type LibraryData, type Profile, type SkillView, type VariantView } from './api.ts';
 import {
   createBody,
+  LibraryVersion,
   patchBody,
   ProblemBox,
   problemOf,
@@ -174,13 +175,22 @@ function RecordControls(props: {
   onDelete: () => Promise<void>;
   children?: ReactNode;
   problem: Problem | null;
+  onDismiss: () => void;
   /** A submission is in flight: Edit/Delete stay locked so it cannot close a newer form (verification, 4). */
   busy: boolean;
 }) {
+  // When the inline form closes (saved or cancelled) its focused control
+  // unmounts; hand focus back to Edit instead of dropping it to <body>.
+  const edit = useRef<HTMLButtonElement>(null);
+  const wasEditing = useRef(props.editing);
+  useEffect(() => {
+    if (wasEditing.current && !props.editing && edit.current?.isConnected) edit.current.focus();
+    wasEditing.current = props.editing;
+  }, [props.editing]);
   return (
     <>
       <span className="controls">
-        <button type="button" aria-label={`Edit ${props.name}`} disabled={props.busy} onClick={() => props.setEditing(!props.editing)}>
+        <button ref={edit} type="button" aria-label={`Edit ${props.name}`} aria-expanded={props.editing} disabled={props.busy} onClick={() => props.setEditing(!props.editing)}>
           Edit
         </button>
         <button type="button" className="danger" aria-label={`Delete ${props.name}`} disabled={props.busy} onClick={() => void props.onDelete()}>
@@ -188,7 +198,7 @@ function RecordControls(props: {
         </button>
       </span>
       {props.editing && props.children}
-      <ProblemBox problem={props.problem} />
+      <ProblemBox problem={props.problem} onDismiss={props.onDismiss} />
     </>
   );
 }
@@ -198,6 +208,11 @@ function useRecord(refresh: () => Promise<void>) {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
+  // A blocked delete lists the resumes that used the record when it was tried.
+  // Any library refresh (a resume saved, a record changed) may make that list
+  // wrong, so it is dropped rather than left beside a usage chip that disagrees.
+  const version = useContext(LibraryVersion);
+  useEffect(() => setProblem(null), [version]);
   const checkedDelete = useCheckedDelete();
   const sharedSave = useSharedSave();
   const remove = async (...args: Parameters<typeof checkedDelete>) => {
@@ -211,7 +226,7 @@ function useRecord(refresh: () => Promise<void>) {
       setBusy(false);
     }
   };
-  return { editing, setEditing, busy, setBusy, problem, remove, sharedSave };
+  return { editing, setEditing, busy, setBusy, problem, dismiss: () => setProblem(null), remove, sharedSave };
 }
 
 // ---------------------------------------------------------------- profile and education
@@ -359,6 +374,7 @@ function VariantItem({ variant, refresh }: { variant: VariantView; refresh: () =
         editing={r.editing}
         setEditing={r.setEditing}
         problem={r.problem}
+        onDismiss={r.dismiss}
         busy={r.busy}
         onDelete={() => r.remove({ op: 'delete', type: 'variant', id: variant.id }, label, '', () => api.deleteVariant(variant.id))}
       >
@@ -403,6 +419,7 @@ function AccomplishmentItem({ accomplishment: a, refresh }: { accomplishment: Ac
           editing={r.editing}
           setEditing={r.setEditing}
           problem={r.problem}
+          onDismiss={r.dismiss}
           busy={r.busy}
           onDelete={() =>
             r.remove(
@@ -467,6 +484,7 @@ function EntryCard({ entry, kind, refresh }: { entry: EntryView; kind: EntryKind
           editing={r.editing}
           setEditing={r.setEditing}
           problem={r.problem}
+          onDismiss={r.dismiss}
           busy={r.busy}
           onDelete={() =>
             r.remove({ op: 'delete', type, id: entry.id }, entry.name, nested > 0 ? 'Its accomplishments and wordings are deleted with it.' : '', () =>
@@ -531,6 +549,7 @@ function SkillItem({ skill, refresh }: { skill: SkillView; refresh: () => Promis
         editing={r.editing}
         setEditing={r.setEditing}
         problem={r.problem}
+        onDismiss={r.dismiss}
         busy={r.busy}
         onDelete={() => r.remove({ op: 'delete', type: 'skill', id: skill.id }, skill.name, '', () => api.deleteSkill(skill.id))}
       >

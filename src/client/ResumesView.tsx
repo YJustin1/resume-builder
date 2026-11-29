@@ -377,7 +377,7 @@ function OutputPanel(props: { id: string; dirty: boolean; profileMissing: boolea
           {busy === 'pdf' ? 'Rendering PDF…' : 'Download PDF'}
         </button>
       </div>
-      <ProblemBox problem={problem} />
+      <ProblemBox problem={problem} onDismiss={() => setProblem(null)} />
       {pdf && (
         <div role="status" className={pdf.overflow ? 'warning' : 'muted'}>
           {pdf.overflow ? (
@@ -399,7 +399,16 @@ function OutputPanel(props: { id: string; dirty: boolean; profileMissing: boolea
 
 // ---------------------------------------------------------------- view
 
-export function ResumesView(props: { library: LibraryData; libraryVersion: number; active: boolean; refresh: () => Promise<void>; onDirtyChange: (dirty: boolean) => void }) {
+export function ResumesView(props: {
+  library: LibraryData;
+  libraryVersion: number;
+  active: boolean;
+  refresh: () => Promise<void>;
+  onDirtyChange: (dirty: boolean) => void;
+  /** A resume to open, from a `#/resumes/<id>` link; reported back once handled. */
+  requested: string | null;
+  onRequestHandled: () => void;
+}) {
   const { library, refresh, onDirtyChange } = props;
   const prompt = usePrompt();
   /**
@@ -486,6 +495,16 @@ export function ResumesView(props: { library: LibraryData; libraryVersion: numbe
     });
   };
 
+  // A link elsewhere (a blocked delete in the Library) asked for this resume.
+  // open() still asks before leaving unsaved changes; an unknown ID is ignored.
+  // Only a new request re-runs this (open() itself is recreated every render).
+  const { requested, onRequestHandled } = props;
+  useEffect(() => {
+    if (requested === null) return;
+    onRequestHandled();
+    if (library.resumes.some((r) => r.id === requested)) void open(requested);
+  }, [requested]);
+
   const create = async () => {
     if (busyRef.current || newName.trim() === '' || !(await leave())) return;
     const name = newName.trim();
@@ -507,7 +526,7 @@ export function ResumesView(props: { library: LibraryData; libraryVersion: numbe
   const remove = async () => {
     if (!saved) return;
     const ok = await prompt('Delete resume?', <p>Delete the resume “{saved.name}”? Only its selections are removed; library records stay. This cannot be undone.</p>, [
-      { value: 'delete', label: 'Delete resume', primary: true },
+      { value: 'delete', label: 'Delete resume', danger: true },
     ]);
     if (ok !== 'delete') return;
     const target = saved;
@@ -563,7 +582,7 @@ export function ResumesView(props: { library: LibraryData; libraryVersion: numbe
         <div className="scope local" role="note">
           <strong>This resume only</strong> — selections, order and wording choices here change only the resume you are editing, and only when you save.
         </div>
-        <ProblemBox problem={problem} />
+        <ProblemBox problem={problem} onDismiss={() => setProblem(null)} />
         <p role="status" className="muted">
           {busy || status}
         </p>

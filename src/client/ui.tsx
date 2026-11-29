@@ -12,7 +12,15 @@ export interface Choice {
   value: string;
   label: string;
   primary?: boolean;
+  /**
+   * Irreversible: drawn in Stop Red, and Cancel takes the initial focus so
+   * Enter never confirms it (critique 2026-11-29, P2; DESIGN.md Red Means Stop).
+   */
+  danger?: boolean;
 }
+
+/** Bumped on every library refresh; shared-record problems drop when it changes. */
+export const LibraryVersion = createContext(0);
 
 interface PromptRequest {
   title: string;
@@ -36,7 +44,12 @@ export function PromptProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
-    if (request && !d.open) d.showModal();
+    if (request && !d.open) {
+      d.showModal();
+      // showModal() focuses the first focusable control, which overrides
+      // React's autoFocus; focus the intended one (Cancel for a danger choice).
+      d.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    }
     if (!request && d.open) d.close();
   }, [request]);
 
@@ -57,11 +70,17 @@ export function PromptProvider({ children }: { children: ReactNode }) {
             <div className="prompt-body">{request.body}</div>
             <div className="actions">
               {request.choices.map((c) => (
-                <button key={c.value} type="button" className={c.primary ? 'primary' : ''} autoFocus={c.primary} onClick={() => finish(c.value)}>
+                <button
+                  key={c.value}
+                  type="button"
+                  className={c.danger ? 'destructive' : c.primary ? 'primary' : ''}
+                  data-autofocus={c.primary && !request.choices.some((x) => x.danger) ? '' : undefined}
+                  onClick={() => finish(c.value)}
+                >
                   {c.label}
                 </button>
               ))}
-              <button type="button" onClick={() => finish(null)}>
+              <button type="button" data-autofocus={request.choices.some((x) => x.danger) ? '' : undefined} onClick={() => finish(null)}>
                 Cancel
               </button>
             </div>
@@ -76,12 +95,22 @@ export const usePrompt = () => useContext(PromptContext);
 
 // ---------------------------------------------------------------- displays
 
-export function ResumeList({ resumes }: { resumes: ResumeSummary[] }) {
+/** Hash route that opens one saved resume in the Resumes view (App strips it after use). */
+export const resumeHref = (id: string) => `#/resumes/${encodeURIComponent(id)}`;
+
+/**
+ * Resume names, with the ID only where two listed resumes share a name.
+ * `linked` makes each name open that resume (not inside a modal prompt,
+ * which must be answered first).
+ */
+export function ResumeList({ resumes, linked = false }: { resumes: ResumeSummary[]; linked?: boolean }) {
+  const shared = (r: ResumeSummary) => resumes.some((o) => o.id !== r.id && o.name === r.name);
   return (
     <ul className="affected">
       {resumes.map((r) => (
         <li key={r.id}>
-          {r.name} <span className="muted">({r.id})</span>
+          {linked ? <a href={resumeHref(r.id)}>{r.name}</a> : r.name}
+          {shared(r) && <span className="muted"> ({r.id})</span>}
         </li>
       ))}
     </ul>
@@ -98,16 +127,24 @@ export const problemOf = (error: unknown): Problem => ({
   affectedResumes: error instanceof ApiError ? error.affectedResumes : undefined,
 });
 
-export function ProblemBox({ problem }: { problem: Problem | null }) {
+export function ProblemBox({ problem, onDismiss }: { problem: Problem | null; onDismiss?: (() => void) | undefined }) {
   if (!problem) return null;
+  const blocked = problem.affectedResumes && problem.affectedResumes.length > 0;
   return (
     <div className="problem" role="alert">
-      <p>{problem.message}</p>
-      {problem.affectedResumes && problem.affectedResumes.length > 0 && (
-        <>
-          <p>Used by these saved resumes; nothing was changed. Remove or replace it there, save, then try again:</p>
-          <ResumeList resumes={problem.affectedResumes} />
-        </>
+      <div className="problem-text">
+        <p>{problem.message}</p>
+        {blocked && (
+          <>
+            <p>Nothing was changed. These saved resumes still use it; open one, remove or replace it, save, then try again:</p>
+            <ResumeList resumes={problem.affectedResumes!} linked />
+          </>
+        )}
+      </div>
+      {onDismiss && (
+        <button type="button" className="quiet" onClick={onDismiss}>
+          Dismiss
+        </button>
       )}
     </div>
   );
@@ -227,13 +264,22 @@ export function useSharedSave() {
  * resumes); an unreferenced one is deleted after confirmation. Returns true
  * when deleted; throws the ApiError (with affectedResumes) when blocked.
  */
+const DELETE_NOUN: Record<string, string> = {
+  variant: 'wording',
+  accomplishment: 'accomplishment',
+  experience: 'work entry',
+  project: 'project',
+  skill: 'skill',
+};
+
 export function useCheckedDelete() {
   const prompt = usePrompt();
   return useCallback(
     async (change: Change & { op: 'delete' }, label: string, extra: string, remove: () => Promise<unknown>): Promise<boolean> => {
       const impact = await api.impact(change);
       if (impact.blocked) throw new ApiError(409, 'RECORD_IN_USE', `“${label}” cannot be deleted.`, impact.affectedResumes);
-      const ok = await prompt('Delete permanently?', <p>Delete “{label}”? {extra} This cannot be undone.</p>, [{ value: 'delete', label: 'Delete', primary: true }]);
+      const noun = DELETE_NOUN[change.type] ?? 'record';
+      const ok = await prompt('Delete permanently?', <p>Delete “{label}”? {extra} This cannot be undone.</p>, [{ value: 'delete', label: `Delete ${noun}`, danger: true }]);
       if (ok !== 'delete') return false;
       await remove(); // a 409 from a concurrent change still surfaces here
       return true;
