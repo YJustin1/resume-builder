@@ -360,3 +360,37 @@ Planted faults: a relative `outDir` and a `decodeURIComponent`-only check each f
 - Review and approve the three candidate goldens in `out/goldens-candidate/` (the generator never writes into `fixtures/`).
 - Approve `fixtures/theme.expected.json`.
 - Visually inspect the new PDFs.
+
+## App-UI design pass, Codex audit and baseline comparison (2026-11-29)
+
+**Instructions (owner, in order):** `/impeccable init`, `/impeccable document` (guiding metaphor chosen from the proposal: "The Building Blocks"), "Commit and push it", `/impeccable critique src/client`, "Execute the plan" (all five critique issues, demo breakers first), "Do a codex audit on everything. What's left to finish?", "make it so that all the jake's resumes ... have similar amounts of content", "Do the next action items".
+
+**Environment:** as Phase 4b (WSL2, Node 24.22.3 from nvm via `PATH`, Chrome for Testing 157.0.8103.78). Baseline before any UI change: `npm run check` 392 passed, 5 failed (the five full-text golden comparisons still awaiting owner approval; unrelated to the UI).
+
+**Agent work:**
+- **Design context** (`744eb29`): `PRODUCT.md` (primary design audience: the course demo audience; design work covers the app UI only, not the printed theme), `DESIGN.md` and `.impeccable/design.json` documenting the existing UI system, live-mode config. Pushed at the owner's request.
+- **Critique** of `src/client` by two isolated sub-agents (design review; detector and browser evidence): 25/40, 3 P1 and 2 P2 issues. Snapshot in `.impeccable/critique/`.
+- **Fixes, one commit per step:**
+  - `ee985f2` the resume editor overflowed sideways on long wordings (1763px wide at 1440); bullets now show the wording as wrapped text with a compact select;
+  - `b2f0e7d` blocked-delete problems link each affected resume, drop resume IDs unless names collide, can be dismissed and clear on any library refresh; irreversible confirms are red with Cancel focused;
+  - `6487554` `GET /api/library` adds `usedBy` (additive); usage chips name the resumes ("Used by Engineering, Security"); "Saved." confirmations; printed-style dates;
+  - `a06bb7c` quiet, aligned Edit/Delete; the printed wording leads; entries with more than 8 accomplishments start collapsed; profile summary (Library height 10,600px → about 2,100px);
+  - `72ca02b` heading scale, sticky resume head on desktop, neutral warning border;
+  - `ac542ac` polish and sidecar sync; `6ab1bf9` detector ignore for the documented left scope rule.
+  - Smoke-test copy updated for intentional changes ("Security (r-security)" → "Security", "Delete" → "Delete wording" / "Delete work entry", the no-impact sentence, "Edit profile"), with new assertions for the new behaviour.
+- **Codex audit:**
+  - code review of the whole `theme-jake` branch against `main` (session `rb-theme-jake-code`; the Phase 4b theme code had not had a Codex code review): round 1 raised 1 blocker (collapsing an entry discarded unsaved edits), 2 improvements (a resume link lost while the editor was busy; a malformed `#/resumes/%` crashed the first render) and 1 nit (document `usedBy` in SPEC §6). All fixed in `1c433eb` with two new smoke tests. Round 2: no findings.
+  - results review of the three candidate goldens against the expected JSON (session `rb-phase4b-goldens`): no segment problems; one nit, the T23 header note on unprinted fields, restored in `out/goldens-candidate/sections.pdf.text.txt`.
+- **Jake-style demo data** (`326ab00`): the four sample resumes used 74–88% of the printable height; each now uses 95–96% (45–46 lines), by selecting existing accomplishments with their `-gen` wordings and a fourth skill line. No library text changed; `fixtures/README.md` logged.
+- **Baseline comparison** (`1c4e52f`, evidence `docs/evidence/baseline.txt`): `npm run check:baseline` and `check:baseline:start` (SPEC §7.5).
+- **Decisions:** added the deletion (restrict vs cascade vs placeholder) and reuse-vs-fork entries to `docs/decisions.md`.
+
+**Results:**
+- `npm run check`: 394 passed, 5 failed; the same five golden comparisons as the baseline.
+- `npm run check:baseline`: Arm S = (2, 1, true), Arm A = (1, 0, true), exports deep-equal `after`. PASS.
+- `npm run check:baseline:start`: Arm S = (2, 1, true) in a worktree of `start` after `npm ci` from its lockfile; Arm A UNAVAILABLE. PASS.
+
+**Open for the owner:**
+- Approve the three candidate goldens in `out/goldens-candidate/` (now with the T23 header note) and copy them into `fixtures/` with an approval line; `npm run check` should then pass in full.
+- Approve `fixtures/theme.expected.json`; visually inspect the new PDFs.
+- Read through the Jake-style sample: its resumes now include some plain `-gen` wordings beside the track-specific ones.

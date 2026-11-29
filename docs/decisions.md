@@ -2,6 +2,44 @@
 
 Each entry records the choice, the alternative, the change (commit), the check (input, command, result) and the response. Planning decisions made before implementation are in SPEC.md §0 and EVALUATION.md.
 
+## Deleting a shared record: restrict, not cascade or placeholder (planning and Phase 1, 2026-11-24)
+
+- **Choice:** restrict (SPEC FR-03). While any saved resume references a variant, accomplishment, entry or skill, deleting it is refused with `409 RECORD_IN_USE` and the affected resumes (deduplicated, sorted by ID). A refused delete changes nothing: no partial cascade, no placeholder, no substitution. An unreferenced record deletes after confirmation, with its own children in the same transaction.
+- **Alternatives:**
+  - **Cascade:** remove the reference from every resume that uses it. Resumes would change without anyone editing them, and a bullet would vanish from exports silently. That is the "unsafe shared-record deletion" the fixtures must expose (SPEC §1), and it contradicts FR-06's rule against silently dropped content.
+  - **Placeholder or substitution:** keep a "deleted" marker, or swap in another wording. The export would either print a marker or print text the user never chose for that resume. Both change saved resumes behind the user's back.
+  - Restrict keeps every saved resume exactly as saved, and gives the user the list of resumes to fix first.
+- **Prompt:** the course proposal named "consistent handling of shared records" as the main risk. The instructor's feedback asked for the deletion rule to be written down; the planning instruction was "evaluate the proposal against the course requirements ... and revise the spec and fixtures". EVALUATION.md §2 records the rule (restrict, list the affected resumes, leave no partial state), and the owner approved it with SPEC v2 (`a3e4b5b`).
+- **Change:**
+  - schema: composite foreign keys with `ON DELETE RESTRICT` on every resume reference as the database backstop (`84b5b48`; feasibility checked in EVALUATION.md E10);
+  - service: delete impact in `src/core/impact.ts` decides blocked/affected before any write (`16f9bad`); service-level gate tests (`d57b6ad`);
+  - HTTP: `409 RECORD_IN_USE` with `affectedResumes` (`532d5f0`);
+  - UI: the checked-delete flow (`5ac7a00`); since `b2f0e7d` the blocked-delete box says nothing was changed and links each affected resume.
+- **Check:**
+  - input: `fixtures/deletion.expected.json` (T04) and `deletion-more.expected.json` (T06, T07, T20), written by hand before the code;
+  - command: `npx vitest run tests/phase1/deletion.test.ts` → 15 passed; `npx vitest run tests/phase2/fixtures-http.test.ts` (the HTTP versions, including unchanged JSON exports after a refused delete) → 27 passed (2026-11-29);
+  - SPEC §7.5 B2: in the starting-point workflow, deleting shared content leaves the copies stale with no warning; here the delete returns 409 with the affected list and changes nothing.
+- **Response:** accepted as written. The live demo (SPEC §10 step 5) shows a refused delete, the unchanged state, then a successful delete once the reference is replaced.
+
+## Selective reuse, not a fork of jsonresume.org (planning, 2026-11-24)
+
+- **Choice:** a small independent TypeScript application that reuses published JSON Resume packages (`@jsonresume/schema`, `resumed`, a theme, Puppeteer and pdf.js). The jsonresume.org monorepo is used only as the executed behavioural baseline, at commit `7d482856` (SPEC D1, EVALUATION.md alternative B).
+- **Alternatives** (EVALUATION.md §5):
+  - **A, fork jsonresume.org:** the most reused code, but none of it holds the contribution, and its resume "variants" are full independent copies by design. A reference model would have to replace that storage, not extend it.
+  - **D1, fork only `packages/cli`:** a CLI with legacy JavaScript tooling and no UI component.
+  - **D2, a fixed HTML template:** kept as the fallback (F1); it was not needed.
+- **Evidence:**
+  - E11: the fork needs Node 24, pnpm 8.15.9, Effect 4 and Postgres or PGlite, installs 2.4 GB of `node_modules`, and its documented quickstart failed until 214 build tasks had run.
+  - E12, verified live against the upstream dev server: correcting a wording in one variant copy left the other copy and the base unchanged, and removing a base entry left the copies holding it with no warning.
+  - E2–E4: the schema, a theme, Chromium and pdf.js already form a working JSON → HTML → PDF → text pipeline on which both fixture oracles pass.
+- **Prompt:** "evaluate the proposal against the course requirements, investigate jsonresume.org, recommend an architecture, and revise the spec and fixtures."
+- **Change:** `EVALUATION.md` and SPEC v2 (`233d98c`); the `start` tag (`460c3c8`) holds only documents, fixtures and the pinned dependency manifest.
+- **Check:**
+  - `npm run check:baseline` (SPEC §7.5) on the T21 data: the starting-point workflow (Arm S, independent JSON files rendered with `resumed`) needs 2 edits and leaves 1 stale resume; this application (Arm A) needs 1 edit and leaves 0, and its exports deep-equal the hand-written `after` documents. PASS.
+  - `npm run check:baseline:start` repeats Arm S in a worktree of `start` with its own lockfile: same result, and Arm A reports UNAVAILABLE because `src/` does not exist there. PASS.
+  - Both tables are in `docs/evidence/baseline.txt` (runner `1c4e52f`, 2026-11-29).
+- **Response:** the owner approved D1 with SPEC v2 (`a3e4b5b`). The owner also reversed the agent's first recommendation to drop `resumed`, after experiment E13 showed its Puppeteer download can be skipped and Letter is its default paper size; `resumed` stayed as the renderer.
+
 ## Phase 0 — setup and offline gate (2026-11-24)
 
 - **Environment:** macOS 15.7 arm64; Node v24.22.3 (fnm); npm 11.19.1; Google Chrome 158.0.8127.37 via `PUPPETEER_EXECUTABLE_PATH`.
