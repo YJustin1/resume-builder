@@ -746,6 +746,10 @@
             {
               "accomplishmentId": "a-lab-deploy",
               "variantId": "v-lab-deploy-gen"
+            },
+            {
+              "accomplishmentId": "a-lab-access",
+              "variantId": "v-lab-access-gen"
             }
           ]
         },
@@ -763,6 +767,14 @@
             {
               "accomplishmentId": "a-help-docs",
               "variantId": "v-help-docs-gen"
+            },
+            {
+              "accomplishmentId": "a-help-patching",
+              "variantId": "v-help-patching-gen"
+            },
+            {
+              "accomplishmentId": "a-help-mfa",
+              "variantId": "v-help-mfa-gen"
             }
           ]
         },
@@ -832,6 +844,10 @@
             {
               "accomplishmentId": "a-hl-siem",
               "variantId": "v-hl-siem-gen"
+            },
+            {
+              "accomplishmentId": "a-hl-ansible",
+              "variantId": "v-hl-ansible-gen"
             }
           ]
         }
@@ -886,6 +902,18 @@
             {
               "accomplishmentId": "a-help-patching",
               "variantId": "v-help-patching-cyber"
+            },
+            {
+              "accomplishmentId": "a-help-script",
+              "variantId": "v-help-script-gen"
+            },
+            {
+              "accomplishmentId": "a-help-tickets",
+              "variantId": "v-help-tickets-gen"
+            },
+            {
+              "accomplishmentId": "a-help-docs",
+              "variantId": "v-help-docs-gen"
             }
           ]
         },
@@ -899,6 +927,10 @@
             {
               "accomplishmentId": "a-lab-deploy",
               "variantId": "v-lab-deploy-cyber"
+            },
+            {
+              "accomplishmentId": "a-lab-api",
+              "variantId": "v-lab-api-gen"
             }
           ]
         }
@@ -914,6 +946,10 @@
             {
               "accomplishmentId": "a-hl-siem",
               "variantId": "v-hl-siem-cyber"
+            },
+            {
+              "accomplishmentId": "a-hl-monitor",
+              "variantId": "v-hl-monitor-gen"
             }
           ]
         },
@@ -923,6 +959,10 @@
             {
               "accomplishmentId": "a-cl-oauth",
               "variantId": "v-cl-oauth-cyber"
+            },
+            {
+              "accomplishmentId": "a-cl-app",
+              "variantId": "v-cl-app-gen"
             }
           ]
         }
@@ -930,7 +970,8 @@
       "skills": [
         "s-sec",
         "s-lang",
-        "s-sys"
+        "s-sys",
+        "s-tools"
       ]
     },
     {
@@ -968,6 +1009,18 @@
             {
               "accomplishmentId": "a-lab-deploy",
               "variantId": "v-lab-deploy-sys"
+            },
+            {
+              "accomplishmentId": "a-lab-access",
+              "variantId": "v-lab-access-gen"
+            },
+            {
+              "accomplishmentId": "a-lab-api",
+              "variantId": "v-lab-api-gen"
+            },
+            {
+              "accomplishmentId": "a-lab-dashboard",
+              "variantId": "v-lab-dashboard-gen"
             }
           ]
         },
@@ -977,6 +1030,22 @@
             {
               "accomplishmentId": "a-soc-vuln",
               "variantId": "v-soc-vuln-sys"
+            },
+            {
+              "accomplishmentId": "a-soc-alerts",
+              "variantId": "v-soc-alerts-gen"
+            },
+            {
+              "accomplishmentId": "a-soc-rules",
+              "variantId": "v-soc-rules-gen"
+            },
+            {
+              "accomplishmentId": "a-soc-runbook",
+              "variantId": "v-soc-runbook-gen"
+            },
+            {
+              "accomplishmentId": "a-soc-enrich",
+              "variantId": "v-soc-enrich-gen"
             }
           ]
         }
@@ -1000,6 +1069,10 @@
             {
               "accomplishmentId": "a-hl-monitor",
               "variantId": "v-hl-monitor-sys"
+            },
+            {
+              "accomplishmentId": "a-hl-siem",
+              "variantId": "v-hl-siem-gen"
             }
           ]
         },
@@ -1009,6 +1082,14 @@
             {
               "accomplishmentId": "a-cl-jobs",
               "variantId": "v-cl-jobs-sys"
+            },
+            {
+              "accomplishmentId": "a-cl-app",
+              "variantId": "v-cl-app-gen"
+            },
+            {
+              "accomplishmentId": "a-cl-viz",
+              "variantId": "v-cl-viz-gen"
             }
           ]
         }
@@ -1016,7 +1097,8 @@
       "skills": [
         "s-sys",
         "s-lang",
-        "s-tools"
+        "s-tools",
+        "s-sec"
       ]
     },
     {
@@ -1037,6 +1119,10 @@
             {
               "accomplishmentId": "a-lab-dashboard",
               "variantId": "v-lab-dashboard-swe"
+            },
+            {
+              "accomplishmentId": "a-lab-deploy",
+              "variantId": "v-lab-deploy-gen"
             }
           ]
         },
@@ -1046,6 +1132,14 @@
             {
               "accomplishmentId": "a-soc-enrich",
               "variantId": "v-soc-enrich-swe"
+            },
+            {
+              "accomplishmentId": "a-soc-alerts",
+              "variantId": "v-soc-alerts-gen"
+            },
+            {
+              "accomplishmentId": "a-soc-rules",
+              "variantId": "v-soc-rules-gen"
             }
           ]
         },
@@ -1055,6 +1149,18 @@
             {
               "accomplishmentId": "a-help-script",
               "variantId": "v-help-script-swe"
+            },
+            {
+              "accomplishmentId": "a-help-docs",
+              "variantId": "v-help-docs-gen"
+            },
+            {
+              "accomplishmentId": "a-help-tickets",
+              "variantId": "v-help-tickets-gen"
+            },
+            {
+              "accomplishmentId": "a-help-patching",
+              "variantId": "v-help-patching-gen"
             }
           ]
         }
@@ -1108,6 +1214,14 @@
             {
               "accomplishmentId": "a-hl-ansible",
               "variantId": "v-hl-ansible-swe"
+            },
+            {
+              "accomplishmentId": "a-hl-cluster",
+              "variantId": "v-hl-cluster-gen"
+            },
+            {
+              "accomplishmentId": "a-hl-monitor",
+              "variantId": "v-hl-monitor-gen"
             }
           ]
         }
@@ -1115,7 +1229,8 @@
       "skills": [
         "s-lang",
         "s-fw",
-        "s-tools"
+        "s-tools",
+        "s-sys"
       ]
     }
   ]
