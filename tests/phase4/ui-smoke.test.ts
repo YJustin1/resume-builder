@@ -405,6 +405,7 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
 
   it('a pending profile save locks the profile form (review, 11)', async () => {
     await page.goto(`${base}/#/library`);
+    await button('Edit profile').click(); // the profile starts as a one-line summary
     await replaceText('Headline', 'Security Engineer');
     const held = await hold(['PATCH /api/profile']);
     try {
@@ -420,6 +421,8 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
       await held.stop();
     }
     expect(lib.getProfile()?.label).toBe('Security Engineer');
+    await waitForText('Security Engineer'); // the summary shows the saved headline
+    await button('Edit profile').click();
     expect(await page.$eval('::-p-aria([name="Headline"][role="textbox"])', (i) => (i as HTMLInputElement).value)).toBe('Security Engineer');
   }, STEP);
 

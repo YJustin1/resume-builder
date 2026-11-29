@@ -277,11 +277,13 @@ Quiet until needed.
 - **Hover / Focus:** hover darkens the border to Note Grey; nothing else moves. Focus shows a 3px Resume Blue outline offset 2px (`:focus-visible`) on every control.
 - **Danger:** Block White fill with Stop Red text, for delete and remove.
 - **Quiet:** no border or fill, Note Grey text; a Seam Grey border and Ink Black text on hover. For secondary actions inside a box, such as Dismiss.
+- **Record actions (Library):** Edit and Delete on every library row are quiet buttons, pushed to the row's right edge so they line up down a card. They stay visible (touch has no hover), and Delete turns Stop Red only on hover or focus. An open Edit keeps its Seam Grey border.
+- **Disclosure:** a quiet button in Ink Black, weight 600, with a Seam Grey underline, that shows or hides a long list ("Show 48 accomplishments").
 - **Add:** a default button with a dashed border.
 - **Disabled:** 50% opacity, not-allowed cursor.
 
 ### Chips and Tags
-- **Usage chip:** a pill with a 1px border in chip type. Unused: Seam Grey border, Note Grey text, "Unused". In use: Library Amber border and text, "Used by N resumes".
+- **Usage chip:** a pill with a 1px border in chip type that wraps inside itself when long. Unused: Seam Grey border, Note Grey text, "Unused". In use: Library Amber border and text, naming the resumes ("Used by Engineering, Security").
 - **Tag:** Label Stone fill, Note Grey text, 4px corners. Tags and facts are internal metadata and are never exported.
 
 ### Cards / Containers
@@ -290,6 +292,12 @@ Quiet until needed.
 - **Shadow Strategy:** none (see Elevation & Depth).
 - **Border:** 1px Seam Grey, plus a 4px left rule in the view's scope colour.
 - **Internal Padding:** 0.75rem by 1rem. Nested records (accomplishments, bullets) are separated by a Seam Grey top border, not by nested cards.
+- **Collapsing:** an entry with more than 8 accomplishments starts collapsed behind a disclosure, so one large entry cannot bury the rest of the Library.
+
+### Library Rows
+- **Order of emphasis:** the printed wording leads in Ink Black at body size; the internal Fact above it is a quiet label (Note Grey, 0.9rem, with the "Fact" tag).
+- **Usage chip names the resumes:** "Used by Engineering, Security", past three names "Used by A, B +2" with the full list in its title.
+- **Profile:** a one-line summary (name, contact, education) with an Edit profile button; the full form opens only when edited.
 
 ### Inputs / Fields
 - **Style:** 1px Seam Grey border, white fill, 6px corners, body type. The label sits above in label type, with an optional Note Grey hint below.
@@ -315,7 +323,8 @@ The native modal dialog, at most 34rem wide, 10px corners, the system's only sha
 ### Do:
 - **Do** give every record its own edged block (1px Seam Grey border, 8px corners) with a 4px scope rule on the left.
 - **Do** pair every scope colour with its text label: "Shared library", "This resume only", "Used by N resumes".
-- **Do** keep exactly one filled Resume Blue button per step; every other control is a quiet bordered button.
+- **Do** keep exactly one filled Resume Blue button per step; every other control is a bordered or quiet button.
+- **Do** name resumes wherever a record's reach is shown; a bare count makes the viewer take sharing on trust.
 - **Do** name the affected resumes in any dialog or box that reports a shared edit or a blocked delete.
 - **Do** keep the 3px Resume Blue `:focus-visible` outline on every interactive element.
 

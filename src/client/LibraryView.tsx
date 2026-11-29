@@ -274,6 +274,9 @@ function ProfileSection({ profile, refresh, notice, onNotice }: { profile: Profi
   // Locked from Save until the refresh: a refresh remounts this section, so an
   // edit made while the save is pending would be lost (Codex Phase 4 review, 11).
   const [busy, setBusy] = useState(false);
+  // Collapsed to a one-line summary until edited: the profile changes rarely
+  // and should not take the top of the Library (critique 2026-11-29, P2).
+  const [editing, setEditing] = useState(false);
 
   if (!profile) {
     return (
@@ -326,10 +329,40 @@ function ProfileSection({ profile, refresh, notice, onNotice }: { profile: Profi
     setEducation(next);
   };
 
+  const cancel = () => {
+    setValues(valuesOf(profile, keys(PROFILE_FIELDS)));
+    setEducation(profile.education.map((e) => valuesOf(e, keys(EDUCATION_FIELDS))));
+    setProblem(null);
+    setStatus('');
+    setEditing(false);
+  };
+  const contact = [profile.label, profile.email, profile.phone, profile.url].filter(Boolean);
+
   return (
     <section aria-labelledby="profile-h">
       <h2 id="profile-h">Profile and education</h2>
-      <p className="muted">Printed on every resume.</p>
+      {!editing ? (
+        <div className="profile-summary">
+          <p>
+            <strong>{profile.name}</strong>
+            {contact.length > 0 && <span className="muted"> · {contact.join(' · ')}</span>}
+          </p>
+          <p className="muted">
+            {profile.education.length === 0
+              ? 'No education yet.'
+              : profile.education.map((e) => [e.institution, [e.studyType, e.area].filter(Boolean).join(' in ')].filter(Boolean).join(', ')).join('; ')}
+            {' '}Printed on every resume.
+          </p>
+          <div className="actions">
+            <button type="button" onClick={() => setEditing(true)}>
+              Edit profile
+            </button>
+            <span role="status" className="muted">
+              {notice}
+            </span>
+          </div>
+        </div>
+      ) : (
       <form
         className="record-form"
         onSubmit={(e) => {
@@ -381,12 +414,16 @@ function ProfileSection({ profile, refresh, notice, onNotice }: { profile: Profi
           <button type="submit" className="primary">
             Save profile
           </button>
+          <button type="button" onClick={cancel}>
+            Cancel
+          </button>
           <span role="status" className="muted">
             {busy ? 'Saving…' : status || notice}
           </span>
         </div>
         </fieldset>
       </form>
+      )}
     </section>
   );
 }
@@ -397,7 +434,7 @@ function VariantItem({ variant, refresh }: { variant: VariantView; refresh: () =
   const r = useRecord(refresh);
   const label = variant.text.length > 50 ? `${variant.text.slice(0, 47)}…` : variant.text;
   return (
-    <li className="variant">
+    <li className="variant row-record">
       <span className="wording">{variant.text}</span> <Usage ids={variant.usedBy} />
       <RecordControls
         name={`wording “${label}”`}
@@ -437,8 +474,11 @@ function AccomplishmentItem({ accomplishment: a, refresh }: { accomplishment: Ac
   const label = a.fact.length > 50 ? `${a.fact.slice(0, 47)}…` : a.fact;
   return (
     <li className="accomplishment">
-      <div className="fact-line">
-        <span className="tag-internal">Fact</span> <span>{a.fact}</span> <Usage ids={a.usedBy} />
+      <div className="fact-line row-record">
+        <span className="fact-text">
+          <span className="tag-internal">Fact</span> {a.fact}
+        </span>{' '}
+        <Usage ids={a.usedBy} />
         {a.tags.length > 0 && (
           <span className="tags" aria-label="Tags (internal)">
             {a.tags.map((t) => (
@@ -454,7 +494,7 @@ function AccomplishmentItem({ accomplishment: a, refresh }: { accomplishment: Ac
           setEditing={r.setEditing}
           problem={r.problem}
           onDismiss={r.dismiss}
-        notice={r.notice}
+          notice={r.notice}
           busy={r.busy}
           onDelete={() =>
             r.remove(
@@ -507,6 +547,8 @@ const date = (d: string) => {
   const [y, m] = d.split('-');
   return m ? `${MONTHS[Number(m) - 1] ?? m} ${y}` : d;
 };
+/** Entries with more accomplishments than this start collapsed. */
+const COLLAPSE_OVER = 8;
 const dates = (e: { startDate?: string | undefined; endDate?: string | undefined }) =>
   e.startDate ? `${date(e.startDate)} – ${e.endDate ? date(e.endDate) : 'Present'}` : e.endDate ? date(e.endDate) : '';
 
@@ -516,9 +558,14 @@ function EntryCard({ entry, kind, refresh }: { entry: EntryView; kind: EntryKind
   const type = kind === 'work' ? 'experience' : 'project';
   const title = entry.position ? `${entry.position}, ${entry.name}` : entry.name;
   const nested = entry.accomplishments.reduce((n, a) => n + 1 + a.variants.length, 0);
+  // Long entries start collapsed so one large entry cannot bury the rest of
+  // the Library (critique 2026-11-29, P2).
+  const count = entry.accomplishments.length;
+  const [open, setOpen] = useState(count <= COLLAPSE_OVER);
+  const listId = `acc-${entry.id}`;
   return (
     <article className="card" aria-label={title}>
-      <header>
+      <header className="row-record">
         <h3>{title}</h3>
         <span className="muted">{[dates(entry), entry.location].filter(Boolean).join(' · ')}</span> <Usage ids={entry.usedBy} />
         <RecordControls
@@ -527,7 +574,7 @@ function EntryCard({ entry, kind, refresh }: { entry: EntryView; kind: EntryKind
           setEditing={r.setEditing}
           problem={r.problem}
           onDismiss={r.dismiss}
-        notice={r.notice}
+          notice={r.notice}
           busy={r.busy}
           onDelete={() =>
             r.remove({ op: 'delete', type, id: entry.id }, entry.name, nested > 0 ? 'Its accomplishments and wordings are deleted with it.' : '', () =>
@@ -555,14 +602,22 @@ function EntryCard({ entry, kind, refresh }: { entry: EntryView; kind: EntryKind
           />
         </RecordControls>
       </header>
-      <h4>Accomplishments</h4>
-      {entry.accomplishments.length === 0 && <p className="blank">No accomplishments yet. Add the underlying fact first, then one or more wordings for it.</p>}
-      <ul className="accomplishments">
-        {entry.accomplishments.map((a) => (
-          <AccomplishmentItem key={a.id} accomplishment={a} refresh={refresh} />
-        ))}
-      </ul>
-      <AddRecord label={`Add accomplishment to ${entry.name}`} fields={ACCOMPLISHMENT_FIELDS} create={(body) => api.createAccomplishment(kind, entry.id, body)} refresh={refresh} />
+      {count === 0 && <p className="blank">No accomplishments yet. Add the underlying fact first, then one or more wordings for it.</p>}
+      {count > COLLAPSE_OVER && (
+        <button type="button" className="quiet disclosure" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+          {open ? `Hide ${count} accomplishments` : `Show ${count} accomplishments`}
+        </button>
+      )}
+      {open && (
+        <div id={listId}>
+          <ul className="accomplishments" aria-label={`Accomplishments at ${entry.name}`}>
+            {entry.accomplishments.map((a) => (
+              <AccomplishmentItem key={a.id} accomplishment={a} refresh={refresh} />
+            ))}
+          </ul>
+          <AddRecord label={`Add accomplishment to ${entry.name}`} fields={ACCOMPLISHMENT_FIELDS} create={(body) => api.createAccomplishment(kind, entry.id, body)} refresh={refresh} />
+        </div>
+      )}
     </article>
   );
 }
@@ -586,10 +641,14 @@ function EntriesSection({ kind, entries, refresh }: { kind: EntryKind; entries: 
 function SkillItem({ skill, refresh }: { skill: SkillView; refresh: () => Promise<void> }) {
   const r = useRecord(refresh);
   return (
-    <li className="card skill">
-      <strong>{skill.name}</strong>
-      {skill.level && <span className="muted"> · {skill.level}</span>}
-      {skill.keywords.length > 0 && <span className="muted"> · {skill.keywords.join(', ')}</span>} <Usage ids={skill.usedBy} />
+    <li className="card skill row-record">
+      {/* One flex item, so the line wraps (and reads) as one phrase. */}
+      <span>
+        <strong>{skill.name}</strong>
+        {skill.level && <span className="muted"> · {skill.level}</span>}
+        {skill.keywords.length > 0 && <span className="muted"> · {skill.keywords.join(', ')}</span>}
+      </span>{' '}
+      <Usage ids={skill.usedBy} />
       <RecordControls
         name={`skill ${skill.name}`}
         editing={r.editing}
