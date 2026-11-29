@@ -32,7 +32,7 @@ describe('T11 preview', () => {
       expect(res.status).toBe(200);
       expect(res.headers.get('content-type')).toBe('text/html; charset=UTF-8');
       expect(res.headers.get('content-security-policy')).toBe(
-        "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:",
+        "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:", // D25
       );
       expect(PREVIEW_CSP).toBe(res.headers.get('content-security-policy'));
       expect(res.headers.get('x-content-type-options')).toBe('nosniff');

@@ -61,7 +61,12 @@ describe('D20: Chrome is closed after every print, and a hung network fails fast
       args: [`--proxy-server=127.0.0.1:${port}`, '--proxy-bypass-list=<-loopback>'],
       onBrowser: (b) => launched.push(b),
     });
-    const api = new Api(freshLibrary('primary.input.json'), probeRenderer({ base: { print } }));
+    // The theme makes no requests (D24), so the hanging font request is added to
+    // the HTML here, after the content policy (which would refuse a <link>, D25)
+    // and just before the real printer: what is tested is the printer's timeout.
+    const hanging = '<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Hang">';
+    const withHangingFont = (html: string) => html.replace('</head>', `${hanging}</head>`);
+    const api = new Api(freshLibrary('primary.input.json'), probeRenderer({ base: { print: (html, r) => print(withHangingFont(html), r) } }));
     const before = dumpRows(api.lib.db);
     const started = Date.now();
     const res = await api.exportPdf('r-security');

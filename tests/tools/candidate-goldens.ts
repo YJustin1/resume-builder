@@ -36,7 +36,7 @@ for (const c of PDF_CASES) {
   const text = candidateGolden(pdf, [
     `Full-text golden for ${c.id} (${c.resume}; SPEC §7.3 "Approved full-text check"). CANDIDATE: not yet reviewed.`,
     'One segment per visual line of the position-ordered extraction; the golden text is the segments joined by single spaces.',
-    `Generated with resumed 7.1.0, jsonresume-theme-even 0.27.0, puppeteer 25.18.1, ${chromeVersion}, pdfjs-dist 6.5.438; ${pdf.pageCount} page(s).`,
+    `Generated with resumed 7.1.0, Jake-style theme (src/render/theme, SPEC §3.6; Latin Modern 2.005), puppeteer 25.18.1, ${chromeVersion}, pdfjs-dist 6.5.438; ${pdf.pageCount} page(s).`,
   ]);
   writeFileSync(join(out, `${c.name}.pdf.text.txt`), text, { flag: 'wx' }); // never replace an existing file
   console.log(`${c.id}: ${join(out, `${c.name}.pdf.text.txt`)} (${pdf.pageCount} pages)`);

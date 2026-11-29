@@ -41,11 +41,15 @@ export function normalizeText(text: string): string {
 }
 
 export interface PageGeometry {
-  /** Page height in points (Letter: 792). */
+  /** Page size in points (Letter: 612 × 792). */
+  width: number;
   height: number;
   /** Highest and lowest text baseline on the page, in points from the bottom. */
   topBaseline: number;
   bottomBaseline: number;
+  /** Leftmost run start and rightmost run end (x + width), in points from the left. */
+  leftEdge: number;
+  rightEdge: number;
 }
 
 export interface Extracted {
@@ -115,8 +119,19 @@ export async function extractPdf(bytes: Uint8Array, options: ExtractOptions = {}
         runs.push({ str: item.str, x: item.transform[4], y: item.transform[5], width: item.width });
       }
       lines.push(linesOf(runs, join));
-      const ys = runs.map((r) => r.y);
-      geometry.push({ height: page.view[3]! - page.view[1]!, topBaseline: Math.max(...ys), bottomBaseline: Math.min(...ys) });
+      // Geometry counts only runs with visible characters: pdf.js also emits
+      // whitespace-only items spanning the gap before right-aligned text, with
+      // padded widths that can reach past the page edge although nothing prints.
+      const inked = runs.filter((r) => /\S/.test(r.str));
+      const ys = inked.map((r) => r.y);
+      geometry.push({
+        width: page.view[2]! - page.view[0]!,
+        height: page.view[3]! - page.view[1]!,
+        topBaseline: Math.max(...ys),
+        bottomBaseline: Math.min(...ys),
+        leftEdge: Math.min(...inked.map((r) => r.x)),
+        rightEdge: Math.max(...inked.map((r) => r.x + r.width)),
+      });
     }
     const text = normalizeText(lines.map((page) => page.join(' ')).join(' '));
     if (doc.numPages < 1) throw new Error('PDF has no pages');
@@ -192,7 +207,7 @@ export function oracleProblems(oracle: PdfOracle, pdf: Extracted, overflowWarnin
   return p;
 }
 
-// ---------------------------------------------------------------- page layout (D19)
+// ---------------------------------------------------------------- page layout (§7.3 "Page margins", D19 as revised by D23)
 
 /** Every bullet whole on one page (break-inside: avoid). */
 export function splitBulletProblems(pdf: Extracted, bullets: string[]): string[] {
@@ -200,14 +215,44 @@ export function splitBulletProblems(pdf: Extracted, bullets: string[]): string[]
   return bullets.map(normalizeText).flatMap((b) => (pages.some((p) => p.includes(b)) ? [] : [`bullet split across pages: "${short(b)}"`]));
 }
 
-/** 0.5 in = 36 pt. No text baseline inside the top margin of pages 2+ or the bottom margin of any page. */
+/** 0.5 in = 36 pt, on every side of every page. */
 export const PAGE_MARGIN_PT = 36;
+/** Width rounding of right-aligned runs (dates, locations) that end exactly at the margin. */
+export const MARGIN_TOLERANCE_PT = 0.5;
 
 export function marginProblems(pdf: Extracted): string[] {
+  const m = PAGE_MARGIN_PT;
+  const t = MARGIN_TOLERANCE_PT;
   return pdf.geometry.flatMap((g, i) => [
-    ...(i > 0 && g.topBaseline > g.height - PAGE_MARGIN_PT ? [`page ${i + 1}: text at ${g.topBaseline.toFixed(1)} pt, inside the top margin`] : []),
-    ...(g.bottomBaseline < PAGE_MARGIN_PT ? [`page ${i + 1}: text at ${g.bottomBaseline.toFixed(1)} pt, inside the bottom margin`] : []),
+    ...(g.topBaseline > g.height - m ? [`page ${i + 1}: text at ${g.topBaseline.toFixed(1)} pt, inside the top margin`] : []),
+    ...(g.bottomBaseline < m ? [`page ${i + 1}: text at ${g.bottomBaseline.toFixed(1)} pt, inside the bottom margin`] : []),
+    ...(g.leftEdge < m - t ? [`page ${i + 1}: text starts at x ${g.leftEdge.toFixed(1)} pt, inside the left margin`] : []),
+    ...(g.rightEdge > g.width - m + t ? [`page ${i + 1}: text ends at x ${g.rightEdge.toFixed(1)} pt, inside the right margin`] : []),
   ]);
+}
+
+/** Section headings the theme prints (§3.6). */
+export const SECTION_HEADINGS = ['Education', 'Experience', 'Projects', 'Technical Skills'];
+
+/**
+ * No section or entry heading is the last text line on a page (other than the
+ * final page). Entry heading lines start with a work position, a work or
+ * project name, or an education institution from the expected document.
+ */
+export function orphanHeadingProblems(pdf: Extracted, expectedDoc: any): string[] {
+  const starts = [
+    ...SECTION_HEADINGS,
+    ...(expectedDoc.work ?? []).flatMap((e: any) => [e.position, e.name]),
+    ...(expectedDoc.projects ?? []).map((e: any) => e.name),
+    ...(expectedDoc.education ?? []).map((e: any) => e.institution),
+  ]
+    .filter((s): s is string => typeof s === 'string')
+    .map(normalizeText);
+  return pdf.lines.slice(0, -1).flatMap((page, i) => {
+    const last = normalizeText(page.at(-1) ?? '');
+    const heading = starts.find((s) => last === s || last.startsWith(`${s} `));
+    return heading ? [`page ${i + 1} ends with the heading line "${short(last)}"`] : [];
+  });
 }
 
 // ---------------------------------------------------------------- derived exclusion set
@@ -253,9 +298,19 @@ export function derivedExclusions(input: any, resumeId: string, expectedDoc: unk
 
 // ---------------------------------------------------------------- printed-bullet sequence check
 
-/** Text of every <li> in document order, HTML-unescaped and whitespace-normalized. */
+/**
+ * Text of every top-level <li> (no <li> ancestor) in document order,
+ * HTML-unescaped and whitespace-normalized. A Markdown list inside a highlight
+ * stays part of that highlight's text (§7.3 refinement, D23).
+ */
 export function listItems(html: string): string[] {
-  return [...elements(parseHtml(html))].filter((el) => el.tagName === 'li').map((el) => normalizeText(textContent(el)));
+  const out: string[] = [];
+  const walk = (node: any, inLi: boolean) => {
+    if (node.tagName === 'li' && !inLi) out.push(normalizeText(textContent(node)));
+    for (const child of node.childNodes ?? []) walk(child, inLi || node.tagName === 'li');
+  };
+  walk(parseHtml(html), false);
+  return out;
 }
 
 /**
@@ -263,12 +318,12 @@ export function listItems(html: string): string[] {
  * present basics.email / phone / url), the <li> texts of the printed HTML must
  * equal exactly the work highlights, then the project highlights, then the
  * skill keywords (skill by skill), in order.
- * The skill keywords are D18: Even 0.27.0 renders each one as <li> (ul.tag-list).
+ * The skill keywords are D18: the theme renders each one as an inline <li> (§3.6).
  */
 export function printedBulletProblems(printedHtml: string, expectedDoc: any): string[] {
   const items = listItems(printedHtml);
-  // Even prints basics.url without its scheme and trailing slash (components/link.js),
-  // a theme formatting rule like its date format; email and phone print as stored.
+  // The theme prints basics.url without its scheme and one trailing slash (§3.6, as
+  // Even did), a theme formatting rule like its date format; email and phone print as stored.
   const shown = (key: string, v: string) => (key === 'url' ? v.replace(/^(https?:|)\/\//, '').replace(/\/$/, '') : v);
   const contacts = ['email', 'phone', 'url'].flatMap((k) => {
     const v = expectedDoc.basics?.[k];

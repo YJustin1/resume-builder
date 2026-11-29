@@ -9,6 +9,7 @@ import {
   absentProblems,
   fullTextProblems,
   marginProblems,
+  orphanHeadingProblems,
   oracleProblems,
   splitBulletProblems,
   printedBulletProblems,
@@ -45,7 +46,7 @@ export interface OracleRun {
     printedBullets: string[];
     fullText: string[];
     headers: string[];
-    /** D19: margins and whole bullets. */
+    /** §7.3 page margins (D19 as revised by D23): four margins, whole bullets, no heading ending a page. */
     layout: string[];
   };
   /** Derived exclusion strings skipped as substrings of selected text (reported, §7.3). */
@@ -88,6 +89,7 @@ export async function runPdfOracle(c: PdfCase, probe?: Probe, golden = readGolde
       headers: headerProblems,
       layout: [
         ...marginProblems(pdf),
+        ...orphanHeadingProblems(pdf, expected),
         ...splitBulletProblems(pdf, [...(expected.work ?? []), ...(expected.projects ?? [])].flatMap((e: any) => e.highlights ?? [])),
       ],
     },

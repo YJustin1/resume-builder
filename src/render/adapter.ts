@@ -1,15 +1,15 @@
 // Rendering adapter (SPEC §3.2 steps 2–5). One interface for the HTML preview
 // and the PDF export, so both use the same rendering of the same document:
 //
-//   resume ──backend.html──▶ HTML ──neutralize links, +print stylesheet──content policy──▶ preview
+//   resume ──backend.html──▶ HTML ──neutralize links──content policy──▶ preview
 //                                        └──backend.print──▶ PDF bytes ──pdf.js──▶ page count
 //
-// The backend (resumed.render + Even, resumed.pdf + Puppeteer) can be replaced
+// The backend (resumed.render + the Jake-style theme, resumed.pdf + Puppeteer) can be replaced
 // in tests: T14 injects a failing one, and the oracle self-tests insert markup
 // between rendering and printing. The content policy is not part of the
 // backend and always runs.
 
-import * as even from 'jsonresume-theme-even';
+import * as jake from './theme/index.ts';
 import { pdf as resumedPdf, render as resumedRender } from 'resumed';
 import { ServiceError } from '../core/errors.ts';
 import { rendersNoText } from '../core/fields.ts';
@@ -39,7 +39,7 @@ export interface RenderBackend {
 
 type ResumedResume = Parameters<typeof resumedRender>[0];
 type ResumedTheme = Parameters<typeof resumedRender>[1];
-const theme = even as unknown as ResumedTheme;
+const theme = jake as unknown as ResumedTheme;
 
 /**
  * D20: launch, page load, font wait and print each give up after this long.
@@ -86,20 +86,6 @@ export const resumedBackend: RenderBackend = {
   print: resumedPrinter(),
 };
 
-/**
- * D19: Even sets no page margins (Puppeteer defaults to 0), so continuation
- * pages started at the paper edge, and nothing kept a bullet on one page.
- * Margins on every page except the top of page 1, where Even's grey header
- * band stays flush; bullets never split across pages. Print-only rules, so the
- * on-screen preview looks the same as before.
- */
-export const PRINT_STYLESHEET = '<style>@page{margin:0.5in 0}@page:first{margin-top:0}li{break-inside:avoid}</style>';
-
-function withPrintStylesheet(html: string): string {
-  const head = /<\/head>/i.exec(html);
-  return head ? html.slice(0, head.index) + PRINT_STYLESHEET + html.slice(head.index) : PRINT_STYLESHEET + html;
-}
-
 const renderFailed = (message: string, cause: unknown) => new ServiceError('RENDER_FAILED', message, undefined, cause);
 
 export function createRenderer(overrides: Partial<RenderBackend> = {}): Renderer {
@@ -113,7 +99,8 @@ export function createRenderer(overrides: Partial<RenderBackend> = {}): Renderer
       throw renderFailed('rendering the resume to HTML failed', error);
     }
     if (typeof html !== 'string' || html.trim() === '') throw renderFailed('the theme produced no HTML', html);
-    const page = withPrintStylesheet(neutralizeLinks(html));
+    // Page margins and unbroken bullets are the theme's own print CSS (§3.6, D19 as revised by D23).
+    const page = neutralizeLinks(html);
     enforceContentPolicy(page); // first: an image-only bullet is a policy violation (409), not an empty one
     // D21 backstop for stored rows that bypassed write validation: a highlight
     // the theme would render as nothing is refused, never silently dropped (FR-06).

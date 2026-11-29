@@ -7,16 +7,17 @@ import { invalidInput } from './errors.ts';
 
 const require = createRequire(import.meta.url);
 
+// The Markdown parser the theme renders highlights with (SPEC §3.5, D23): a
+// direct dependency pinned at 2.11.4, loaded here and by src/render/theme.
+// (micromark 2.x is CommonJS; its typings do not model a default import.)
+const micromark = require('micromark') as (markdown: string) => string;
+
 // The pinned JSON Resume validator, used for formats so our rules cannot
 // drift from what export-time validation accepts.
 const schema = require('@jsonresume/schema') as {
   validate: (doc: unknown, cb: (err: unknown, valid: boolean) => void) => void;
 };
 
-// The Markdown parser the theme itself uses (SPEC §3.5): resolved from
-// jsonresume-theme-even's location, not declared as our own dependency.
-const themeRequire = createRequire(require.resolve('jsonresume-theme-even'));
-const micromark = themeRequire('micromark') as (markdown: string) => string;
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 // Unicode control characters (C0, DEL, C1 including U+0085) and the line and

@@ -14,7 +14,7 @@ import { createRenderer, type Renderer } from '../render/adapter.ts';
 
 /** SPEC §3.5 rule 4: the preview may load only the theme's fonts and inline styles; no scripts, no remote images. */
 export const PREVIEW_CSP =
-  "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:";
+  "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:"; // D25: fonts are embedded data: URLs
 
 /**
  * The built UI's policy: only its own scripts, styles and API; the preview

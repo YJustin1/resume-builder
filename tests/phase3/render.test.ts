@@ -12,7 +12,7 @@ const page = (head: string, body: string) => `<!doctype html><html><head>${head}
 const body = (html: string) => page('', html);
 
 describe('content policy (§3.5 runtime enforcement)', () => {
-  it("allows Even's own output for every expected document", async () => {
+  it("allows the theme's own output for every expected document (D23: no <link>, no assets)", async () => {
     for (const file of ['security', 'engineering', 'overflow', 'sections.platform', 'sections.data']) {
       const html = await resumedBackend.html(readFixture(`${file}.expected.json`));
       expect(contentPolicyViolation(html), file).toBeNull();
@@ -40,25 +40,21 @@ describe('content policy (§3.5 runtime enforcement)', () => {
     expect(contentPolicyViolation(body(html))).toBe(violation);
   });
 
+  // D25: the theme embeds its fonts, so every <link> is refused, including the
+  // Google Fonts stylesheet and preconnect links Even used.
   it.each([
     ['stylesheet', 'https://fonts.googleapis.com/css?family=Lato:400,700&display=swap'],
     ['preconnect', 'https://fonts.gstatic.com'],
     ['preconnect', 'https://fonts.googleapis.com/'],
-  ])('allows <link rel=%s> to %s', (rel, href) => {
-    expect(contentPolicyViolation(page(`<link rel="${rel}" href="${href}">`, ''))).toBeNull();
-  });
-
-  it.each([
     ['icon', 'https://fonts.googleapis.com/x.ico'],
     ['stylesheet', 'https://evil.example/fonts.googleapis.com.css'],
     ['stylesheet', 'http://fonts.googleapis.com/css'],
-    ['stylesheet', 'https://fonts.googleapis.com.evil.example/css'],
-    ['stylesheet', 'https://fonts.googleapis.com:8443/css'],
     ['stylesheet preload', 'https://fonts.googleapis.com/css'],
     ['', 'https://fonts.googleapis.com/css'],
     ['stylesheet', ''],
+    ['stylesheet', 'data:text/css,body{}'],
   ])('refuses <link rel="%s" href="%s">', (rel, href) => {
-    expect(contentPolicyViolation(page(`<link rel="${rel}" href="${href}">`, ''))).toBe('<link> other than a font stylesheet or preconnect');
+    expect(contentPolicyViolation(page(`<link rel="${rel}" href="${href}">`, ''))).toBe('<link> element');
   });
 
   it.each(['', '   ', 'https://example.com/page', 'http://example.com', 'mailto:sample@example.com', 'HTTPS://EXAMPLE.COM', 'tel:+15125550100'])(
@@ -159,7 +155,7 @@ describe('link neutralization (§3.5 rule 3: other schemes are neutralized, not 
     expect(contentPolicyViolation(neutralizeLinks(html))).toBeNull();
   });
 
-  it("leaves Even's output for every expected document unchanged (it has no disallowed links)", async () => {
+  it("leaves the theme's output for every expected document unchanged (it has no disallowed links)", async () => {
     const { neutralizeLinks } = await import('../../src/render/policy.ts');
     for (const file of ['security', 'engineering', 'overflow', 'sections.platform', 'sections.data']) {
       const html = await resumedBackend.html(readFixture(`${file}.expected.json`));

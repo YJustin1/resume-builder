@@ -421,11 +421,23 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     expect(await frame!.evaluate((f) => f.getAttribute('sandbox'))).toBe('');
   }, STEP);
 
-  it('no console errors or uncaught exceptions (except the sandbox blocking the theme script, as intended)', () => {
-    // §3.5 rule 4: the preview iframe has no allow-scripts, so Chrome blocks
-    // Even's <script type="module"> (its <time-duration> labels) and logs it.
-    const sandboxBlock = new RegExp(`^Blocked script execution in '${base}/api/resumes/[^/]+/preview\\?v=\\d+' because the document's frame is sandboxed`);
-    expect(consoleErrors.filter((e) => !sandboxBlock.test(e))).toEqual([]);
-    expect(consoleErrors.some((e) => sandboxBlock.test(e))).toBe(true); // the sandbox really applied
+  it('no console errors or uncaught exceptions', () => {
+    // The theme has no script (D23), so nothing is blocked and nothing is logged.
+    expect(consoleErrors).toEqual([]);
   });
+
+  it('the preview iframe sandbox blocks scripts (test-only document in the same iframe)', async () => {
+    // §3.5 rule 4. Even's own <script> used to prove this; the theme has none, so
+    // the test loads a document with an inline script into the same iframe.
+    const before = consoleErrors.length;
+    await page.$eval('iframe[title="Resume preview"]', (f) => {
+      (f as HTMLIFrameElement).srcdoc = '<!doctype html><script>document.title = "ran"</script>';
+    });
+    const blocked = /^Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed/;
+    for (const start = Date.now(); Date.now() - start < 5_000 && !consoleErrors.slice(before).some((e) => blocked.test(e)); ) {
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    expect(consoleErrors.slice(before)).toEqual([expect.stringMatching(blocked)]);
+    expect(await page.$eval('iframe[title="Resume preview"]', (f) => f.getAttribute('sandbox'))).toBe('');
+  }, STEP);
 });
