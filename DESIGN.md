@@ -32,11 +32,6 @@ typography:
     fontSize: "1.05rem"
     fontWeight: 700
     lineHeight: 1.25
-  subhead:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "0.95rem"
-    fontWeight: 700
-    lineHeight: 1.25
   body:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
     fontSize: "15px"
@@ -229,7 +224,6 @@ A near-neutral workbench, two scope inks with matching tints, and one red reserv
 - **Headline** (700, 1.125rem, 1.25, no wrap): the app name in the header bar. It is chrome, so it sits one step below the section titles.
 - **Title** (700, 1.25rem, 1.25): section headings within a view (Profile, Work entries, Skills), a clear 1.25x step above body, with more space above (1.6em) than below (0.5em).
 - **Title Small** (700, 1.05rem, 1.25): card and record headings, set in a row with their date, usage chip and controls.
-- **Subhead** (700, 0.95rem, 1.25, Note Grey): minor group headings.
 - **Body** (400, 15px, 1.5): all running text, wording variants, banners and dialogs.
 - **Label** (400, 0.9rem): form field labels and facts.
 - **Chip** (400, 0.8rem): usage chips ("Used by 2 resumes", "Unused").

@@ -208,6 +208,11 @@ function RecordControls(props: {
   }, [props.editing]);
   return (
     <>
+      {props.notice && (
+        <span role="status" className="saved-note">
+          {props.notice}
+        </span>
+      )}
       <span className="controls">
         <button ref={edit} type="button" aria-label={`Edit ${props.name}`} aria-expanded={props.editing} disabled={props.busy} onClick={() => props.setEditing(!props.editing)}>
           Edit
@@ -216,11 +221,6 @@ function RecordControls(props: {
           Delete
         </button>
       </span>
-      {props.notice && (
-        <span role="status" className="saved-note">
-          {props.notice}
-        </span>
-      )}
       {props.editing && props.children}
       <ProblemBox problem={props.problem} onDismiss={props.onDismiss} />
     </>

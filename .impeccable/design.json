@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T06:33:32+00:00",
+  "generatedAt": "2026-11-29T21:56:31+00:00",
   "title": "Design System: Reusable Resume Builder",
   "extensions": {
     "colorMeta": {
@@ -133,24 +133,25 @@
       "label-stone": {
         "role": "neutral",
         "displayName": "Label Stone"
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Scrim",
+        "cssVar": "dialog::backdrop"
       }
     },
     "typographyMeta": {
       "headline": {
         "displayName": "Headline",
-        "purpose": "The app name in the header bar."
+        "purpose": "The app name in the header bar; chrome, one step below section titles."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Section headings within a view."
+        "purpose": "Section headings within a view, 1.25x body."
       },
       "title-sm": {
         "displayName": "Title Small",
         "purpose": "Card and record headings, inline with their controls."
-      },
-      "subhead": {
-        "displayName": "Subhead",
-        "purpose": "Minor group headings, in Note Grey."
       },
       "body": {
         "displayName": "Body",
@@ -261,17 +262,25 @@
       "name": "Usage Chip",
       "kind": "chip",
       "refersTo": "usage-chip-used",
-      "description": "Shows how many saved resumes reference a block; amber when used.",
-      "html": "<span class=\"ds-usage ds-usage-used\">Used by 2 resumes</span> <span class=\"ds-usage\">Unused</span>",
+      "description": "Names the saved resumes that reference a block; amber when used.",
+      "html": "<span class=\"ds-usage ds-usage-used\">Used by Engineering, Security</span> <span class=\"ds-usage\">Unused</span>",
       "css": ".ds-usage { font: 0.8rem/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 0.05rem 0.45rem; border-radius: 999px; border: 1px solid var(--line, #d9d9d6); color: var(--muted, #5f6368); white-space: nowrap; } .ds-usage-used { border-color: var(--shared, #8a5a00); color: var(--shared, #8a5a00); }"
+    },
+    {
+      "name": "Destructive Confirm",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "The confirming choice of an irreversible dialog: Stop Red, names what is lost; Cancel holds focus.",
+      "html": "<div class=\"ds-actions\"><button class=\"ds-btn-destructive\">Delete wording</button><button class=\"ds-btn\">Cancel</button></div>",
+      "css": ".ds-actions { display: flex; gap: 0.5rem; } .ds-btn, .ds-btn-destructive { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid var(--line, #d9d9d6); background: var(--panel, #ffffff); color: var(--text, #1d1d1f); cursor: pointer; } .ds-btn-destructive { background: var(--danger, #b3261e); border-color: var(--danger, #b3261e); color: #fff; } .ds-btn:hover { border-color: var(--muted, #5f6368); } .ds-btn:focus-visible, .ds-btn-destructive:focus-visible { outline: 3px solid var(--accent, #1f5fbf); outline-offset: 2px; }"
     },
     {
       "name": "Library Block Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "One shared record as an edged block with the Library Amber scope rule.",
-      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Northwind Labs</h3><span class=\"ds-usage-used\">Used by 2 resumes</span><p class=\"ds-wording\">Cut alert triage time by 40% with a rules-based classifier.</p></div>",
-      "css": ".ds-card { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text, #1d1d1f); background: var(--panel, #ffffff); border: 1px solid var(--line, #d9d9d6); border-left: 4px solid var(--shared, #8a5a00); border-radius: 8px; padding: 0.75rem 1rem; max-width: 520px; } .ds-card-title { display: inline; font-size: 1.02rem; line-height: 1.25; margin: 0 0.5rem 0 0; } .ds-usage-used { font-size: 0.8rem; padding: 0.05rem 0.45rem; border-radius: 999px; border: 1px solid var(--shared, #8a5a00); color: var(--shared, #8a5a00); } .ds-wording { margin: 0.5rem 0 0; } .ds-wording::before { content: '• '; color: var(--muted, #5f6368); }"
+      "description": "One shared record as an edged block with the Library Amber scope rule; quiet record actions in a right-edge column.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-row\"><h3 class=\"ds-card-title\">Research Intern, Northwind Lab</h3><span class=\"ds-meta\">May 2025 – Aug 2025</span><span class=\"ds-usage-used\">Used by Engineering, Security</span><span class=\"ds-acts\"><button class=\"ds-q\">Edit</button><button class=\"ds-q ds-q-del\">Delete</button></span></div><div class=\"ds-row\"><span class=\"ds-fact\">Analyzed service request telemetry.</span></div><div class=\"ds-row\"><span class=\"ds-wording\">Reviewed alert patterns to identify suspicious requests.</span><span class=\"ds-usage-used\">Used by Security</span><span class=\"ds-acts\"><button class=\"ds-q\">Edit</button><button class=\"ds-q ds-q-del\">Delete</button></span></div></div>",
+      "css": ".ds-card { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text, #1d1d1f); background: var(--panel, #ffffff); border: 1px solid var(--line, #d9d9d6); border-left: 4px solid var(--shared, #8a5a00); border-radius: 8px; padding: 0.75rem 1rem; max-width: 520px; } .ds-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; margin: 0.3rem 0; } .ds-acts { margin-left: auto; display: inline-flex; gap: 0.3rem; } .ds-card-title { font-size: 1.05rem; line-height: 1.25; margin: 0; } .ds-meta { color: var(--muted, #5f6368); } .ds-fact { color: var(--muted, #5f6368); font-size: 0.9rem; } .ds-usage-used { font-size: 0.8rem; padding: 0.05rem 0.45rem; border-radius: 999px; border: 1px solid var(--shared, #8a5a00); color: var(--shared, #8a5a00); } .ds-wording::before { content: '• '; color: var(--muted, #5f6368); } .ds-q { font: inherit; padding: 0.2rem 0.5rem; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--muted, #5f6368); cursor: pointer; } .ds-q:hover, .ds-q:focus-visible { border-color: var(--line, #d9d9d6); color: var(--text, #1d1d1f); } .ds-q-del:hover, .ds-q-del:focus-visible { border-color: var(--danger, #b3261e); color: var(--danger, #b3261e); } .ds-q:focus-visible { outline: 3px solid var(--accent, #1f5fbf); outline-offset: 2px; }"
     },
     {
       "name": "Scope Banner",
@@ -286,7 +295,7 @@
       "kind": "custom",
       "refersTo": "dialog",
       "description": "Signature: the only lifted surface; names the resumes a shared edit will change.",
-      "html": "<div class=\"ds-dialog\" role=\"dialog\" aria-labelledby=\"ds-dt\"><h2 id=\"ds-dt\">Change a shared record?</h2><p>Saving this edit to <strong>Northwind Labs</strong> changes the export of these 2 saved resumes:</p><ul><li>Security</li><li>Engineering</li></ul><div class=\"ds-actions\"><button class=\"ds-btn-primary\">Save and update 2 resumes</button><button class=\"ds-btn\">Cancel</button></div></div>",
+      "html": "<div class=\"ds-dialog\" role=\"dialog\" aria-labelledby=\"ds-dt\"><h2 id=\"ds-dt\">Change a shared record?</h2><p>Saving this edit to <strong>Northwind Lab</strong> changes what these 2 saved resumes print:</p><ul><li>Security</li><li>Engineering</li></ul><div class=\"ds-actions\"><button class=\"ds-btn-primary\">Save and update 2 resumes</button><button class=\"ds-btn\">Cancel</button></div></div>",
       "css": ".ds-dialog { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text, #1d1d1f); background: var(--panel, #ffffff); border-radius: 10px; padding: 1.2rem 1.4rem; max-width: 34rem; box-shadow: 0 10px 40px rgb(0 0 0 / 25%); } .ds-dialog h2 { font-size: 1.15rem; line-height: 1.25; margin: 0 0 0.4rem; } .ds-actions { display: flex; gap: 0.5rem; margin-top: 0.6rem; } .ds-btn, .ds-btn-primary { font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid var(--line, #d9d9d6); background: var(--panel, #ffffff); color: var(--text, #1d1d1f); cursor: pointer; } .ds-btn-primary { background: var(--accent, #1f5fbf); border-color: var(--accent, #1f5fbf); color: #fff; } .ds-btn:hover { border-color: var(--muted, #5f6368); } .ds-btn:focus-visible, .ds-btn-primary:focus-visible { outline: 3px solid var(--accent, #1f5fbf); outline-offset: 2px; }"
     }
   ],
@@ -308,12 +317,12 @@
       },
       {
         "name": "The Red Means Stop Rule",
-        "body": "Stop Red is used only for errors, blocked actions, destructive controls, missing required choices and unsaved work. It is never decorative and never a second accent.",
+        "body": "Stop Red is used only for errors, blocked actions, destructive controls, missing required choices and unsaved work. It is never decorative and never a second accent. The confirming button of an irreversible dialog (\"Delete wording\", \"Delete resume\") is Stop Red, never Resume Blue, and Cancel holds the focus so Enter cannot confirm it.",
         "section": "colors"
       },
       {
         "name": "The No Display Face Rule",
-        "body": "The UI has no display or decorative font and no size above 1.25rem. The only serif in the product is the printed resume, which is a separate system.",
+        "body": "The UI has no display or decorative font and no size above 1.25rem. Headings balance their lines (`text-wrap: balance`) and paragraphs avoid one-word last lines (`text-wrap: pretty`). The only serif in the product is the printed resume, which is a separate system.",
         "section": "typography"
       },
       {
@@ -335,7 +344,8 @@
     "dos": [
       "**Do** give every record its own edged block (1px Seam Grey border, 8px corners) with a 4px scope rule on the left.",
       "**Do** pair every scope colour with its text label: \"Shared library\", \"This resume only\", \"Used by N resumes\".",
-      "**Do** keep exactly one filled Resume Blue button per step; every other control is a quiet bordered button.",
+      "**Do** keep exactly one filled Resume Blue button per step; every other control is a bordered or quiet button.",
+      "**Do** name resumes wherever a record's reach is shown; a bare count makes the viewer take sharing on trust.",
       "**Do** name the affected resumes in any dialog or box that reports a shared edit or a blocked delete.",
       "**Do** keep the 3px Resume Blue `:focus-visible` outline on every interactive element."
     ],

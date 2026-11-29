@@ -32,8 +32,7 @@ body {
    (critique 2026-11-29: flat hierarchy, h3 was 0.3px above body). */
 h1,
 h2,
-h3,
-h4 {
+h3 {
   line-height: 1.25;
   margin: 0.8em 0 0.4em;
   text-wrap: balance;
@@ -52,10 +51,6 @@ h3 {
 }
 p {
   text-wrap: pretty;
-}
-h4 {
-  font-size: 0.95rem;
-  color: var(--muted);
 }
 ul,
 ol {
@@ -501,7 +496,13 @@ fieldset.plain {
 .saved-note {
   color: var(--muted);
   font-size: 0.9rem;
-  margin-left: 0.5rem;
+}
+/* The note sits before Edit/Delete so they keep their right-edge column. */
+.row-record > .saved-note {
+  margin-left: auto;
+}
+.row-record > .saved-note + .controls {
+  margin-left: 0;
 }
 .blank a {
   color: inherit;
@@ -554,8 +555,8 @@ fieldset.plain {
 }
 button.disclosure {
   margin: 0.4rem 0 0;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
+  padding-left: 0;
+  padding-right: 0;
   color: var(--text);
   font-weight: 600;
   text-decoration: underline;
@@ -563,6 +564,7 @@ button.disclosure {
   text-decoration-color: var(--line);
 }
 button.disclosure:hover:not(:disabled) {
+  border-color: transparent;
   text-decoration-color: currentColor;
 }
 
