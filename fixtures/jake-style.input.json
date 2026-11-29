@@ -1,0 +1,824 @@
+{
+  "profile": {
+    "name": "Jordan Avery",
+    "phone": "(503) 555-0142",
+    "email": "jordan.avery@example.com",
+    "url": "https://jordanavery.example.com/",
+    "education": [
+      {
+        "institution": "Brightwater University",
+        "studyType": "Bachelor of Science",
+        "area": "Computer Science, Minor in Statistics",
+        "startDate": "2022-08",
+        "endDate": "2026-05"
+      },
+      {
+        "institution": "Cedar Valley Community College",
+        "studyType": "Associate of Science",
+        "area": "General Studies",
+        "startDate": "2020-08",
+        "endDate": "2022-05"
+      }
+    ]
+  },
+  "experiences": [
+    {
+      "id": "e-lab",
+      "name": "Cascade State University",
+      "position": "Undergraduate Research Assistant",
+      "location": "Riverton, OR",
+      "startDate": "2025-06"
+    },
+    {
+      "id": "e-help",
+      "name": "Brightwater University",
+      "position": "IT Support Technician",
+      "location": "Brightwater, OR",
+      "startDate": "2022-09"
+    },
+    {
+      "id": "e-ml",
+      "name": "Brightwater University",
+      "position": "Machine Learning Research Assistant",
+      "location": "Brightwater, OR",
+      "startDate": "2024-05",
+      "endDate": "2024-08"
+    }
+  ],
+  "projects": [
+    {
+      "id": "p-commitlens",
+      "name": "CommitLens",
+      "startDate": "2025-01"
+    },
+    {
+      "id": "p-studybot",
+      "name": "Study Buddy Bot",
+      "startDate": "2021-03",
+      "endDate": "2023-05"
+    }
+  ],
+  "skills": [
+    {
+      "id": "s-lang",
+      "name": "Languages",
+      "keywords": [
+        "Python",
+        "TypeScript",
+        "JavaScript",
+        "SQL (PostgreSQL)",
+        "Java",
+        "HTML/CSS",
+        "R"
+      ]
+    },
+    {
+      "id": "s-fw",
+      "name": "Frameworks",
+      "keywords": [
+        "Django",
+        "FastAPI",
+        "React",
+        "Vue",
+        "Node.js",
+        "pytest"
+      ]
+    },
+    {
+      "id": "s-tools",
+      "name": "Developer Tools",
+      "keywords": [
+        "Git",
+        "Docker",
+        "GitHub Actions",
+        "Linux",
+        "VS Code",
+        "PowerShell"
+      ]
+    },
+    {
+      "id": "s-lib",
+      "name": "Libraries",
+      "keywords": [
+        "pandas",
+        "NumPy",
+        "scikit-learn",
+        "PyTorch",
+        "D3"
+      ]
+    },
+    {
+      "id": "s-data",
+      "name": "Data and Research",
+      "keywords": [
+        "Python",
+        "R",
+        "pandas",
+        "scikit-learn",
+        "PyTorch",
+        "PostgreSQL"
+      ]
+    }
+  ],
+  "accomplishments": [
+    {
+      "id": "a-lab-api",
+      "experienceId": "e-lab",
+      "fact": "Built a FastAPI and PostgreSQL service that collects assignment submission data from the course platform.",
+      "tags": [
+        "backend",
+        "api",
+        "python"
+      ]
+    },
+    {
+      "id": "a-lab-dashboard",
+      "experienceId": "e-lab",
+      "fact": "Built a React, D3 and Docker dashboard that shows instructors where students stall on assignments.",
+      "tags": [
+        "frontend",
+        "visualization"
+      ]
+    },
+    {
+      "id": "a-lab-model",
+      "experienceId": "e-lab",
+      "fact": "Trained scikit-learn early-warning models on submission history; 0.81 AUC on a held-out semester.",
+      "tags": [
+        "research",
+        "ml"
+      ]
+    },
+    {
+      "id": "a-help-tickets",
+      "experienceId": "e-help",
+      "fact": "Resolves about 40 hardware and software tickets a week for students, faculty and staff.",
+      "tags": [
+        "it",
+        "support"
+      ]
+    },
+    {
+      "id": "a-help-imaging",
+      "experienceId": "e-help",
+      "fact": "Images and deploys 120 lab computers each term with department coordinators.",
+      "tags": [
+        "it",
+        "operations"
+      ]
+    },
+    {
+      "id": "a-help-docs",
+      "experienceId": "e-help",
+      "fact": "Wrote 25 knowledge-base articles; repeat Wi-Fi tickets fell by a third.",
+      "tags": [
+        "it",
+        "writing"
+      ]
+    },
+    {
+      "id": "a-help-script",
+      "experienceId": "e-help",
+      "fact": "Automated new-account setup with PowerShell, saving about 5 technician hours a week.",
+      "tags": [
+        "automation",
+        "scripting"
+      ]
+    },
+    {
+      "id": "a-ml-levels",
+      "experienceId": "e-ml",
+      "fact": "Researched generating puzzle game levels with variational autoencoders.",
+      "tags": [
+        "research",
+        "ml",
+        "procedural-generation"
+      ]
+    },
+    {
+      "id": "a-ml-harness",
+      "experienceId": "e-ml",
+      "fact": "Built a Python and Pygame test bed to play-test generated levels.",
+      "tags": [
+        "python",
+        "games"
+      ]
+    },
+    {
+      "id": "a-ml-code",
+      "experienceId": "e-ml",
+      "fact": "Contributed 8K+ lines of code to the lab's shared codebase through reviewed pull requests.",
+      "tags": [
+        "engineering",
+        "git"
+      ]
+    },
+    {
+      "id": "a-ml-study",
+      "experienceId": "e-ml",
+      "fact": "Ran a 40-participant study comparing generated levels with hand-designed ones.",
+      "tags": [
+        "research",
+        "user-study"
+      ]
+    },
+    {
+      "id": "a-ml-paper",
+      "experienceId": "e-ml",
+      "fact": "Co-wrote a 6-page workshop paper on the results.",
+      "tags": [
+        "research",
+        "writing"
+      ]
+    },
+    {
+      "id": "a-ml-poster",
+      "experienceId": "e-ml",
+      "fact": "Presented a poster at the Brightwater Undergraduate Research Symposium.",
+      "tags": [
+        "research",
+        "presentation"
+      ]
+    },
+    {
+      "id": "a-cl-app",
+      "projectId": "p-commitlens",
+      "fact": "Built a full-stack web app: Django REST API with a Vue frontend.",
+      "tags": [
+        "fullstack"
+      ]
+    },
+    {
+      "id": "a-cl-stack",
+      "projectId": "p-commitlens",
+      "fact": "Stack: Python, Django, Vue, PostgreSQL, Docker.",
+      "tags": [
+        "stack"
+      ]
+    },
+    {
+      "id": "a-cl-oauth",
+      "projectId": "p-commitlens",
+      "fact": "Implemented GitHub OAuth to read commit history from users' repositories.",
+      "tags": [
+        "auth",
+        "github"
+      ]
+    },
+    {
+      "id": "a-cl-viz",
+      "projectId": "p-commitlens",
+      "fact": "Visualized commit and review activity to show how teams collaborate.",
+      "tags": [
+        "visualization"
+      ]
+    },
+    {
+      "id": "a-cl-jobs",
+      "projectId": "p-commitlens",
+      "fact": "Used Celery and Redis to run repository imports as background jobs.",
+      "tags": [
+        "backend",
+        "async"
+      ]
+    },
+    {
+      "id": "a-sb-bot",
+      "projectId": "p-studybot",
+      "fact": "Built a TypeScript Discord bot that runs flashcard quizzes for course study groups.",
+      "tags": [
+        "typescript",
+        "bots"
+      ]
+    },
+    {
+      "id": "a-sb-usage",
+      "projectId": "p-studybot",
+      "fact": "Reached 300+ servers and about 1.5K weekly active users.",
+      "tags": [
+        "impact"
+      ]
+    },
+    {
+      "id": "a-sb-ci",
+      "projectId": "p-studybot",
+      "fact": "Set up GitHub Actions to test and deploy each release.",
+      "tags": [
+        "ci",
+        "devops"
+      ]
+    },
+    {
+      "id": "a-sb-feedback",
+      "projectId": "p-studybot",
+      "fact": "Worked with study-group moderators on feature ideas and bug reports.",
+      "tags": [
+        "collaboration"
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "id": "v-lab-api-1",
+      "accomplishmentId": "a-lab-api",
+      "text": "Developed a REST API with FastAPI and PostgreSQL to collect assignment submission data from the course platform"
+    },
+    {
+      "id": "v-lab-api-2",
+      "accomplishmentId": "a-lab-api",
+      "text": "Built a FastAPI and PostgreSQL service that ingests assignment submissions from the course platform"
+    },
+    {
+      "id": "v-lab-api-3",
+      "accomplishmentId": "a-lab-api",
+      "text": "Designed the data store for a learning-analytics study: a FastAPI and PostgreSQL API collecting submission records"
+    },
+    {
+      "id": "v-lab-dashboard-1",
+      "accomplishmentId": "a-lab-dashboard",
+      "text": "Created a React and D3 dashboard that shows instructors where students stall on programming assignments"
+    },
+    {
+      "id": "v-lab-dashboard-2",
+      "accomplishmentId": "a-lab-dashboard",
+      "text": "Shipped a containerized instructor dashboard (React, D3, Docker) that highlights where students get stuck"
+    },
+    {
+      "id": "v-lab-model-1",
+      "accomplishmentId": "a-lab-model",
+      "text": "Trained scikit-learn models that flag students who may need help, using early submission history"
+    },
+    {
+      "id": "v-lab-model-2",
+      "accomplishmentId": "a-lab-model",
+      "text": "Evaluated early-warning models built from submission history, reaching 0.81 AUC on a held-out semester"
+    },
+    {
+      "id": "v-help-tickets-1",
+      "accomplishmentId": "a-help-tickets",
+      "text": "Resolve about 40 hardware and software tickets a week for students, faculty and staff"
+    },
+    {
+      "id": "v-help-tickets-2",
+      "accomplishmentId": "a-help-tickets",
+      "text": "Diagnose and fix hardware, software and network issues for students, faculty and staff"
+    },
+    {
+      "id": "v-help-imaging-1",
+      "accomplishmentId": "a-help-imaging",
+      "text": "Image and deploy 120 lab computers each term with department coordinators"
+    },
+    {
+      "id": "v-help-imaging-2",
+      "accomplishmentId": "a-help-imaging",
+      "text": "Coordinate with departments to image, deploy and inventory 120 lab computers per term"
+    },
+    {
+      "id": "v-help-docs-1",
+      "accomplishmentId": "a-help-docs",
+      "text": "Wrote 25 knowledge-base articles that cut repeat Wi-Fi tickets by a third"
+    },
+    {
+      "id": "v-help-docs-2",
+      "accomplishmentId": "a-help-docs",
+      "text": "Documented common fixes in 25 knowledge-base articles, reducing repeat Wi-Fi tickets by a third"
+    },
+    {
+      "id": "v-help-script-1",
+      "accomplishmentId": "a-help-script",
+      "text": "Automated new-account setup with PowerShell scripts, saving technicians about 5 hours a week"
+    },
+    {
+      "id": "v-help-script-2",
+      "accomplishmentId": "a-help-script",
+      "text": "Scripted repetitive account provisioning in PowerShell, freeing about 5 technician hours a week"
+    },
+    {
+      "id": "v-ml-levels-1",
+      "accomplishmentId": "a-ml-levels",
+      "text": "Explored generating puzzle game levels with variational autoencoders"
+    },
+    {
+      "id": "v-ml-levels-2",
+      "accomplishmentId": "a-ml-levels",
+      "text": "Researched procedural level generation for puzzle games using variational autoencoders in PyTorch"
+    },
+    {
+      "id": "v-ml-harness-1",
+      "accomplishmentId": "a-ml-harness",
+      "text": "Developed a Python and Pygame test bed to play-test generated levels"
+    },
+    {
+      "id": "v-ml-harness-2",
+      "accomplishmentId": "a-ml-harness",
+      "text": "Built a playable Pygame harness for evaluating generated levels by hand and automatically"
+    },
+    {
+      "id": "v-ml-code-1",
+      "accomplishmentId": "a-ml-code",
+      "text": "Contributed 8K+ lines of code to the lab's shared research codebase through pull requests"
+    },
+    {
+      "id": "v-ml-code-2",
+      "accomplishmentId": "a-ml-code",
+      "text": "Contributed 8K+ lines of reviewed Python to an established research codebase using Git"
+    },
+    {
+      "id": "v-ml-study-1",
+      "accomplishmentId": "a-ml-study",
+      "text": "Ran a 40-participant study comparing generated levels with hand-designed ones"
+    },
+    {
+      "id": "v-ml-study-2",
+      "accomplishmentId": "a-ml-study",
+      "text": "Conducted a user study (n=40) measuring how players rated generated versus hand-designed levels"
+    },
+    {
+      "id": "v-ml-paper-1",
+      "accomplishmentId": "a-ml-paper",
+      "text": "Co-authored a 6-page workshop paper on the results"
+    },
+    {
+      "id": "v-ml-paper-2",
+      "accomplishmentId": "a-ml-paper",
+      "text": "Co-wrote a 6-page workshop paper describing the model and the study"
+    },
+    {
+      "id": "v-ml-poster-1",
+      "accomplishmentId": "a-ml-poster",
+      "text": "Presented a poster at the Brightwater Undergraduate Research Symposium"
+    },
+    {
+      "id": "v-ml-poster-2",
+      "accomplishmentId": "a-ml-poster",
+      "text": "Presented the findings as a poster at the university's undergraduate research symposium"
+    },
+    {
+      "id": "v-cl-app-1",
+      "accomplishmentId": "a-cl-app",
+      "text": "Developed a full-stack web application with a Django REST API and a Vue frontend"
+    },
+    {
+      "id": "v-cl-app-2",
+      "accomplishmentId": "a-cl-app",
+      "text": "Built a full-stack web app: a Django REST Framework backend with a Vue frontend"
+    },
+    {
+      "id": "v-cl-stack-1",
+      "accomplishmentId": "a-cl-stack",
+      "text": "Built with Python, Django, Vue, PostgreSQL and Docker"
+    },
+    {
+      "id": "v-cl-oauth-1",
+      "accomplishmentId": "a-cl-oauth",
+      "text": "Implemented GitHub OAuth to read commit history from users' repositories"
+    },
+    {
+      "id": "v-cl-oauth-2",
+      "accomplishmentId": "a-cl-oauth",
+      "text": "Integrated GitHub OAuth so users can grant read access to their repositories"
+    },
+    {
+      "id": "v-cl-viz-1",
+      "accomplishmentId": "a-cl-viz",
+      "text": "Visualized commit and review activity to show how teams collaborate"
+    },
+    {
+      "id": "v-cl-viz-2",
+      "accomplishmentId": "a-cl-viz",
+      "text": "Built charts showing who reviews whose code across a repository"
+    },
+    {
+      "id": "v-cl-jobs-1",
+      "accomplishmentId": "a-cl-jobs",
+      "text": "Used Celery and Redis to run repository imports as background jobs"
+    },
+    {
+      "id": "v-cl-jobs-2",
+      "accomplishmentId": "a-cl-jobs",
+      "text": "Moved slow repository imports to asynchronous Celery workers backed by Redis"
+    },
+    {
+      "id": "v-sb-bot-1",
+      "accomplishmentId": "a-sb-bot",
+      "text": "Developed a Discord bot in TypeScript that runs flashcard quizzes for course study groups"
+    },
+    {
+      "id": "v-sb-bot-2",
+      "accomplishmentId": "a-sb-bot",
+      "text": "Built a TypeScript Discord bot that schedules study sessions and runs flashcard quizzes"
+    },
+    {
+      "id": "v-sb-usage-1",
+      "accomplishmentId": "a-sb-usage",
+      "text": "Grew to 300+ servers and about 1.5K weekly active users through word of mouth"
+    },
+    {
+      "id": "v-sb-usage-2",
+      "accomplishmentId": "a-sb-usage",
+      "text": "Reached 300+ Discord servers and about 1.5K weekly active users"
+    },
+    {
+      "id": "v-sb-ci-1",
+      "accomplishmentId": "a-sb-ci",
+      "text": "Set up GitHub Actions to test and deploy the bot on each new release"
+    },
+    {
+      "id": "v-sb-ci-2",
+      "accomplishmentId": "a-sb-ci",
+      "text": "Automated testing and deployment of every release with GitHub Actions"
+    },
+    {
+      "id": "v-sb-feedback-1",
+      "accomplishmentId": "a-sb-feedback",
+      "text": "Collaborated with study-group moderators to prioritize features and fix bugs"
+    },
+    {
+      "id": "v-sb-feedback-2",
+      "accomplishmentId": "a-sb-feedback",
+      "text": "Gathered feature requests and bug reports from server moderators"
+    }
+  ],
+  "resumes": [
+    {
+      "id": "r-general",
+      "name": "General",
+      "experiences": [
+        {
+          "experienceId": "e-lab",
+          "bullets": [
+            {
+              "accomplishmentId": "a-lab-api",
+              "variantId": "v-lab-api-1"
+            },
+            {
+              "accomplishmentId": "a-lab-dashboard",
+              "variantId": "v-lab-dashboard-1"
+            },
+            {
+              "accomplishmentId": "a-lab-model",
+              "variantId": "v-lab-model-1"
+            }
+          ]
+        },
+        {
+          "experienceId": "e-help",
+          "bullets": [
+            {
+              "accomplishmentId": "a-help-tickets",
+              "variantId": "v-help-tickets-1"
+            },
+            {
+              "accomplishmentId": "a-help-imaging",
+              "variantId": "v-help-imaging-1"
+            },
+            {
+              "accomplishmentId": "a-help-docs",
+              "variantId": "v-help-docs-1"
+            }
+          ]
+        },
+        {
+          "experienceId": "e-ml",
+          "bullets": [
+            {
+              "accomplishmentId": "a-ml-levels",
+              "variantId": "v-ml-levels-1"
+            },
+            {
+              "accomplishmentId": "a-ml-harness",
+              "variantId": "v-ml-harness-1"
+            },
+            {
+              "accomplishmentId": "a-ml-code",
+              "variantId": "v-ml-code-1"
+            },
+            {
+              "accomplishmentId": "a-ml-study",
+              "variantId": "v-ml-study-1"
+            },
+            {
+              "accomplishmentId": "a-ml-paper",
+              "variantId": "v-ml-paper-1"
+            },
+            {
+              "accomplishmentId": "a-ml-poster",
+              "variantId": "v-ml-poster-1"
+            }
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "projectId": "p-commitlens",
+          "bullets": [
+            {
+              "accomplishmentId": "a-cl-app",
+              "variantId": "v-cl-app-1"
+            },
+            {
+              "accomplishmentId": "a-cl-oauth",
+              "variantId": "v-cl-oauth-1"
+            },
+            {
+              "accomplishmentId": "a-cl-viz",
+              "variantId": "v-cl-viz-1"
+            },
+            {
+              "accomplishmentId": "a-cl-jobs",
+              "variantId": "v-cl-jobs-1"
+            }
+          ]
+        },
+        {
+          "projectId": "p-studybot",
+          "bullets": [
+            {
+              "accomplishmentId": "a-sb-bot",
+              "variantId": "v-sb-bot-1"
+            },
+            {
+              "accomplishmentId": "a-sb-usage",
+              "variantId": "v-sb-usage-1"
+            },
+            {
+              "accomplishmentId": "a-sb-ci",
+              "variantId": "v-sb-ci-1"
+            },
+            {
+              "accomplishmentId": "a-sb-feedback",
+              "variantId": "v-sb-feedback-1"
+            }
+          ]
+        }
+      ],
+      "skills": [
+        "s-lang",
+        "s-fw",
+        "s-tools",
+        "s-lib"
+      ]
+    },
+    {
+      "id": "r-swe",
+      "name": "Software Engineering",
+      "experiences": [
+        {
+          "experienceId": "e-lab",
+          "bullets": [
+            {
+              "accomplishmentId": "a-lab-api",
+              "variantId": "v-lab-api-2"
+            },
+            {
+              "accomplishmentId": "a-lab-dashboard",
+              "variantId": "v-lab-dashboard-2"
+            }
+          ]
+        },
+        {
+          "experienceId": "e-ml",
+          "bullets": [
+            {
+              "accomplishmentId": "a-ml-harness",
+              "variantId": "v-ml-harness-2"
+            },
+            {
+              "accomplishmentId": "a-ml-code",
+              "variantId": "v-ml-code-2"
+            },
+            {
+              "accomplishmentId": "a-ml-levels",
+              "variantId": "v-ml-levels-2"
+            }
+          ]
+        },
+        {
+          "experienceId": "e-help",
+          "bullets": [
+            {
+              "accomplishmentId": "a-help-script",
+              "variantId": "v-help-script-2"
+            },
+            {
+              "accomplishmentId": "a-help-tickets",
+              "variantId": "v-help-tickets-2"
+            }
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "projectId": "p-commitlens",
+          "bullets": [
+            {
+              "accomplishmentId": "a-cl-app",
+              "variantId": "v-cl-app-2"
+            },
+            {
+              "accomplishmentId": "a-cl-stack",
+              "variantId": "v-cl-stack-1"
+            },
+            {
+              "accomplishmentId": "a-cl-oauth",
+              "variantId": "v-cl-oauth-2"
+            },
+            {
+              "accomplishmentId": "a-cl-jobs",
+              "variantId": "v-cl-jobs-2"
+            }
+          ]
+        },
+        {
+          "projectId": "p-studybot",
+          "bullets": [
+            {
+              "accomplishmentId": "a-sb-bot",
+              "variantId": "v-sb-bot-2"
+            },
+            {
+              "accomplishmentId": "a-sb-ci",
+              "variantId": "v-sb-ci-2"
+            },
+            {
+              "accomplishmentId": "a-sb-usage",
+              "variantId": "v-sb-usage-2"
+            }
+          ]
+        }
+      ],
+      "skills": [
+        "s-lang",
+        "s-fw",
+        "s-tools"
+      ]
+    },
+    {
+      "id": "r-research",
+      "name": "Research",
+      "experiences": [
+        {
+          "experienceId": "e-ml",
+          "bullets": [
+            {
+              "accomplishmentId": "a-ml-levels",
+              "variantId": "v-ml-levels-2"
+            },
+            {
+              "accomplishmentId": "a-ml-study",
+              "variantId": "v-ml-study-2"
+            },
+            {
+              "accomplishmentId": "a-ml-paper",
+              "variantId": "v-ml-paper-2"
+            },
+            {
+              "accomplishmentId": "a-ml-poster",
+              "variantId": "v-ml-poster-2"
+            },
+            {
+              "accomplishmentId": "a-ml-harness",
+              "variantId": "v-ml-harness-1"
+            }
+          ]
+        },
+        {
+          "experienceId": "e-lab",
+          "bullets": [
+            {
+              "accomplishmentId": "a-lab-model",
+              "variantId": "v-lab-model-2"
+            },
+            {
+              "accomplishmentId": "a-lab-dashboard",
+              "variantId": "v-lab-dashboard-1"
+            },
+            {
+              "accomplishmentId": "a-lab-api",
+              "variantId": "v-lab-api-3"
+            }
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "projectId": "p-commitlens",
+          "bullets": [
+            {
+              "accomplishmentId": "a-cl-viz",
+              "variantId": "v-cl-viz-2"
+            },
+            {
+              "accomplishmentId": "a-cl-app",
+              "variantId": "v-cl-app-1"
+            }
+          ]
+        }
+      ],
+      "skills": [
+        "s-lang",
+        "s-data"
+      ]
+    }
+  ]
+}

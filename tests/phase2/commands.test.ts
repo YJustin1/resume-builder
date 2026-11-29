@@ -41,7 +41,7 @@ const tempDir = (prefix = 'rb-cmd-') => {
 function makeRoot(): string {
   const root = tempDir();
   mkdirSync(join(root, 'fixtures'));
-  for (const f of ['primary.input.json', 'overflow.input.json', 'sections.input.json']) {
+  for (const f of ['primary.input.json', 'overflow.input.json', 'sections.input.json', 'jake-style.input.json']) {
     copyFileSync(join(REPO, 'fixtures', f), join(root, 'fixtures', f));
   }
   return root;
@@ -136,6 +136,26 @@ describe('demo:seed command', () => {
     expect(bytes(demoFile)).toBe(before);
     expect(readdirSync(join(root, '.demo')).filter((f) => f !== 'lock.sqlite')).toEqual(['demo.sqlite']);
   });
+
+  it('--jake-style seeds only the fictional sample, with its profile; combining it with --with-sections is refused', async () => {
+    const root = makeRoot();
+    const both = seed(root, ['--reset', '--jake-style', '--with-sections']);
+    expect(both.status).toBe(2);
+    expect(both.stderr).toMatch(/cannot be combined/);
+    expect(existsSync(join(root, '.demo', 'demo.sqlite'))).toBe(false);
+
+    const run = seed(root, ['--reset', '--jake-style']);
+    expect(run.status, run.stderr).toBe(0);
+    const demo = await start(baseEnv(root), ['--demo']);
+    try {
+      const names = (await (await fetch(`${demo.url}/api/resumes`)).json()).map((r: any) => r.name);
+      expect(names.sort()).toEqual(['General', 'Research', 'Software Engineering']);
+      const { profile } = await (await fetch(`${demo.url}/api/profile`)).json();
+      expect(profile.name).toBe(readFixture('jake-style.input.json').profile.name);
+    } finally {
+      await demo.stop();
+    }
+  }, 60_000);
 
   it('3: a symlinked demo.sqlite is refused and its target untouched', () => {
     const root = makeRoot();

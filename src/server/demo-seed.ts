@@ -1,5 +1,5 @@
-// `npm run demo:seed -- --reset [--with-sections]` (SPEC §9 "Demo seed
-// composition"). Writes only to the validated `<root>/.demo/demo.sqlite`,
+// `npm run demo:seed -- --reset [--with-sections | --jake-style]` (SPEC §9
+// "Demo seed composition"). Writes only to the validated `<root>/.demo/demo.sqlite`,
 // ignores DB_PATH, and refuses to overwrite without --reset.
 //
 // The whole run holds the demo lock; contention with a live holder, or a
@@ -24,6 +24,7 @@ import { lstatOrNull, PathError, prepareDemoDbPath, REPO_ROOT } from './paths.ts
 const args = process.argv.slice(2);
 const reset = args.includes('--reset');
 const withSections = args.includes('--with-sections');
+const jakeStyle = args.includes('--jake-style');
 const fixture = (name: string) =>
   JSON.parse(readFileSync(join(REPO_ROOT, 'fixtures', name), 'utf8')) as Record<string, unknown>;
 
@@ -46,13 +47,28 @@ try {
   if (existsSync(file) && !reset) throw new PathError(`${file} already exists; pass --reset to replace it`);
   refuseIfSidecars(file);
 
-  const primary = fixture('primary.input.json');
-  const overflow = fixture('overflow.input.json');
-  if (!isDeepStrictEqual(primary.profile, overflow.profile)) {
-    throw new Error('primary and overflow fixtures must have identical profiles');
+  if (jakeStyle && withSections) {
+    throw new Error('--jake-style and --with-sections cannot be combined (each sets its own profile)');
   }
-  const { profile: _p, ...overflowLibrary } = overflow;
-  const sections = withSections ? fixture('sections.input.json') : undefined;
+  // --jake-style: the fictional Jake-style sample alone (its own profile).
+  const libraries: Record<string, unknown>[] = [];
+  let profileFrom: Record<string, unknown> | undefined;
+  if (jakeStyle) {
+    libraries.push(fixture('jake-style.input.json'));
+  } else {
+    const primary = fixture('primary.input.json');
+    const overflow = fixture('overflow.input.json');
+    if (!isDeepStrictEqual(primary.profile, overflow.profile)) {
+      throw new Error('primary and overflow fixtures must have identical profiles');
+    }
+    const { profile: _p, ...overflowLibrary } = overflow;
+    libraries.push(primary, overflowLibrary);
+    if (withSections) {
+      const { profile, ...sectionsLibrary } = fixture('sections.input.json');
+      libraries.push(sectionsLibrary);
+      profileFrom = profile as Record<string, unknown>;
+    }
+  }
 
   temp = `${file}.tmp-${process.pid}`;
   rmSync(temp, { force: true });
@@ -61,13 +77,8 @@ try {
   let names: string[] = [];
   try {
     transaction(db, () => {
-      loadFixture(lib, primary);
-      loadFixture(lib, overflowLibrary);
-      if (sections) {
-        const { profile, ...sectionsLibrary } = sections;
-        loadFixture(lib, sectionsLibrary);
-        lib.putProfile(profile);
-      }
+      for (const library of libraries) loadFixture(lib, library);
+      if (profileFrom) lib.putProfile(profileFrom);
     });
     names = lib.listResumes().map((r) => r.name);
   } finally {

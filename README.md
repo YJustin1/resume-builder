@@ -13,6 +13,7 @@ PUPPETEER_SKIP_DOWNLOAD=1 npm ci
 export PUPPETEER_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"   # macOS
 export PUPPETEER_EXECUTABLE_PATH="$(ls -d ~/.cache/puppeteer/chrome/linux-*/chrome-linux64/chrome | tail -1)"   # Linux, Chrome for Testing
 npm run demo:seed -- --reset   # synthetic demo database at .demo/demo.sqlite (Security, Engineering, Overflow)
+# npm run demo:seed -- --reset --jake-style   # instead: a fictional Jake-style sample (General, Software Engineering, Research)
 npm run demo                   # builds the UI; UI + API on http://127.0.0.1:5174 with the demo database
 npm run dev                    # UI with live reload on http://127.0.0.1:5173 (API on 5174), personal database
 npm run check                  # typecheck + all tests, including real PDF rendering and a browser smoke test
