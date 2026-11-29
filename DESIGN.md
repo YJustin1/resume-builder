@@ -19,17 +19,17 @@ colors:
 typography:
   headline:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "1.25rem"
+    fontSize: "1.125rem"
     fontWeight: 700
     lineHeight: 1.25
   title:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "1.15rem"
+    fontSize: "1.25rem"
     fontWeight: 700
     lineHeight: 1.25
   title-sm:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "1.02rem"
+    fontSize: "1.05rem"
     fontWeight: 700
     lineHeight: 1.25
   subhead:
@@ -226,9 +226,9 @@ A near-neutral workbench, two scope inks with matching tints, and one red reserv
 **Character:** One native sans at modest sizes. Hierarchy comes from weight and a narrow size step, so the interface reads like a well-kept form rather than a page with headlines.
 
 ### Hierarchy
-- **Headline** (700, 1.25rem, 1.25): the app name in the header bar.
-- **Title** (700, 1.15rem, 1.25): section headings within a view (Profile, Experience, Skills).
-- **Title Small** (700, 1.02rem, 1.25): card and record headings, set inline with their controls.
+- **Headline** (700, 1.125rem, 1.25, no wrap): the app name in the header bar. It is chrome, so it sits one step below the section titles.
+- **Title** (700, 1.25rem, 1.25): section headings within a view (Profile, Work entries, Skills), a clear 1.25x step above body, with more space above (1.6em) than below (0.5em).
+- **Title Small** (700, 1.05rem, 1.25): card and record headings, set in a row with their date, usage chip and controls.
 - **Subhead** (700, 0.95rem, 1.25, Note Grey): minor group headings.
 - **Body** (400, 15px, 1.5): all running text, wording variants, banners and dialogs.
 - **Label** (400, 0.9rem): form field labels and facts.
@@ -236,13 +236,13 @@ A near-neutral workbench, two scope inks with matching tints, and one red reserv
 - **Tag** (400, 0.75rem): tags and the "Fact" label.
 
 ### Named Rules
-**The No Display Face Rule.** The UI has no display or decorative font and no size above 1.25rem. The only serif in the product is the printed resume, which is a separate system.
+**The No Display Face Rule.** The UI has no display or decorative font and no size above 1.25rem. Headings balance their lines (`text-wrap: balance`) and paragraphs avoid one-word last lines (`text-wrap: pretty`). The only serif in the product is the printed resume, which is a separate system.
 
 ## Layout
 
 A single centred column, 1100px maximum, with 1.25rem side gutters and a generous 4rem bottom margin. A full-width white header bar holds the app name and the two-view nav (Library, Resumes), separated from the page by one Seam Grey rule.
 
-The Resumes view is a two-column grid: a 240px resume list on the left and the editor on the right, 1.5rem apart. Below 760px it collapses to one column. Forms use an auto-filling grid of fields at least 210px wide, with wide fields (multi-line text) spanning the row. The HTML preview is a full-width bordered frame, 900px tall.
+The Resumes view is a two-column grid: a 240px resume list on the left and the editor on the right, 1.5rem apart. Below 760px it collapses to one column. Forms use an auto-filling grid of fields at least 210px wide, with wide fields (multi-line text) spanning the row. The HTML preview is a full-width bordered frame, 900px tall. Above 760px the resume editor's head (name, Save, Discard, Delete) is sticky, so Save stays in view on a long resume; it scrolls normally on narrow screens. Each bullet is a two-column row: the wording, fact and wording select on the left, its move and remove controls on the right (stacked below 760px).
 
 Spacing steps are small and steady: 0.3rem between inline controls, 0.5rem for action rows, 0.6–0.75rem between and inside cards, 1.5rem between sections. Density is moderate: enough blocks on screen to compare arrangements without crowding.
 
@@ -315,7 +315,7 @@ The native modal dialog, at most 34rem wide, 10px corners, the system's only sha
 
 ### Message Boxes
 - **Problem:** Stop Red Tint with a 1px Stop Red border, `role="alert"`, with a quiet Dismiss button. When a delete is blocked it says nothing was changed and lists the resumes that still use the record as links that open each one. Resume IDs appear only when two listed names collide. A blocked-delete problem clears whenever the library changes, so it never contradicts a usage chip.
-- **Warning:** Caution Tint with a 1px Library Amber border, for warnings that don't block.
+- **Warning:** Caution Tint with a 1px Seam Grey border, for warnings that don't block. Not amber: it appears in the Resumes view, where Library Amber would claim shared scope.
 - **Note:** Resume Blue Tint without a border, for guidance such as "Save your changes before previewing or exporting."
 
 ## Do's and Don'ts

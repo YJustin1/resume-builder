@@ -27,22 +27,31 @@
 body {
   margin: 0;
 }
+/* Section headings step a clear 1.25x above body (15px -> 18.75px), with
+   more space above than below; the app name is chrome, one step smaller
+   (critique 2026-11-29: flat hierarchy, h3 was 0.3px above body). */
 h1,
 h2,
 h3,
 h4 {
   line-height: 1.25;
   margin: 0.8em 0 0.4em;
+  text-wrap: balance;
 }
 h1 {
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   margin: 0;
+  white-space: nowrap;
 }
 h2 {
-  font-size: 1.15rem;
+  font-size: 1.25rem;
+  margin: 1.6em 0 0.5em;
 }
 h3 {
-  font-size: 1.02rem;
+  font-size: 1.05rem;
+}
+p {
+  text-wrap: pretty;
 }
 h4 {
   font-size: 0.95rem;
@@ -61,7 +70,7 @@ ol {
 .top {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1rem 2rem;
   padding: 0.75rem 1.25rem;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
@@ -303,7 +312,8 @@ select.needs-choice {
 }
 .warning {
   background: var(--warn-bg);
-  border: 1px solid var(--shared);
+  /* Neutral edge: Library Amber would put the shared-scope ink in the Resumes view (Two-Ink). */
+  border: 1px solid var(--line);
   border-radius: 6px;
   padding: 0.4rem 0.8rem;
   margin: 0.5rem 0;
@@ -359,8 +369,34 @@ select {
   gap: 0.6rem;
   flex-wrap: wrap;
 }
+/* The resume's name and Save stay in view while a long resume scrolls
+   (not on narrow screens, where the wrapped head would take a third of the view). */
 .editor-head {
   align-items: flex-end;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 761px) {
+  .editor-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg);
+  }
+}
+.selection > .row > .controls {
+  margin-left: auto;
+}
+.editor-head .controls {
+  margin-left: 0;
+}
+.editor-head button.danger {
+  border-color: transparent;
+  background: transparent;
+}
+.editor-head button.danger:hover:not(:disabled),
+.editor-head button.danger:focus-visible {
+  border-color: var(--danger);
 }
 .bullet {
   border-top: 1px solid var(--line);
@@ -528,4 +564,9 @@ button.disclosure {
 }
 button.disclosure:hover:not(:disabled) {
   text-decoration-color: currentColor;
+}
+
+.library > section:first-of-type > h2,
+.resumes aside > h2 {
+  margin-top: 0.6em;
 }
