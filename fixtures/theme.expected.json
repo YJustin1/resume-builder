@@ -97,7 +97,7 @@
   "offline": {
     "export": "r-security from primary.input.json",
     "chromeArgs": ["--proxy-server=127.0.0.1:<dead proxy port>", "--proxy-bypass-list=<-loopback>"],
-    "expect": "export 200 and the proxy receives zero requests"
+    "expect": "export 200; loading the exact printed HTML, the page requests nothing except its four data: font URLs (the proxy itself also sees Chrome's background-service traffic, so it is not the measure)"
   },
   "fonts": {
     "export": "r-security from primary.input.json",
