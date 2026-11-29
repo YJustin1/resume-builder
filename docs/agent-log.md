@@ -333,3 +333,30 @@ Planted faults: a relative `outDir` and a `decodeURIComponent`-only check each f
 - Rejected the draft's "only highlights are `<li>`" simplification. Contacts and skill keywords stay `<li>` (styled inline with CSS separators), so D18 and the printed-bullet check keep their coverage. This change came after the Codex review and restores approved v2 behaviour.
 
 **Not yet done:** no code or fixture file changed. Phase 4b starts with the small-caps extraction spike (§3.6 precondition).
+
+## Phase 4b — Jake-style theme (2026-11-28)
+
+**Instruction:** "Yes" (approve D23–D25, commit, start Phase 4b), then "Option 1 sounds fine" (Chrome for Testing into `~/.cache/puppeteer`).
+
+**Environment:**
+- Linux (Ubuntu under WSL2), Node 24.22.3 from nvm, run via `PATH` because `~/.npmrc` has a `prefix` that nvm refuses.
+- Chrome for Testing 157.0.8103.78.
+- Baseline before any change: `npm run check` 363/363 passed on Linux, the macOS-made goldens included.
+
+**Agent work:**
+- Small-caps spike passed (docs/decisions.md).
+- Wrote `fixtures/theme.expected.json` by hand before any theme code and committed it first (`5ea6838`), together with the approved T23 reorder.
+- Then the theme, adapter, policy, CSP and test changes (`a8f1567`, `230e13f`), the spec corrections (`39c7668`) and docs (`ea9a8d8`).
+
+**Found while testing:**
+- Chrome's background services hit the dead proxy for any page, so the approved offline wording could not hold. It now measures the page's own requests.
+- pdf.js whitespace runs made the new right-margin check report text past the page edge. Geometry now counts only visible runs.
+
+**Results:**
+- With the approved Even goldens: 386 passed, 5 failed. All 5 are full-text golden comparisons (T11, T12, T23, T22's overflow export, and self-test "a correct run passes").
+- With the candidate goldens in place for a verification-only run (restored afterwards): 391/391 passed.
+
+**Open for the owner:**
+- Review and approve the three candidate goldens in `out/goldens-candidate/` (the generator never writes into `fixtures/`).
+- Approve `fixtures/theme.expected.json`.
+- Visually inspect the new PDFs.
