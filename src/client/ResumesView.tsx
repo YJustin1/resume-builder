@@ -157,14 +157,27 @@ function SectionEditor({ library, sectionKey, draft, setDraft }: { library: Libr
                   const label = `bullet ${j + 1} of ${entry?.name ?? sel.entryId}`;
                   // A wording deleted in the Library since it was chosen: show that, never another wording.
                   const stale = b.variantId !== '' && !(a?.variants ?? []).some((v) => v.id === b.variantId);
+                  const chosen = a?.variants.find((v) => v.id === b.variantId);
                   return (
                     <li key={b.accomplishmentId} className="bullet">
+                      <div className="bullet-body">
+                      {/* The printed text, wrapped in full; the select below only switches it (a select is as wide as its longest option). */}
+                      {chosen ? (
+                        <p className="bullet-text">{chosen.text}</p>
+                      ) : (
+                        <p className="bullet-text missing">{stale ? 'The chosen wording was deleted. Choose another below.' : 'No wording chosen yet. Choose one below.'}</p>
+                      )}
                       <p className="fact">
                         <span className="tag-internal">Fact</span> {a ? a.fact : `Missing accomplishment ${b.accomplishmentId}`}
                       </p>
-                      <label className="field wide">
-                        <span>Wording for {label}</span>
-                        <select value={b.variantId} onChange={(e) => setDraft(setVariant(draft, sectionKey, i, j, e.target.value))} className={b.variantId === '' || stale ? 'needs-choice' : ''}>
+                      <label className="field wide wording-pick">
+                        <span>Wording</span>
+                        <select
+                          aria-label={`Wording for ${label}`}
+                          value={b.variantId}
+                          onChange={(e) => setDraft(setVariant(draft, sectionKey, i, j, e.target.value))}
+                          className={b.variantId === '' || stale ? 'needs-choice' : ''}
+                        >
                           <option value="" disabled>
                             Choose a wording…
                           </option>
@@ -180,6 +193,7 @@ function SectionEditor({ library, sectionKey, draft, setDraft }: { library: Libr
                           ))}
                         </select>
                       </label>
+                      </div>
                       <span className="controls">
                         <MoveButtons label={label} index={j} count={sel.bullets.length} onMove={(d) => setDraft(moveBullet(draft, sectionKey, i, j, d))} />
                         <button type="button" className="danger" aria-label={`Remove ${label}`} onClick={() => setDraft(removeBullet(draft, sectionKey, i, j))}>
