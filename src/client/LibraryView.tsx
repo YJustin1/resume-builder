@@ -4,6 +4,7 @@
 // checked against every saved resume.
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { formatRange } from '../core/dates.ts';
 import { api, type AccomplishmentView, type EntryKind, type EntryView, type LibraryData, type Profile, type ResumeSummary, type SkillView, type VariantView } from './api.ts';
 import {
   createBody,
@@ -541,16 +542,8 @@ function AccomplishmentItem({ accomplishment: a, refresh }: { accomplishment: Ac
 
 // ---------------------------------------------------------------- entries
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-/** As the printed resume shows them (SPEC §3.6): YYYY, or Mon YYYY; the day is not shown. */
-const date = (d: string) => {
-  const [y, m] = d.split('-');
-  return m ? `${MONTHS[Number(m) - 1] ?? m} ${y}` : d;
-};
 /** Entries with more accomplishments than this start collapsed. */
 const COLLAPSE_OVER = 8;
-const dates = (e: { startDate?: string | undefined; endDate?: string | undefined }) =>
-  e.startDate ? `${date(e.startDate)} – ${e.endDate ? date(e.endDate) : 'Present'}` : e.endDate ? date(e.endDate) : '';
 
 function EntryCard({ entry, kind, refresh }: { entry: EntryView; kind: EntryKind; refresh: () => Promise<void> }) {
   const r = useRecord(refresh);
@@ -567,7 +560,7 @@ function EntryCard({ entry, kind, refresh }: { entry: EntryView; kind: EntryKind
     <article className="card" aria-label={title}>
       <header className="row-record">
         <h3>{title}</h3>
-        <span className="muted">{[dates(entry), entry.location].filter(Boolean).join(' · ')}</span> <Usage ids={entry.usedBy} />
+        <span className="muted">{[formatRange(entry.startDate, entry.endDate), entry.location].filter(Boolean).join(' · ')}</span> <Usage ids={entry.usedBy} />
         <RecordControls
           name={entry.name}
           editing={r.editing}
