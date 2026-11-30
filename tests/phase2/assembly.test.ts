@@ -149,3 +149,22 @@ describe('library view and creation endpoints', () => {
     expect((await api.call('POST', `/api/experiences/${proj.body.id}/accomplishments`, { fact: 'x' })).status).toBe(404);
   });
 });
+
+describe('stored JSON lists are checked for shape (Codex audit rb-cleanup-audit, 1)', () => {
+  // Only the service layer writes these columns. A wrong shape (here an object
+  // where a list belongs) used to make assembly omit education or keywords and
+  // export anyway; it must fail like unparseable JSON does (FR-06).
+  it.each([
+    ['profile education', `UPDATE profile SET education_json = '{}'`, 'education'],
+    ['skill keywords', `UPDATE skills SET keywords_json = '{"0":"TypeScript"}' WHERE id = 's1'`, 'keywords'],
+  ])('%s of the wrong shape refuses the export instead of dropping the field', async (_label, sql, field) => {
+    const lib = freshLibrary('sections.input.json');
+    const api = new Api(lib);
+    const ok = await api.call('GET', '/api/resumes/r-platform/export/json');
+    expect(JSON.stringify(ok.body)).toContain(`"${field}"`); // present before the corruption
+    lib.db.exec(sql);
+    const res = await api.call('GET', '/api/resumes/r-platform/export/json');
+    expect(res.status).toBe(500);
+    expect(res.body.error.code).toBe('ASSEMBLY_FAILED');
+  });
+});

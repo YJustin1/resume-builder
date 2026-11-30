@@ -1,6 +1,7 @@
 // Read the whole database into a Snapshot (SPEC §3.1 "Read consistency").
 // Every query orders explicitly; nothing relies on insertion or ID order.
 
+import { ServiceError } from '../core/errors.ts';
 import type { Db } from './database.ts';
 import type {
   Accomplishment,
@@ -17,6 +18,22 @@ import type {
 type Row = Record<string, string | number | null>;
 
 const str = (v: unknown): string => String(v);
+
+const isString = (v: unknown): v is string => typeof v === 'string';
+const isEducationItem = (v: unknown): v is EducationItem =>
+  typeof v === 'object' && v !== null && !Array.isArray(v) && isString((v as Record<string, unknown>).institution) && Object.values(v).every(isString);
+
+/**
+ * A stored JSON list column, checked for shape. Only the service layer writes
+ * these, so a mismatch means the file was changed outside the app; the read
+ * fails like unparseable JSON does, instead of a wrong shape later dropping
+ * the field from an export (FR-06: nothing is silently dropped).
+ */
+function storedList<T>(json: unknown, where: string, isItem: (v: unknown) => v is T): T[] {
+  const value: unknown = JSON.parse(str(json));
+  if (!Array.isArray(value) || !value.every(isItem)) throw new ServiceError('ASSEMBLY_FAILED', `stored ${where} is not a list of the expected values`);
+  return value;
+}
 const opt = (v: unknown): string | undefined => (v === null || v === undefined ? undefined : String(v));
 
 /** Copy only defined optional fields, so absent values stay absent. */
@@ -30,7 +47,7 @@ export function readProfile(db: Db): Profile | null {
   const row = db.prepare('SELECT * FROM profile WHERE id = 1').get() as Row | undefined;
   if (!row) return null;
   return withOptional<Profile>(
-    { name: str(row.name), education: JSON.parse(str(row.education_json)) as EducationItem[] },
+    { name: str(row.name), education: storedList(row.education_json, 'profile education', isEducationItem) },
     { label: opt(row.label), email: opt(row.email), phone: opt(row.phone), url: opt(row.url) },
   );
 }
@@ -60,7 +77,7 @@ export function readSnapshot(db: Db): Snapshot {
       id: str(row.id),
       entryId: str(row.entry_id),
       fact: str(row.fact),
-      tags: JSON.parse(str(row.tags_json)) as string[],
+      tags: storedList(row.tags_json, `tags of accomplishment ${str(row.id)}`, isString),
     });
   }
   const variants = new Map<string, Variant>();
@@ -72,7 +89,7 @@ export function readSnapshot(db: Db): Snapshot {
     skills.set(
       str(row.id),
       withOptional<Skill>(
-        { id: str(row.id), name: str(row.name), keywords: JSON.parse(str(row.keywords_json)) as string[] },
+        { id: str(row.id), name: str(row.name), keywords: storedList(row.keywords_json, `keywords of skill ${str(row.id)}`, isString) },
         { level: opt(row.level) },
       ),
     );
