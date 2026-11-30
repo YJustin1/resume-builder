@@ -12,7 +12,7 @@
 
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { formatRange } from '../../core/dates.ts';
+import { formatRange } from '../../client/dates.ts';
 
 // micromark 2.x is CommonJS; its typings do not model a default import.
 const micromark = createRequire(import.meta.url)('micromark') as (markdown: string) => string;

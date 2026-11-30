@@ -4,7 +4,7 @@
 // checked against every saved resume.
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { formatRange } from '../core/dates.ts';
+import { formatRange } from './dates.ts';
 import { api, type AccomplishmentView, type EntryKind, type EntryView, type LibraryData, type Profile, type ResumeSummary, type SkillView, type VariantView } from './api.ts';
 import {
   createBody,

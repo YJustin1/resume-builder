@@ -1,6 +1,8 @@
 // Dates as the printed resume shows them (SPEC §3.6 "Dates"). Shared by the
 // theme and the UI, so the Library shows the same text the PDF prints. Pure:
-// no clock and no locale APIs (the theme contract forbids both).
+// no clock and no locale APIs (the theme contract forbids both). It lives in
+// src/client because the UI dev server serves only src/client and
+// node_modules (served.ts); the theme imports it from here.
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
