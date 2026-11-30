@@ -34,6 +34,11 @@ export function App() {
   const [dirty, setDirty] = useState(false);
   // Bumped on every library refresh, so views can drop output that predates a shared edit.
   const [version, setVersion] = useState(0);
+  // A reload failed, perhaps right after a committed write, so the library on
+  // screen may be out of date: editing pauses until a reload succeeds (Codex
+  // rb-deep-audit, 2). Otherwise an old value could be edited, or resubmitted
+  // as "no change", against newer server state.
+  const [stale, setStale] = useState(false);
 
   const refresh = useMemo(
     () =>
@@ -41,6 +46,7 @@ export function App() {
         data: (data) => {
           setLibrary(data);
           setVersion((v) => v + 1);
+          setStale(false);
           setProblem(null);
         },
         error: (error) => {
@@ -48,8 +54,9 @@ export function App() {
           // version anyway, so a preview or export result from before the save
           // is dropped, and offer Retry (Codex audit rb-cleanup-audit, 3).
           setVersion((v) => v + 1);
+          setStale(true);
           const p = problemOf(error);
-          setProblem({ ...p, message: `Could not load the library: ${p.message}` });
+          setProblem({ ...p, message: `Could not load the library: ${p.message} Editing is paused until it reloads, because what is on screen may be out of date.` });
         },
         starting: () => setProblem({ message: 'The local API server is starting…' }),
       }),
@@ -111,12 +118,12 @@ export function App() {
         {announcement}
       </p>
       <main>
-        {/* Retry reloads; Dismiss only when a loaded library is still on screen (otherwise it would leave "Loading…" forever). */}
-        <ProblemBox problem={problem} onRetry={() => void refresh()} onDismiss={library ? () => setProblem(null) : undefined} />
+        {/* Retry reloads. No Dismiss while the library is missing ("Loading…" forever) or stale (it is the only warning). */}
+        <ProblemBox problem={problem} onRetry={() => void refresh()} onDismiss={library && !stale ? () => setProblem(null) : undefined} />
         {!library ? (
           !problem && <p>Loading…</p>
         ) : (
-          <>
+          <div className="views" inert={stale}>
             <div hidden={view !== 'library'}>
               <LibraryView library={library} refresh={refresh} />
             </div>
@@ -131,7 +138,7 @@ export function App() {
                 onRequestHandled={requestHandled}
               />
             </div>
-          </>
+          </div>
         )}
       </main>
       </Announce.Provider>

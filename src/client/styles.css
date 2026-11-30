@@ -204,6 +204,10 @@ button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+/* Editing paused while the library on screen may be out of date (App). */
+.views[inert] {
+  opacity: 0.5;
+}
 button.primary {
   background: var(--accent);
   border-color: var(--accent);

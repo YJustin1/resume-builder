@@ -620,7 +620,7 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     }
   }, STEP);
 
-  it('a saved edit whose reload fails still drops the preview from before it (Codex audit rb-cleanup-audit, 3)', async () => {
+  it('a saved edit whose reload fails drops the old preview and pauses editing until Retry succeeds (Codex audits rb-cleanup-audit, 3; rb-deep-audit, 2)', async () => {
     const p = await browser.newPage();
     try {
       let failLoads = false;
@@ -647,9 +647,20 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
       await p.waitForFunction(() => document.body.innerText.includes('Could not load the library'));
       expect(lib.listSkills()[0]!.level).toBe('Lead'); // the write was committed
 
+      // The library on screen still shows the old level: it cannot be edited or
+      // dismissed until a reload succeeds.
+      expect(await p.$eval('main .views', (v) => (v as HTMLElement).inert)).toBe(true);
+      expect(await p.$(ariaButton('Dismiss'))).toBeNull();
+
       await p.evaluate(() => (location.hash = '#/resumes'));
       await p.waitForFunction(() => document.querySelector('.resume-list button[aria-current="true"]')?.textContent === 'Security');
       expect(await p.$('iframe[title="Resume preview"]')).toBeNull();
+
+      failLoads = false;
+      await p.locator(ariaButton('Retry')).click();
+      await p.waitForFunction(() => !document.querySelector('[role="alert"]') && !(document.querySelector('main .views') as HTMLElement).inert);
+      await p.evaluate(() => (location.hash = '#/library'));
+      await p.waitForFunction(() => document.body.innerText.includes('Lead'));
     } finally {
       await p.close();
     }
