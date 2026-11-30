@@ -22,7 +22,7 @@ import {
   toPayload,
 } from '../../src/client/draft.ts';
 import { createBody, patchBody, toList, valuesOf } from '../../src/client/ui.tsx';
-import { newestOnly, type EntryView, type LibraryData } from '../../src/client/api.ts';
+import { ApiError, libraryLoader, type EntryView, type LibraryData } from '../../src/client/api.ts';
 import { freshLibrary } from '../support/harness.ts';
 
 const security = () => fromConfiguration(freshLibrary('primary.input.json').getResume('r-security'));
@@ -158,16 +158,54 @@ describe('form values to request bodies', () => {
   });
 });
 
-describe('overlapping library reloads (Codex audit rb-cleanup-audit, 2)', () => {
-  it('only the newest request may commit its response, whatever order they finish in', () => {
-    const begin = newestOnly();
-    const first = begin();
-    const second = begin();
-    expect(first()).toBe(false); // the older reload finishing last must not overwrite
-    expect(second()).toBe(true);
-    const third = begin();
-    expect(second()).toBe(false);
-    expect(third()).toBe(true);
+describe('overlapping library reloads (Codex audit rb-cleanup-audit, 2 and 7)', () => {
+  /** A load whose result the test settles later, in any order. */
+  function deferredLoads() {
+    const pending: { resolve: (v: string) => void; reject: (e: unknown) => void }[] = [];
+    const load = () => new Promise<string>((resolve, reject) => pending.push({ resolve, reject }));
+    return { load, pending };
+  }
+  const events = () => {
+    const seen: string[] = [];
+    return { seen, on: { data: (v: string) => seen.push(`data ${v}`), error: (e: unknown) => seen.push(`error ${(e as Error).message}`), starting: () => seen.push('starting') } };
+  };
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+
+  it('a newer reload that finishes first is not overwritten by the older one finishing last', async () => {
+    const { load, pending } = deferredLoads();
+    const { seen, on } = events();
+    const reload = libraryLoader(load, on);
+    const older = reload();
+    const newer = reload();
+    pending[1]!.resolve('new');
+    await newer;
+    pending[0]!.resolve('old');
+    await older;
+    expect(seen).toEqual(['data new']);
+  });
+
+  it('an obsolete failure cannot replace a newer successful result with an error', async () => {
+    const { load, pending } = deferredLoads();
+    const { seen, on } = events();
+    const reload = libraryLoader(load, on);
+    const older = reload();
+    const newer = reload();
+    pending[1]!.resolve('new');
+    await newer;
+    pending[0]!.reject(new Error('stale failure'));
+    await older;
+    expect(seen).toEqual(['data new']);
+  });
+
+  it('the newest failure is reported; API_STARTING retries before giving up', async () => {
+    const { load, pending } = deferredLoads();
+    const { seen, on } = events();
+    const reload = libraryLoader(load, on, async () => undefined);
+    const done = reload();
+    pending[0]!.reject(new ApiError(503, 'API_STARTING', 'starting'));
+    await settle();
+    pending[1]!.reject(new Error('down'));
+    await done;
+    expect(seen).toEqual(['starting', 'error down']);
   });
 });
-

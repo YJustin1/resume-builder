@@ -44,17 +44,43 @@ export type EditType = 'profile' | 'experience' | 'project' | 'accomplishment' |
 export type DeleteType = Exclude<EditType, 'profile'>;
 export type Change = { op: 'edit'; type: EditType; id?: string; patch: Record<string, unknown> } | { op: 'delete'; type: DeleteType; id: string };
 
+export interface LoaderEvents<T> {
+  /** The newest load succeeded. */
+  data: (value: T) => void;
+  /** The newest load failed for good. */
+  error: (error: unknown) => void;
+  /** The API is still starting (`npm run dev`); the loader retries. */
+  starting: () => void;
+}
+
 /**
- * Request tickets where only the newest is current: begin() before a request,
- * then check the returned isCurrent() before committing its response. Library
- * reloads can overlap (two forms saving at once) and finish out of order; an
- * older response must not overwrite a newer one (Codex audit rb-cleanup-audit, 2).
+ * Library reloads, newest wins. Reloads overlap (two forms saving at once,
+ * StrictMode's double mount) and can finish out of order, so each load takes a
+ * ticket and only the newest ticket may report data or an error; an older
+ * response or failure is dropped (Codex audit rb-cleanup-audit, 2). While the
+ * API answers 503 API_STARTING the newest load retries for a while instead of
+ * leaving an opened page stuck (review round 3, 13).
  */
-export function newestOnly(): () => () => boolean {
+export function libraryLoader<T>(load: () => Promise<T>, on: LoaderEvents<T>, wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))) {
   let newest = 0;
-  return () => {
+  return async (): Promise<void> => {
     const ticket = ++newest;
-    return () => ticket === newest;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const value = await load();
+        if (ticket === newest) on.data(value);
+        return;
+      } catch (error) {
+        if (ticket !== newest) return;
+        if (error instanceof ApiError && error.code === 'API_STARTING' && attempt < 60) {
+          on.starting();
+          await wait(500);
+          continue;
+        }
+        on.error(error);
+        return;
+      }
+    }
   };
 }
 

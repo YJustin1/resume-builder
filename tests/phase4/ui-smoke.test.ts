@@ -489,6 +489,41 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     }
   }, STEP);
 
+  it('a saved edit whose reload fails still drops the preview from before it (Codex audit rb-cleanup-audit, 3)', async () => {
+    const p = await browser.newPage();
+    try {
+      let failLoads = false;
+      await p.setRequestInterception(true);
+      p.on('request', (req) => {
+        if (failLoads && req.method() === 'GET' && new URL(req.url()).pathname === '/api/library') {
+          void req.respond({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: { code: 'ASSEMBLY_FAILED', message: 'boom' } }) });
+        } else void req.continue();
+      });
+      await p.goto(`${base}/#/resumes`);
+      await p.locator(ariaButton('Security')).click();
+      await p.locator(ariaButton('Preview')).click();
+      await p.waitForSelector('iframe[title="Resume preview"]');
+
+      failLoads = true; // the PATCH below succeeds; the reload after it fails
+      await p.evaluate(() => (location.hash = '#/library'));
+      await p.locator(ariaButton('Edit skill TypeScript')).click();
+      const level = '::-p-aria([name="Level"][role="textbox"])';
+      await p.$eval(level, (i) => ((i as HTMLInputElement).value = ''));
+      await p.locator(level).fill('Lead');
+      await p.locator(ariaButton('Save')).click();
+      await p.waitForSelector('dialog[open]');
+      await p.locator('dialog[open] ::-p-aria([name="Save"][role="button"])').click();
+      await p.waitForFunction(() => document.body.innerText.includes('Could not load the library'));
+      expect(lib.listSkills()[0]!.level).toBe('Lead'); // the write was committed
+
+      await p.evaluate(() => (location.hash = '#/resumes'));
+      await p.waitForFunction(() => document.querySelector('.resume-list button[aria-current="true"]')?.textContent === 'Security');
+      expect(await p.$('iframe[title="Resume preview"]')).toBeNull();
+    } finally {
+      await p.close();
+    }
+  }, STEP);
+
   it('the preview iframe sandbox blocks scripts (test-only document in the same iframe)', async () => {
     // §3.5 rule 4. Even's own <script> used to prove this; the theme has none, so
     // the test loads a document with an inline script into the same iframe.
