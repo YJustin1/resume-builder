@@ -22,6 +22,19 @@ export interface Choice {
 /** Bumped on every library refresh; shared-record problems drop when it changes. */
 export const LibraryVersion = createContext(0);
 
+/** Where open forms report unsaved input, so closing the tab can ask first (App). */
+export const UnsavedForms = createContext<(form: symbol, unsaved: boolean) => void>(() => undefined);
+
+/** Report this form's unsaved state while it is mounted (Codex rb-ux-audit, 2). */
+export function useUnsavedGuard(unsaved: boolean) {
+  const report = useContext(UnsavedForms);
+  const form = useRef(Symbol('form')).current;
+  useEffect(() => {
+    report(form, unsaved);
+    return () => report(form, false);
+  }, [report, form, unsaved]);
+}
+
 interface PromptRequest {
   title: string;
   body: ReactNode;

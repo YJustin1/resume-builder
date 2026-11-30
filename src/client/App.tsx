@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, libraryLoader, type LibraryData } from './api.ts';
 import { LibraryView } from './LibraryView.tsx';
 import { ResumesView } from './ResumesView.tsx';
-import { LibraryVersion, ProblemBox, problemOf, PromptProvider, type Problem } from './ui.tsx';
+import { LibraryVersion, ProblemBox, problemOf, PromptProvider, UnsavedForms, type Problem } from './ui.tsx';
 
 type View = 'library' | 'resumes';
 const viewFromHash = (): View => (location.hash === '#/resumes' || location.hash.startsWith('#/resumes/') ? 'resumes' : 'library');
@@ -66,17 +66,31 @@ export function App() {
     return () => removeEventListener('hashchange', onHash);
   }, [refresh]);
 
-  // Closing or reloading the tab with an unsaved resume asks first.
+  // Library forms with unsaved input (a new record, an edit, the profile).
+  const [unsavedForms, setUnsavedForms] = useState<ReadonlySet<symbol>>(new Set());
+  const reportForm = useCallback((form: symbol, unsaved: boolean) => {
+    setUnsavedForms((forms) => {
+      if (forms.has(form) === unsaved) return forms;
+      const next = new Set(forms);
+      if (unsaved) next.add(form);
+      else next.delete(form);
+      return next;
+    });
+  }, []);
+  const anyUnsaved = dirty || unsavedForms.size > 0;
+
+  // Closing or reloading the tab with an unsaved resume or library form asks first.
   useEffect(() => {
-    if (!dirty) return;
+    if (!anyUnsaved) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     addEventListener('beforeunload', warn);
     return () => removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  }, [anyUnsaved]);
 
   return (
     <PromptProvider>
       <LibraryVersion.Provider value={version}>
+      <UnsavedForms.Provider value={reportForm}>
       <header className="top">
         <h1>Resume Builder</h1>
         <nav aria-label="Main">
@@ -112,6 +126,7 @@ export function App() {
           </>
         )}
       </main>
+      </UnsavedForms.Provider>
       </LibraryVersion.Provider>
     </PromptProvider>
   );

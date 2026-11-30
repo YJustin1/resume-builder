@@ -14,6 +14,7 @@ import {
   ProblemBox,
   problemOf,
   TextField,
+  useUnsavedGuard,
   useCheckedDelete,
   useSharedSave,
   valuesOf,
@@ -92,6 +93,7 @@ function RecordForm(props: {
   const [values, setValues] = useState(props.initial);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
+  useUnsavedGuard(Object.keys(values).some((k) => (values[k] ?? '') !== (props.initial[k] ?? '')));
   return (
     <form
       className="record-form"
@@ -219,8 +221,16 @@ function RecordControls(props: {
         </span>
       )}
       <span className="controls">
-        <button ref={edit} type="button" aria-label={`Edit ${props.name}`} aria-expanded={props.editing} disabled={props.busy} onClick={() => props.setEditing(!props.editing)}>
-          Edit
+        {/* While the form is open this control closes it without saving, so it says so (Codex rb-ux-audit, 2). */}
+        <button
+          ref={edit}
+          type="button"
+          aria-label={props.editing ? `Cancel editing ${props.name}` : `Edit ${props.name}`}
+          aria-expanded={props.editing}
+          disabled={props.busy}
+          onClick={() => props.setEditing(!props.editing)}
+        >
+          {props.editing ? 'Cancel edit' : 'Edit'}
         </button>
         <button type="button" className="danger" aria-label={`Delete ${props.name}`} disabled={props.busy} onClick={() => void props.onDelete()}>
           Delete
@@ -282,6 +292,12 @@ function ProfileSection({ profile, refresh, notice, onNotice }: { profile: Profi
   // Collapsed to a one-line summary until edited: the profile changes rarely
   // and should not take the top of the Library (critique 2026-11-29, P2).
   const [editing, setEditing] = useState(false);
+  useUnsavedGuard(
+    profile !== null &&
+      editing &&
+      (JSON.stringify(values) !== JSON.stringify(valuesOf(profile, keys(PROFILE_FIELDS))) ||
+        JSON.stringify(education) !== JSON.stringify(profile.education.map((e) => valuesOf(e, keys(EDUCATION_FIELDS))))),
+  );
 
   if (!profile) {
     return (

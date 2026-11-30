@@ -275,6 +275,29 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     expect(await isDisabled(ariaButton('Security'))).toBe(false);
   }, STEP);
 
+  it('changing the draft while a PDF is pending cancels it and says so (Codex rb-ux-audit, 1)', async () => {
+    await page.goto(`${base}/#/resumes`);
+    await button('Engineering').click();
+    await waitForText('Harbor Studio');
+    const key = 'GET /api/resumes/r-engineering/export/pdf';
+    const held = await hold([key]);
+    try {
+      await button('Download PDF').click();
+      await waitForText('Rendering PDF…');
+      await button('Move Software Intern, Harbor Studio down').click(); // the draft changes while the PDF is pending
+      await waitForText('so it was cancelled');
+      held.release(key);
+      await new Promise((r) => setTimeout(r, 2000));
+    } finally {
+      await held.stop();
+    }
+    expect(readdirSync(join(dir, 'downloads'))).not.toContain('resume-r-engineering.pdf');
+    const text = await page.evaluate(() => document.body.innerText);
+    expect(text).not.toContain('PDF exported');
+    expect(text).not.toContain('Rendering PDF…');
+    await button('Discard changes').click();
+  }, STEP);
+
   it('a pending export invalidated by a library edit is cancelled: no download, no stale result (review, 10)', async () => {
     await button('Security').click();
     await waitForText('Northwind Lab');
@@ -366,7 +389,7 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
       await page.waitForSelector('dialog[open]');
       await page.locator('dialog[open] ::-p-aria([name="Save and update 1 resume"][role="button"])').click();
       await page.waitForFunction(() => document.querySelector('fieldset[disabled]') !== null);
-      expect(await isDisabled(ariaButton(edit))).toBe(true);
+      expect(await isDisabled(ariaButton(edit.replace(/^Edit /, 'Cancel editing ')))).toBe(true); // open form: the toggle reads "Cancel edit"
       held.release('PATCH /api/variants/v21');
       await waitForText('Documented and shared access review findings with the whole team.');
     } finally {
@@ -442,6 +465,39 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     // The modal makes the page behind it inert (out of the accessibility tree), so read the field by CSS.
     expect(await page.$eval('form.record-form textarea', (t) => (t as HTMLTextAreaElement).value)).toMatch(/telemetry\. now$/);
     await page.locator('dialog[open] ::-p-aria([name="Cancel"][role="button"])').click();
+    await button('Cancel editing wording “Built a request analysis workflow for service t…”').click(); // leave no unsaved form behind
+  }, STEP);
+
+  it('unsaved library input makes leaving the page ask; an open form says Cancel edit (Codex rb-ux-audit, 2)', async () => {
+    // Its own page: a reload of the shared page while another test's form is still
+    // closing would raise a real "leave site?" prompt, which is this feature working.
+    const p = await browser.newPage();
+    try {
+      await p.goto(`${base}/#/library`);
+      await p.waitForFunction(() => document.body.innerText.includes('Shared library'));
+      // Whether leaving would ask. React adds or removes the handler in an effect
+      // just after rendering, so wait for the expected state instead of sampling once.
+      const leavingAsks = (expected: boolean) =>
+        p.waitForFunction((want) => {
+          const e = new Event('beforeunload', { cancelable: true });
+          dispatchEvent(e);
+          return e.defaultPrevented === want;
+        }, {}, expected);
+      await leavingAsks(false);
+      await p.locator(ariaButton('+ Add skill')).click();
+      await p.locator('::-p-aria([name="Skill *"][role="textbox"])').fill('Rust');
+      await leavingAsks(true);
+      await p.locator('form.record-form ::-p-aria([name="Cancel"][role="button"])').click();
+      await leavingAsks(false);
+
+      await p.locator(ariaButton('Edit skill TypeScript')).click();
+      expect(await p.$(ariaButton('Cancel editing skill TypeScript'))).not.toBeNull(); // closing discards, and says so
+      await p.locator(ariaButton('Cancel editing skill TypeScript')).click();
+      await p.waitForSelector(ariaButton('Edit skill TypeScript'));
+      await leavingAsks(false);
+    } finally {
+      await p.close();
+    }
   }, STEP);
 
   it('collapsing a long entry keeps an open edit form and its unsaved text (Codex rb-theme-jake-code, 1)', async () => {
