@@ -310,16 +310,6 @@ describe('demo lock (review round 2)', () => {
     expect(seed(root).status).toBe(2);
   });
 
-  it('two concurrent --reset seeds: exactly one publishes, the other refuses', async () => {
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const root = makeRoot();
-      expect(seed(root).status).toBe(0);
-      const runs = await Promise.all([seedAsync(root, ['--reset']), seedAsync(root, ['--reset'])]);
-      expect(runs.map((r) => r.code).sort(), runs.map((r) => r.err).join(' | ')).toEqual([0, 2]);
-      const loser = runs.find((r) => r.code === 2)!;
-      expect(loser.err).toMatch(/held the demo lock while this seed was starting|in use by another demo server or seed/);
-    }
-  }, 120_000);
 });
 
 describe('personal mode tolerates a broken demo location (review round 2)', () => {
@@ -407,6 +397,21 @@ describe('demo lock boundaries (verification round 2)', () => {
     for (let i = 0; i < 500 && !existsSync(path); i++) await new Promise((r) => setTimeout(r, 20));
     expect(existsSync(path), `${path} should appear`).toBe(true);
   }
+
+  it('two concurrent --reset seeds: exactly one publishes, the other refuses (Codex rb-deep-audit, 4)', async () => {
+    // Both are held after reading the same epoch, then released together, so
+    // they really contend instead of relying on process start-up timing.
+    const root = makeRoot();
+    expect(seed(root).status).toBe(0);
+    const markers = [join(tempDir(), 'before-lock-a'), join(tempDir(), 'before-lock-b')];
+    const runs = markers.map((m) => spawnSeed(root, { RB_TEST_PAUSE_BEFORE_LOCK: m }));
+    for (const m of markers) await waitFor(m);
+    for (const m of markers) rmSync(m);
+    const results = await Promise.all(runs);
+    expect(results.map((r) => r.code).sort(), results.map((r) => r.err).join(' | ')).toEqual([0, 2]);
+    const loser = results.find((r) => r.code === 2)!;
+    expect(loser.err).toMatch(/held the demo lock while this seed was starting|in use by another demo server or seed/);
+  }, 60_000);
 
   it('a seed arriving after another has published but before it released the lock exits 2', async () => {
     const root = makeRoot();
