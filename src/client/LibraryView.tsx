@@ -28,6 +28,8 @@ interface FieldDef {
   hint?: string;
   wide?: boolean;
   multiline?: boolean;
+  /** A single-line value shown wrapped (see TextField). */
+  wrap?: boolean;
 }
 
 const DATE_HINT = 'YYYY, YYYY-MM or YYYY-MM-DD';
@@ -49,10 +51,10 @@ const ACCOMPLISHMENT_FIELDS: FieldDef[] = [
   { key: 'fact', label: 'Fact (what actually happened; internal)', required: true, wide: true },
   { key: 'tags', label: 'Tags (one per line; internal)', wide: true, multiline: true },
 ];
-const VARIANT_FIELDS: FieldDef[] = [{ key: 'text', label: 'Wording (printed as a bullet)', required: true, wide: true }];
+const VARIANT_FIELDS: FieldDef[] = [{ key: 'text', label: 'Wording (printed as a bullet)', required: true, wide: true, wrap: true }];
 const SKILL_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Skill', required: true },
-  { key: 'level', label: 'Level' },
+  { key: 'level', label: 'Level', hint: 'In the JSON export only; the PDF does not print it' },
   { key: 'keywords', label: 'Keywords (one per line)', wide: true, multiline: true },
 ];
 const PROFILE_FIELDS: FieldDef[] = [
@@ -119,6 +121,7 @@ function RecordForm(props: {
               hint={f.hint}
               wide={f.wide}
               multiline={f.multiline}
+              wrap={f.wrap}
               value={values[f.key] ?? ''}
               onChange={(v) => setValues({ ...values, [f.key]: v })}
             />

@@ -3,7 +3,7 @@
 // displays, form field helpers, and the two library flows SPEC FR-01/FR-03
 // require: impact confirmation before a shared edit, and checked deletes.
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError, messageOf, type Change, type ResumeSummary } from './api.ts';
 
 // ---------------------------------------------------------------- prompt dialog
@@ -172,6 +172,12 @@ export function MoveButtons({ label, index, count, onMove }: { label: string; in
 }
 
 
+/**
+ * A labelled text control. The label alone names it; a hint is linked as its
+ * description, so it is not read as part of the name. `wrap` is a single-line
+ * value shown wrapped (a wording reads in full while it is edited): Enter
+ * submits instead of adding a line break, and pasted line breaks become spaces.
+ */
 export function TextField(props: {
   label: string;
   value: string;
@@ -180,20 +186,41 @@ export function TextField(props: {
   hint?: string | undefined;
   wide?: boolean | undefined;
   multiline?: boolean | undefined;
+  wrap?: boolean | undefined;
+  autoFocus?: boolean | undefined;
 }) {
+  const id = useId();
+  const hintId = props.hint ? `${id}-hint` : undefined;
+  const common = { id, value: props.value, required: props.required, autoFocus: props.autoFocus, 'aria-describedby': hintId };
   return (
-    <label className={props.wide ? 'field wide' : 'field'}>
-      <span>
+    <div className={props.wide ? 'field wide' : 'field'}>
+      <label htmlFor={id}>
         {props.label}
         {props.required ? ' *' : ''}
-      </span>
+      </label>
       {props.multiline ? (
-        <textarea rows={3} value={props.value} onChange={(e) => props.onChange(e.target.value)} />
+        <textarea rows={3} {...common} onChange={(e) => props.onChange(e.target.value)} />
+      ) : props.wrap ? (
+        <textarea
+          rows={2}
+          className="wrap"
+          {...common}
+          onChange={(e) => props.onChange(e.target.value.replace(/\r?\n/g, ' '))}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            e.currentTarget.form?.requestSubmit();
+          }}
+        />
       ) : (
-        <input value={props.value} required={props.required} onChange={(e) => props.onChange(e.target.value)} />
+        <input {...common} onChange={(e) => props.onChange(e.target.value)} />
       )}
-      {props.hint && <small className="muted">{props.hint}</small>}
-    </label>
+      {props.hint && (
+        <small id={hintId} className="muted">
+          {props.hint}
+        </small>
+      )}
+    </div>
   );
 }
 
@@ -260,13 +287,13 @@ export function useSharedSave() {
         n > 0 ? (
           <>
             <p>
-              Saving this edit to <strong>{label}</strong> changes what {n === 1 ? 'this saved resume prints' : `these ${n} saved resumes print`}:
+              Saving this edit to <strong>{label}</strong> changes the export of {n === 1 ? 'this saved resume' : `these ${n} saved resumes`} (its JSON, and the PDF wherever the field is printed):
             </p>
             <ResumeList resumes={affectedResumes} />
           </>
         ) : (
           <p>
-            No saved resume prints anything different: none uses <strong>{label}</strong> in a way this edit affects. Resumes that select it later will use the new value.
+            No saved resume’s export changes: none uses <strong>{label}</strong> in a way this edit affects. Resumes that select it later will use the new value.
           </p>
         ),
         [{ value: 'save', label: n > 0 ? `Save and update ${n === 1 ? '1 resume' : `${n} resumes`}` : 'Save', primary: true }],

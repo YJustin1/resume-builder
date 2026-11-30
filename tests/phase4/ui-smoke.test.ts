@@ -175,7 +175,7 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     await replaceText('Level', 'Advanced');
     await button('Save').click();
     await page.waitForSelector('dialog[open]');
-    expect(await page.$eval('dialog[open]', (d) => (d as HTMLElement).innerText)).toContain('No saved resume prints anything different');
+    expect(await page.$eval('dialog[open]', (d) => (d as HTMLElement).innerText)).toContain('No saved resume’s export changes');
     await button('Cancel').click();
     expect(lib.listSkills()[0]!.level).toBeUndefined();
     await button('Save').click();
@@ -426,6 +426,24 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     expect(await page.$eval('::-p-aria([name="Headline"][role="textbox"])', (i) => (i as HTMLInputElement).value)).toBe('Security Engineer');
   }, STEP);
 
+  it('the wording field wraps, and Enter submits instead of adding a line break (Codex rb-ux-audit, 5)', async () => {
+    await page.goto(`${base}/#/library`);
+    await button('Edit wording “Built a request analysis workflow for service t…”').click();
+    const field = '::-p-aria([name="Wording (printed as a bullet) *"][role="textbox"])';
+    expect(await page.$eval(field, (t) => t.tagName)).toBe('TEXTAREA');
+    await page.$eval(field, (t) => {
+      const area = t as HTMLTextAreaElement;
+      area.focus();
+      area.setSelectionRange(area.value.length, area.value.length);
+    });
+    await page.keyboard.type(' now');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog[open]'); // the form submitted: the impact prompt opened
+    // The modal makes the page behind it inert (out of the accessibility tree), so read the field by CSS.
+    expect(await page.$eval('form.record-form textarea', (t) => (t as HTMLTextAreaElement).value)).toMatch(/telemetry\. now$/);
+    await page.locator('dialog[open] ::-p-aria([name="Cancel"][role="button"])').click();
+  }, STEP);
+
   it('collapsing a long entry keeps an open edit form and its unsaved text (Codex rb-theme-jake-code, 1)', async () => {
     const overflow = [...lib.snapshot().entries.values()].find((e) => e.name === 'Overflow Lab')!;
     const count = [...lib.snapshot().accomplishments.values()].filter((a) => a.entryId === overflow.id).length;
@@ -434,14 +452,18 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     await button(`Show ${count} accomplishments`).click();
     const card = `article[aria-label="${overflow.position}, ${overflow.name}"]`;
     await page.$eval(`${card} .variant .controls button`, (b) => (b as HTMLButtonElement).click()); // Edit on its first wording
-    const input = `${card} form.record-form input`;
+    const input = `${card} form.record-form textarea`; // the wording field wraps (a single-line value)
     await page.waitForSelector(input);
-    await page.$eval(input, (i) => (i as HTMLInputElement).focus());
+    await page.$eval(input, (i) => {
+      const t = i as HTMLTextAreaElement;
+      t.focus();
+      t.setSelectionRange(t.value.length, t.value.length); // type at the end
+    });
     await page.keyboard.type(' (unsaved draft)');
     await button(`Hide ${count} accomplishments`).click();
     expect(await page.$eval(`${card} [id^="acc-"]`, (d) => (d as HTMLElement).hidden)).toBe(true);
     await button(`Show ${count} accomplishments`).click();
-    expect(await page.$eval(input, (i) => (i as HTMLInputElement).value)).toMatch(/ \(unsaved draft\)$/);
+    expect(await page.$eval(input, (i) => (i as HTMLTextAreaElement).value)).toMatch(/ \(unsaved draft\)$/);
     await page.locator(`${card} form.record-form ::-p-aria([name="Cancel"][role="button"])`).click();
   }, STEP);
 
