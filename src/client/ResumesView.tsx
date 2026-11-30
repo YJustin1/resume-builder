@@ -325,6 +325,8 @@ function OutputPanel(props: { id: string; dirty: boolean; profileMissing: boolea
   const [pdf, setPdf] = useState<PdfExport | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState('');
+  const pending = useRef(false); // a preview or PDF request is in flight
+  const [cancelled, setCancelled] = useState(false);
   // One controller per mount (StrictMode mounts twice in development).
   const aborter = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -338,27 +340,41 @@ function OutputPanel(props: { id: string; dirty: boolean; profileMissing: boolea
     setPreview(0);
     setPdf(null);
     setProblem(null);
-  }, [id, dirty]);
+    if (!dirty || !pending.current) return setCancelled(false);
+    // The draft changed while a preview or PDF was being made: cancel it, so
+    // its result can never appear under the changed draft, and say so
+    // (Codex rb-ux-audit, 1). The editor stays usable meanwhile.
+    aborter.current?.abort();
+    aborter.current = new AbortController();
+    pending.current = false;
+    setBusy('');
+    onBusy(false);
+    setCancelled(true);
+  }, [id, dirty]); // onBusy is a stable state setter
   // Leaving the view cancels pending work; a fresh controller serves later requests.
   useEffect(() => {
     if (active) return;
     aborter.current?.abort();
     aborter.current = new AbortController();
+    pending.current = false;
     setBusy('');
     onBusy(false);
   }, [active, onBusy]);
 
   const run = async (what: string, f: (signal: AbortSignal) => Promise<void>) => {
     const signal = aborter.current!.signal;
+    pending.current = true;
     setBusy(what);
     onBusy(true);
     setProblem(null);
+    setCancelled(false);
     try {
       await f(signal);
     } catch (error) {
       if (!signal.aborted) setProblem(problemOf(error));
     } finally {
       if (!signal.aborted) {
+        pending.current = false;
         setBusy('');
         onBusy(false);
       }
@@ -368,7 +384,12 @@ function OutputPanel(props: { id: string; dirty: boolean; profileMissing: boolea
   return (
     <section aria-labelledby="output-h" className="output">
       <h3 id="output-h">Preview and export</h3>
-      {dirty && <p className="note">Save your changes before previewing or exporting. Exports always use the saved resume.</p>}
+      {dirty && (
+        <p className="note" role="status">
+          {cancelled ? 'The resume changed while a preview or PDF was being made, so it was cancelled. ' : ''}
+          Save your changes before previewing or exporting. Exports always use the saved resume.
+        </p>
+      )}
       {!dirty && profileMissing && <p className="note">Set your name in the profile (Library) before previewing or exporting.</p>}
       <div className="actions">
         <button type="button" disabled={blocked || busy !== ''} onClick={() => (preview ? setPreview(0) : run('preview', async (signal) => (await api.checkPreview(id, signal), setPreview(Date.now()))))}>
