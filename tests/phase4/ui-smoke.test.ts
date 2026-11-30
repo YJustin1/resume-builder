@@ -500,6 +500,23 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     }
   }, STEP);
 
+  it('a long resume jumps to Preview and export and back (Codex rb-ux-audit, 3)', async () => {
+    const p = await browser.newPage();
+    try {
+      await p.setViewport({ width: 1440, height: 900 });
+      await p.goto(`${base}/#/resumes`);
+      await p.locator(ariaButton('Overflow')).click();
+      await p.waitForSelector('#resume-name');
+      await p.locator(ariaButton('Preview and export')).click();
+      await p.waitForFunction(() => document.activeElement?.id === 'output-h');
+      expect(await p.evaluate(() => scrollY)).toBeGreaterThan(1000); // past the 48 bullets
+      await p.locator(ariaButton('Back to editing')).click();
+      await p.waitForFunction(() => document.activeElement?.id === 'resume-name');
+    } finally {
+      await p.close();
+    }
+  }, STEP);
+
   it('collapsing a long entry keeps an open edit form and its unsaved text (Codex rb-theme-jake-code, 1)', async () => {
     const overflow = [...lib.snapshot().entries.values()].find((e) => e.name === 'Overflow Lab')!;
     const count = [...lib.snapshot().accomplishments.values()].filter((a) => a.entryId === overflow.id).length;

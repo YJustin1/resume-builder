@@ -575,3 +575,11 @@ button.disclosure:hover:not(:disabled) {
 textarea.wrap {
   resize: vertical;
 }
+/* In-page jump targets clear the sticky resume head. */
+#output-h,
+#resume-name {
+  scroll-margin-top: 6rem;
+}
+.output-head h3 {
+  margin-bottom: 0.4em;
+}

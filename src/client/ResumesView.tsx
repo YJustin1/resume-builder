@@ -39,6 +39,13 @@ function download(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/** Scroll an element into view and move focus to it (in-page jumps for keyboard and screen-reader users too). */
+function jumpTo(id: string) {
+  const target = document.getElementById(id);
+  target?.scrollIntoView({ block: 'start' });
+  target?.focus({ preventScroll: true });
+}
+
 // ---------------------------------------------------------------- bullets and entries
 
 /** Names of the other saved resumes that print this wording (the reference model, made visible). */
@@ -383,7 +390,14 @@ function OutputPanel(props: { id: string; dirty: boolean; profileMissing: boolea
   const blocked = dirty || profileMissing;
   return (
     <section aria-labelledby="output-h" className="output">
-      <h3 id="output-h">Preview and export</h3>
+      <div className="row output-head">
+        <h3 id="output-h" tabIndex={-1}>
+          Preview and export
+        </h3>
+        <button type="button" className="quiet" onClick={() => jumpTo('resume-name')}>
+          Back to editing
+        </button>
+      </div>
       {dirty && (
         <p className="note" role="status">
           {cancelled ? 'The resume changed while a preview or PDF was being made, so it was cancelled. ' : ''}
@@ -633,7 +647,7 @@ export function ResumesView(props: {
             <div className="row editor-head">
               <label className="field">
                 <span>Resume name</span>
-                <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+                <input id="resume-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
               </label>
               {dirty && (
                 <span className="unsaved" role="status">
@@ -649,6 +663,10 @@ export function ResumesView(props: {
                 </button>
                 <button type="button" className="danger" onClick={() => void remove()}>
                   Delete resume
+                </button>
+                {/* Export sits after every bullet (48 on Overflow); jump there and back (Codex rb-ux-audit, 3). */}
+                <button type="button" className="quiet" onClick={() => jumpTo('output-h')}>
+                  Preview and export
                 </button>
               </span>
             </div>
