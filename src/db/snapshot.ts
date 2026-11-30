@@ -20,8 +20,8 @@ type Row = Record<string, string | number | null>;
 const str = (v: unknown): string => String(v);
 
 const isString = (v: unknown): v is string => typeof v === 'string';
-const isEducationItem = (v: unknown): v is EducationItem =>
-  typeof v === 'object' && v !== null && !Array.isArray(v) && isString((v as Record<string, unknown>).institution) && Object.values(v).every(isString);
+// Shape only: required fields (institution) are assembly's check, which names the missing field.
+const isEducationItem = (v: unknown): v is EducationItem => typeof v === 'object' && v !== null && !Array.isArray(v) && Object.values(v).every(isString);
 
 /**
  * A stored JSON list column, checked for shape. Only the service layer writes
