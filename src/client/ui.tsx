@@ -223,7 +223,8 @@ export function TextField(props: {
           {...common}
           onChange={(e) => props.onChange(e.target.value.replace(/\r?\n/g, ' '))}
           onKeyDown={(e) => {
-            if (e.key !== 'Enter') return;
+            // Not while an input method is composing: there Enter confirms characters (Codex rb-ux-audit, 7).
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
             e.preventDefault();
             e.currentTarget.form?.requestSubmit();
           }}

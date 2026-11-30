@@ -460,6 +460,10 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
       area.setSelectionRange(area.value.length, area.value.length);
     });
     await page.keyboard.type(' now');
+    // An Enter that confirms input-method composition must not submit (Codex rb-ux-audit, 7).
+    await page.$eval(field, (t) => t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })));
+    await new Promise((r) => setTimeout(r, 300));
+    expect(await page.$('dialog[open]')).toBeNull();
     await page.keyboard.press('Enter');
     await page.waitForSelector('dialog[open]'); // the form submitted: the impact prompt opened
     // The modal makes the page behind it inert (out of the accessibility tree), so read the field by CSS.
