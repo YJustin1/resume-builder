@@ -46,7 +46,7 @@ const theme = jake as unknown as ResumedTheme;
  * RB_PRINT_TIMEOUT_MS overrides it (the test suite raises it, because many
  * parallel Chrome instances on a loaded machine are slower than one print).
  */
-export const PRINT_TIMEOUT_MS = Number(process.env.RB_PRINT_TIMEOUT_MS) || 15_000;
+const PRINT_TIMEOUT_MS = Number(process.env.RB_PRINT_TIMEOUT_MS) || 15_000;
 const TRACKED_PUPPETEER = new URL('./puppeteer-tracked.ts', import.meta.url).href;
 
 export interface PrinterOptions {

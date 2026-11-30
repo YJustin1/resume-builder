@@ -46,20 +46,20 @@ interface Skill {
 }
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-export const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (c) => ESCAPES[c]!);
+const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (c) => ESCAPES[c]!);
 
 /** micromark output for a highlight, with a single wrapping <p> removed. */
-export function highlightHtml(text: string): string {
+function highlightHtml(text: string): string {
   const html = micromark(text);
   const single = /^<p>([\s\S]*)<\/p>\s*$/.exec(html);
   return single && !single[1]!.includes('<p>') ? single[1]! : html;
 }
 
 /** The phone's tel: target: digits only, keeping a leading +. */
-export const telHref = (phone: string): string => `tel:${phone.trim().startsWith('+') ? '+' : ''}${phone.replace(/\D/g, '')}`;
+const telHref = (phone: string): string => `tel:${phone.trim().startsWith('+') ? '+' : ''}${phone.replace(/\D/g, '')}`;
 
 /** The URL as shown: no leading http:// or https://, no single trailing slash (as Even showed it). */
-export const urlText = (url: string): string => url.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+const urlText = (url: string): string => url.replace(/^https?:\/\//i, '').replace(/\/$/, '');
 
 const link = (href: string, text: string) => `<a href="${escapeHtml(href)}">${text}</a>`;
 const right = (text: string | undefined | null) => (text ? `<span class="r">${escapeHtml(text)}</span>` : '');

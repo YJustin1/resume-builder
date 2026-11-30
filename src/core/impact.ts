@@ -128,7 +128,7 @@ function exportState(snap: Snapshot, resumeId: string): unknown {
 }
 
 /** Resumes whose assembled JSON would change, sorted by ID. Never blocked. */
-export function editImpact(snap: Snapshot, change: EditChange): Impact {
+function editImpact(snap: Snapshot, change: EditChange): Impact {
   const after = applyEdit(snap, change);
   const affectedResumes = [...snap.resumes.values()]
     .filter((r) => !isDeepStrictEqual(exportState(snap, r.id), exportState(after, r.id)))

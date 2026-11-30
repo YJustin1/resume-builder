@@ -9,6 +9,7 @@ import { api, type AccomplishmentView, type EntryKind, type EntryView, type Libr
 import {
   createBody,
   LibraryVersion,
+  MoveButtons,
   patchBody,
   ProblemBox,
   problemOf,
@@ -395,12 +396,7 @@ function ProfileSection({ profile, refresh, notice, onNotice }: { profile: Profi
               ))}
             </div>
             <span className="controls">
-              <button type="button" aria-label={`Move education ${i + 1} up`} disabled={i === 0} onClick={() => moveEdu(i, -1)}>
-                ↑
-              </button>
-              <button type="button" aria-label={`Move education ${i + 1} down`} disabled={i === education.length - 1} onClick={() => moveEdu(i, 1)}>
-                ↓
-              </button>
+              <MoveButtons label={`education ${i + 1}`} index={i} count={education.length} onMove={(d) => moveEdu(i, d)} />
               <button type="button" className="danger" onClick={() => setEducation(education.filter((_, j) => j !== i))}>
                 Remove education {i + 1}
               </button>
@@ -431,9 +427,12 @@ function ProfileSection({ profile, refresh, notice, onNotice }: { profile: Profi
 
 // ---------------------------------------------------------------- variants and accomplishments
 
+/** A long wording or fact shortened for button labels and prompts. */
+const shortLabel = (text: string) => (text.length > 50 ? `${text.slice(0, 47)}…` : text);
+
 function VariantItem({ variant, refresh }: { variant: VariantView; refresh: () => Promise<void> }) {
   const r = useRecord(refresh);
-  const label = variant.text.length > 50 ? `${variant.text.slice(0, 47)}…` : variant.text;
+  const label = shortLabel(variant.text);
   return (
     <li className="variant row-record">
       <span className="wording">{variant.text}</span> <Usage ids={variant.usedBy} />
@@ -472,7 +471,7 @@ function VariantItem({ variant, refresh }: { variant: VariantView; refresh: () =
 
 function AccomplishmentItem({ accomplishment: a, refresh }: { accomplishment: AccomplishmentView; refresh: () => Promise<void> }) {
   const r = useRecord(refresh);
-  const label = a.fact.length > 50 ? `${a.fact.slice(0, 47)}…` : a.fact;
+  const label = shortLabel(a.fact);
   return (
     <li className="accomplishment">
       <div className="fact-line row-record">

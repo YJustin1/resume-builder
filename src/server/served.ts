@@ -8,7 +8,7 @@ import { readdirSync, realpathSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const PROJECT = realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
+const PROJECT = realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
 export const CLIENT_DIR = join(PROJECT, 'src', 'client');
 /**
  * The one build output path, absolute: used by the build (outDir), its

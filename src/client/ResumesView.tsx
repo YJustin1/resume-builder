@@ -26,7 +26,7 @@ import {
   type SectionKey,
   type SelectionDraft,
 } from './draft.ts';
-import { ProblemBox, problemOf, usePrompt, type Problem } from './ui.tsx';
+import { MoveButtons, ProblemBox, problemOf, usePrompt, type Problem } from './ui.tsx';
 
 function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -37,19 +37,6 @@ function download(blob: Blob, filename: string) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
-function MoveButtons({ label, index, count, onMove }: { label: string; index: number; count: number; onMove: (delta: -1 | 1) => void }) {
-  return (
-    <>
-      <button type="button" aria-label={`Move ${label} up`} disabled={index === 0} onClick={() => onMove(-1)}>
-        ↑
-      </button>
-      <button type="button" aria-label={`Move ${label} down`} disabled={index === count - 1} onClick={() => onMove(1)}>
-        ↓
-      </button>
-    </>
-  );
 }
 
 // ---------------------------------------------------------------- bullets and entries

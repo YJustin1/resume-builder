@@ -96,14 +96,14 @@ export const usePrompt = () => useContext(PromptContext);
 // ---------------------------------------------------------------- displays
 
 /** Hash route that opens one saved resume in the Resumes view (App strips it after use). */
-export const resumeHref = (id: string) => `#/resumes/${encodeURIComponent(id)}`;
+const resumeHref = (id: string) => `#/resumes/${encodeURIComponent(id)}`;
 
 /**
  * Resume names, with the ID only where two listed resumes share a name.
  * `linked` makes each name open that resume (not inside a modal prompt,
  * which must be answered first).
  */
-export function ResumeList({ resumes, linked = false }: { resumes: ResumeSummary[]; linked?: boolean }) {
+function ResumeList({ resumes, linked = false }: { resumes: ResumeSummary[]; linked?: boolean }) {
   const shared = (r: ResumeSummary) => resumes.some((o) => o.id !== r.id && o.name === r.name);
   return (
     <ul className="affected">
@@ -156,6 +156,21 @@ export function ProblemBox({ problem, onDismiss, onRetry }: { problem: Problem |
 }
 
 // ---------------------------------------------------------------- forms
+
+/** Up/down controls for one item of an ordered list (FR-02: order by up/down, no drag-and-drop). */
+export function MoveButtons({ label, index, count, onMove }: { label: string; index: number; count: number; onMove: (delta: -1 | 1) => void }) {
+  return (
+    <>
+      <button type="button" aria-label={`Move ${label} up`} disabled={index === 0} onClick={() => onMove(-1)}>
+        ↑
+      </button>
+      <button type="button" aria-label={`Move ${label} down`} disabled={index === count - 1} onClick={() => onMove(1)}>
+        ↓
+      </button>
+    </>
+  );
+}
+
 
 export function TextField(props: {
   label: string;

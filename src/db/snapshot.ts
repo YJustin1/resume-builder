@@ -52,7 +52,7 @@ export function readProfile(db: Db): Profile | null {
   );
 }
 
-export function rowToEntry(row: Row): Entry {
+function rowToEntry(row: Row): Entry {
   return withOptional<Entry>(
     { id: str(row.id), kind: str(row.kind) as EntryKind, name: str(row.name) },
     {
@@ -108,7 +108,7 @@ export function readSnapshot(db: Db): Snapshot {
  * non-integer value is reported (not coerced) and an integer too large for a
  * JavaScript number cannot make the read throw (which would block repair).
  */
-export function readIntegrityProblems(db: Db): Map<string, string[]> {
+function readIntegrityProblems(db: Db): Map<string, string[]> {
   const groups = db
     .prepare(
       `SELECT resume_id, grp, typeof(sort_index) AS t, CAST(sort_index AS TEXT) AS v FROM (
