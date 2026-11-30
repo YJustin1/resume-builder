@@ -576,6 +576,33 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     await page.locator(`${card} form.record-form ::-p-aria([name="Cancel"][role="button"])`).click();
   }, STEP);
 
+  it('an entry that drops to the collapse threshold while collapsed shows its contents (Codex rb-deep-audit, 3)', async () => {
+    const entry = lib.createEntry('project', { name: 'Threshold Project' });
+    const ids = Array.from({ length: 9 }, (_, i) => lib.createAccomplishment('project', entry.id, { fact: `Threshold fact ${i + 1}.` }).id);
+    const p = await browser.newPage(); // a fresh load that sees the new entry, with no other test's form open
+    try {
+      await p.goto(`${base}/#/library`);
+      await p.locator(ariaButton('Show 9 accomplishments')).click();
+      await p.locator(ariaButton('Hide 9 accomplishments')).click();
+      // Deleted elsewhere (another tab); this tab learns of it on its next refresh.
+      lib.deleteRecord('accomplishment', ids[8]!);
+      await p.locator(ariaButton('Edit Threshold Project')).click();
+      const name = 'article[aria-label="Threshold Project"] form.record-form input'; // Name, its first field
+      await p.waitForSelector(name);
+      await p.$eval(name, (i) => ((i as HTMLInputElement).value = ''));
+      await p.locator(name).fill('Threshold Project 2');
+      await p.locator('form.record-form ::-p-aria([name="Save"][role="button"])').click();
+      await p.locator('dialog[open] ::-p-aria([name="Save"][role="button"])').click();
+      const card = 'article[aria-label="Threshold Project 2"]';
+      await p.waitForSelector(card);
+      expect(await p.$(`${card} .disclosure`)).toBeNull(); // eight need no disclosure…
+      expect(await p.$eval(`${card} [id^="acc-"]`, (d) => (d as HTMLElement).hidden)).toBe(false); // …so they cannot stay hidden
+    } finally {
+      await p.close();
+      lib.deleteRecord('project', entry.id);
+    }
+  }, STEP);
+
   it('a malformed resume link (#/resumes/%) is ignored, not a crash (Codex rb-theme-jake-code, 3)', async () => {
     const before = consoleErrors.length;
     await page.goto(`${base}/#/resumes/%`);

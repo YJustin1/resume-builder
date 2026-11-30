@@ -654,8 +654,10 @@ function EntryCard({ entry, kind, refresh }: { entry: EntryView; kind: EntryKind
         </button>
       )}
       {/* Hidden, not unmounted: collapsing must keep open edit forms, their
-          unsaved text and any pending submission (Codex rb-theme-jake-code, 1). */}
-      <div id={listId} hidden={!open}>
+          unsaved text and any pending submission (Codex rb-theme-jake-code, 1).
+          Hidden only while the disclosure exists to reopen it: an entry can drop
+          to the threshold while collapsed (Codex rb-deep-audit, 3). */}
+      <div id={listId} hidden={count > COLLAPSE_OVER && !open}>
         <ul className="accomplishments" aria-label={`Accomplishments at ${entry.name}`}>
           {entry.accomplishments.map((a) => (
             <AccomplishmentItem key={a.id} accomplishment={a} refresh={refresh} />
