@@ -465,6 +465,30 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  it('a failed first load offers Retry, not a dead end (Codex audit rb-cleanup-audit, 3)', async () => {
+    // Its own page: the deliberate 500 must not reach the shared console-error check.
+    const p = await browser.newPage();
+    try {
+      // Every library load fails until Retry (StrictMode in the test build loads twice on mount).
+      let fail = true;
+      await p.setRequestInterception(true);
+      p.on('request', (req) => {
+        if (fail && new URL(req.url()).pathname === '/api/library') {
+          void req.respond({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: { code: 'ASSEMBLY_FAILED', message: 'boom' } }) });
+        } else void req.continue();
+      });
+      await p.goto(`${base}/#/library`);
+      await p.waitForFunction(() => document.body.innerText.includes('Could not load the library'));
+      expect(await p.$(ariaButton('Dismiss'))).toBeNull(); // nothing loaded to fall back on
+      fail = false;
+      await p.locator(ariaButton('Retry')).click();
+      await p.waitForFunction(() => document.body.innerText.includes('Shared library'));
+      expect(await p.$('[role="alert"]')).toBeNull();
+    } finally {
+      await p.close();
+    }
+  }, STEP);
+
   it('the preview iframe sandbox blocks scripts (test-only document in the same iframe)', async () => {
     // §3.5 rule 4. Even's own <script> used to prove this; the theme has none, so
     // the test loads a document with an inline script into the same iframe.

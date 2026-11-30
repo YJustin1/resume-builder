@@ -22,7 +22,7 @@ import {
   toPayload,
 } from '../../src/client/draft.ts';
 import { createBody, patchBody, toList, valuesOf } from '../../src/client/ui.tsx';
-import type { EntryView, LibraryData } from '../../src/client/api.ts';
+import { newestOnly, type EntryView, type LibraryData } from '../../src/client/api.ts';
 import { freshLibrary } from '../support/harness.ts';
 
 const security = () => fromConfiguration(freshLibrary('primary.input.json').getResume('r-security'));
@@ -157,3 +157,17 @@ describe('form values to request bodies', () => {
     });
   });
 });
+
+describe('overlapping library reloads (Codex audit rb-cleanup-audit, 2)', () => {
+  it('only the newest request may commit its response, whatever order they finish in', () => {
+    const begin = newestOnly();
+    const first = begin();
+    const second = begin();
+    expect(first()).toBe(false); // the older reload finishing last must not overwrite
+    expect(second()).toBe(true);
+    const third = begin();
+    expect(second()).toBe(false);
+    expect(third()).toBe(true);
+  });
+});
+

@@ -44,6 +44,20 @@ export type EditType = 'profile' | 'experience' | 'project' | 'accomplishment' |
 export type DeleteType = Exclude<EditType, 'profile'>;
 export type Change = { op: 'edit'; type: EditType; id?: string; patch: Record<string, unknown> } | { op: 'delete'; type: DeleteType; id: string };
 
+/**
+ * Request tickets where only the newest is current: begin() before a request,
+ * then check the returned isCurrent() before committing its response. Library
+ * reloads can overlap (two forms saving at once) and finish out of order; an
+ * older response must not overwrite a newer one (Codex audit rb-cleanup-audit, 2).
+ */
+export function newestOnly(): () => () => boolean {
+  let newest = 0;
+  return () => {
+    const ticket = ++newest;
+    return () => ticket === newest;
+  };
+}
+
 /** An API error as the server reports it (`{ error: { code, message, affectedResumes? } }`). */
 export class ApiError extends Error {
   readonly status: number;

@@ -127,7 +127,7 @@ export const problemOf = (error: unknown): Problem => ({
   affectedResumes: error instanceof ApiError ? error.affectedResumes : undefined,
 });
 
-export function ProblemBox({ problem, onDismiss }: { problem: Problem | null; onDismiss?: (() => void) | undefined }) {
+export function ProblemBox({ problem, onDismiss, onRetry }: { problem: Problem | null; onDismiss?: (() => void) | undefined; onRetry?: (() => void) | undefined }) {
   if (!problem) return null;
   const blocked = problem.affectedResumes && problem.affectedResumes.length > 0;
   return (
@@ -141,6 +141,11 @@ export function ProblemBox({ problem, onDismiss }: { problem: Problem | null; on
           </>
         )}
       </div>
+      {onRetry && (
+        <button type="button" onClick={onRetry}>
+          Retry
+        </button>
+      )}
       {onDismiss && (
         <button type="button" className="quiet" onClick={onDismiss}>
           Dismiss

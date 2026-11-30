@@ -2,8 +2,8 @@
 // button works without a router. Both views stay mounted, so an unsaved resume
 // draft survives a visit to the library.
 
-import { useCallback, useEffect, useState } from 'react';
-import { api, ApiError, type LibraryData } from './api.ts';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { api, ApiError, newestOnly, type LibraryData } from './api.ts';
 import { LibraryView } from './LibraryView.tsx';
 import { ResumesView } from './ResumesView.tsx';
 import { LibraryVersion, ProblemBox, problemOf, PromptProvider, type Problem } from './ui.tsx';
@@ -35,26 +35,34 @@ export function App() {
   // Bumped on every library refresh, so views can drop output that predates a shared edit.
   const [version, setVersion] = useState(0);
 
+  const beginLoad = useRef(newestOnly()).current;
   const refresh = useCallback(async () => {
+    const isCurrent = beginLoad();
     // `npm run dev` answers 503 API_STARTING until the API is up: keep trying
     // for a while instead of leaving an opened page stuck (review round 3, 13).
     for (let attempt = 0; ; attempt++) {
       try {
-        setLibrary(await api.library());
+        const data = await api.library();
+        if (!isCurrent()) return; // a newer reload started; its response wins
+        setLibrary(data);
         setVersion((v) => v + 1);
         setProblem(null);
         return;
       } catch (error) {
+        if (!isCurrent()) return;
         if (error instanceof ApiError && error.code === 'API_STARTING' && attempt < 60) {
           setProblem({ message: 'The local API server is starting…' });
           await new Promise((r) => setTimeout(r, 500));
           continue;
         }
-        setProblem(problemOf(error));
+        // A save may have succeeded before this reload failed: say the library
+        // could not be reloaded, and offer Retry (Codex audit rb-cleanup-audit, 3).
+        const p = problemOf(error);
+        setProblem({ ...p, message: `Could not load the library: ${p.message}` });
         return;
       }
     }
-  }, []);
+  }, [beginLoad]);
 
   useEffect(() => {
     void refresh();
@@ -89,7 +97,8 @@ export function App() {
         </nav>
       </header>
       <main>
-        <ProblemBox problem={problem} onDismiss={() => setProblem(null)} />
+        {/* Retry reloads; Dismiss only when a loaded library is still on screen (otherwise it would leave "Loading…" forever). */}
+        <ProblemBox problem={problem} onRetry={() => void refresh()} onDismiss={library ? () => setProblem(null) : undefined} />
         {!library ? (
           !problem && <p>Loading…</p>
         ) : (
