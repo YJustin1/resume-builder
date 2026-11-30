@@ -77,24 +77,42 @@ async function waitForFile(path: string) {
 }
 /**
  * Hold the first request matching each "METHOD /path" until its release
- * function is called (delayed responses for the race tests). Call stop() after.
+ * function is called (delayed responses for the race tests). settled(key)
+ * resolves when the browser reports that request finished or failed (an
+ * aborted fetch fails), so tests wait for the outcome instead of sleeping.
+ * Call stop() after.
  */
 async function hold(keys: string[]) {
+  type Req = import('puppeteer').HTTPRequest;
+  const keyOf = (req: Req) => `${req.method()} ${new URL(req.url()).pathname}`;
   const release: Record<string, () => void> = {};
   const gates = new Map<string, Promise<void>>(keys.map((k) => [k, new Promise<void>((r) => (release[k] = r))]));
-  const onRequest = async (req: import('puppeteer').HTTPRequest) => {
-    const key = `${req.method()} ${new URL(req.url()).pathname}`;
+  const held = new Map<Req, string>();
+  const settle: Record<string, (outcome: 'finished' | 'failed') => void> = {};
+  const outcomes = new Map(keys.map((k) => [k, new Promise<'finished' | 'failed'>((r) => (settle[k] = r))]));
+  const onRequest = async (req: Req) => {
+    const key = keyOf(req);
     const gate = gates.get(key);
     gates.delete(key);
-    if (gate) await gate;
+    if (gate) {
+      held.set(req, key);
+      await gate;
+    }
     await req.continue().catch(() => undefined); // the page may have aborted it meanwhile
   };
+  const onFinished = (req: Req) => held.has(req) && settle[held.get(req)!]!('finished');
+  const onFailed = (req: Req) => held.has(req) && settle[held.get(req)!]!('failed');
   await page.setRequestInterception(true);
   page.on('request', onRequest);
+  page.on('requestfinished', onFinished);
+  page.on('requestfailed', onFailed);
   return {
     release: (key: string) => release[key]!(),
+    settled: (key: string) => outcomes.get(key)!,
     stop: async () => {
       page.off('request', onRequest);
+      page.off('requestfinished', onFinished);
+      page.off('requestfailed', onFailed);
       await page.setRequestInterception(false);
     },
   };
@@ -287,7 +305,7 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
       await button('Move Software Intern, Harbor Studio down').click(); // the draft changes while the PDF is pending
       await waitForText('so it was cancelled');
       held.release(key);
-      await new Promise((r) => setTimeout(r, 2000));
+      expect(await held.settled(key)).toBe('failed'); // aborted, not rendered and downloaded later
     } finally {
       await held.stop();
     }
@@ -313,7 +331,7 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
       await page.locator('dialog[open] ::-p-aria([name="Save"][role="button"])').click();
       await waitForText('TypeScript · Expert');
       held.release('GET /api/resumes/r-security/export/pdf');
-      await new Promise((r) => setTimeout(r, 2000));
+      expect(await held.settled('GET /api/resumes/r-security/export/pdf')).toBe('failed');
     } finally {
       await held.stop();
     }
@@ -336,7 +354,7 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
       await page.goto(`${base}/#/library`); // no edit: just look at the library
       await waitForText('Shared library');
       held.release('GET /api/resumes/r-engineering/export/pdf');
-      await new Promise((r) => setTimeout(r, 2000));
+      expect(await held.settled('GET /api/resumes/r-engineering/export/pdf')).toBe('failed');
     } finally {
       await held.stop();
     }
