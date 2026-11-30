@@ -1232,6 +1232,167 @@
         "s-tools",
         "s-sys"
       ]
+    },
+    {
+      "id": "r-everything",
+      "name": "Everything",
+      "experiences": [
+        {
+          "experienceId": "e-lab",
+          "bullets": [
+            {
+              "accomplishmentId": "a-lab-api",
+              "variantId": "v-lab-api-gen"
+            },
+            {
+              "accomplishmentId": "a-lab-access",
+              "variantId": "v-lab-access-gen"
+            },
+            {
+              "accomplishmentId": "a-lab-deploy",
+              "variantId": "v-lab-deploy-gen"
+            },
+            {
+              "accomplishmentId": "a-lab-dashboard",
+              "variantId": "v-lab-dashboard-gen"
+            }
+          ]
+        },
+        {
+          "experienceId": "e-help",
+          "bullets": [
+            {
+              "accomplishmentId": "a-help-tickets",
+              "variantId": "v-help-tickets-gen"
+            },
+            {
+              "accomplishmentId": "a-help-imaging",
+              "variantId": "v-help-imaging-gen"
+            },
+            {
+              "accomplishmentId": "a-help-patching",
+              "variantId": "v-help-patching-gen"
+            },
+            {
+              "accomplishmentId": "a-help-mfa",
+              "variantId": "v-help-mfa-gen"
+            },
+            {
+              "accomplishmentId": "a-help-phish",
+              "variantId": "v-help-phish-gen"
+            },
+            {
+              "accomplishmentId": "a-help-script",
+              "variantId": "v-help-script-gen"
+            },
+            {
+              "accomplishmentId": "a-help-docs",
+              "variantId": "v-help-docs-gen"
+            }
+          ]
+        },
+        {
+          "experienceId": "e-soc",
+          "bullets": [
+            {
+              "accomplishmentId": "a-soc-alerts",
+              "variantId": "v-soc-alerts-gen"
+            },
+            {
+              "accomplishmentId": "a-soc-rules",
+              "variantId": "v-soc-rules-gen"
+            },
+            {
+              "accomplishmentId": "a-soc-vuln",
+              "variantId": "v-soc-vuln-gen"
+            },
+            {
+              "accomplishmentId": "a-soc-enrich",
+              "variantId": "v-soc-enrich-gen"
+            },
+            {
+              "accomplishmentId": "a-soc-runbook",
+              "variantId": "v-soc-runbook-gen"
+            }
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "projectId": "p-commitlens",
+          "bullets": [
+            {
+              "accomplishmentId": "a-cl-app",
+              "variantId": "v-cl-app-gen"
+            },
+            {
+              "accomplishmentId": "a-cl-stack",
+              "variantId": "v-cl-stack-swe"
+            },
+            {
+              "accomplishmentId": "a-cl-oauth",
+              "variantId": "v-cl-oauth-gen"
+            },
+            {
+              "accomplishmentId": "a-cl-viz",
+              "variantId": "v-cl-viz-gen"
+            },
+            {
+              "accomplishmentId": "a-cl-jobs",
+              "variantId": "v-cl-jobs-gen"
+            }
+          ]
+        },
+        {
+          "projectId": "p-homelab",
+          "bullets": [
+            {
+              "accomplishmentId": "a-hl-cluster",
+              "variantId": "v-hl-cluster-gen"
+            },
+            {
+              "accomplishmentId": "a-hl-ansible",
+              "variantId": "v-hl-ansible-gen"
+            },
+            {
+              "accomplishmentId": "a-hl-net",
+              "variantId": "v-hl-net-gen"
+            },
+            {
+              "accomplishmentId": "a-hl-monitor",
+              "variantId": "v-hl-monitor-gen"
+            },
+            {
+              "accomplishmentId": "a-hl-siem",
+              "variantId": "v-hl-siem-gen"
+            }
+          ]
+        },
+        {
+          "projectId": "p-studybot",
+          "bullets": [
+            {
+              "accomplishmentId": "a-sb-bot",
+              "variantId": "v-sb-bot-gen"
+            },
+            {
+              "accomplishmentId": "a-sb-usage",
+              "variantId": "v-sb-usage-gen"
+            },
+            {
+              "accomplishmentId": "a-sb-ci",
+              "variantId": "v-sb-ci-gen"
+            }
+          ]
+        }
+      ],
+      "skills": [
+        "s-lang",
+        "s-fw",
+        "s-tools",
+        "s-sec",
+        "s-sys"
+      ]
     }
   ]
 }

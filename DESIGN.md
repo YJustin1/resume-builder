@@ -270,8 +270,8 @@ Quiet until needed.
 - **Destructive confirm:** Stop Red fill and border, white text, for the confirming choice of an irreversible dialog. Its label names what is lost ("Delete wording"), and Cancel takes the initial focus.
 - **Hover / Focus:** hover darkens the border to Note Grey; nothing else moves. Focus shows a 3px Resume Blue outline offset 2px (`:focus-visible`) on every control.
 - **Danger:** Block White fill with Stop Red text, for delete and remove.
-- **Quiet:** no border or fill, Note Grey text; a Seam Grey border and Ink Black text on hover. For secondary actions inside a box, such as Dismiss.
-- **Record actions (Library):** Edit and Delete on every library row are quiet buttons, pushed to the row's right edge so they line up down a card. They stay visible (touch has no hover), and Delete turns Stop Red only on hover or focus. An open Edit keeps its Seam Grey border.
+- **Quiet:** no border or fill, Note Grey text; a Seam Grey border and Ink Black text on hover. For secondary actions inside a box, such as Dismiss, and for the jump pair in the resume editor: "Preview and export" in the editor head scrolls to the output section and focuses its heading, and "Back to editing" there returns focus to the resume name.
+- **Record actions (Library):** Edit and Delete on every library row are quiet buttons, pushed to the row's right edge so they line up down a card. They stay visible (touch has no hover), and Delete turns Stop Red only on hover or focus. An open Edit keeps its Seam Grey border and reads "Cancel edit", so closing a changed form is an explicit discard.
 - **Disclosure:** a quiet button in Ink Black, weight 600, with a Seam Grey underline, that shows or hides a long list ("Show 48 accomplishments").
 - **Add:** a default button with a dashed border.
 - **Disabled:** 50% opacity, not-allowed cursor.
@@ -294,7 +294,7 @@ Quiet until needed.
 - **Profile:** a one-line summary (name, contact, education) with an Edit profile button; the full form opens only when edited.
 
 ### Inputs / Fields
-- **Style:** 1px Seam Grey border, white fill, 6px corners, body type. The label sits above in label type, with an optional Note Grey hint below.
+- **Style:** 1px Seam Grey border, white fill, 6px corners, body type. The label sits above in label type and alone names the field; an optional Note Grey hint below is linked as its description. A wording is edited in a two-row textarea that wraps long bullets but stays one line of text: Enter submits (except while an input method is composing), and pasted line breaks become spaces.
 - **Focus:** the shared 3px Resume Blue focus outline.
 - **Needs a choice:** a select whose wording variant is unchosen or stale turns Stop Red on Stop Red Tint until a choice is made.
 
@@ -310,7 +310,9 @@ The native modal dialog, at most 34rem wide, 10px corners, the system's only sha
 ### Message Boxes
 - **Problem:** Stop Red Tint with a 1px Stop Red border, `role="alert"`, with a quiet Dismiss button. When a delete is blocked it says nothing was changed and lists the resumes that still use the record as links that open each one. Resume IDs appear only when two listed names collide. A blocked-delete problem clears whenever the library changes, so it never contradicts a usage chip.
 - **Warning:** Caution Tint with a 1px Seam Grey border, for warnings that don't block. Not amber: it appears in the Resumes view, where Library Amber would claim shared scope.
-- **Note:** Resume Blue Tint without a border, for guidance such as "Save your changes before previewing or exporting."
+- **Note:** Resume Blue Tint without a border, for guidance such as "Save your changes before previewing or exporting." If a change cancels a preview or PDF in progress, the note says so first.
+- **Announcements:** a visually hidden status region confirms changes that move focus away from what changed ("Added skill.", "Deleted wording."). Opening a form focuses its first field; closing it returns focus to the button that opened it; after a delete, focus moves to the nearest Add button.
+- **Leaving with unsaved work:** the browser's leave prompt guards unsaved resume changes and any library form with unsaved text.
 
 ## Do's and Don'ts
 

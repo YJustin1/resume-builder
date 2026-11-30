@@ -48,7 +48,7 @@ The JSON Resume starting point (a hand-maintained `resume.json` per resume) and 
 
 ## Evidence on Hand
 
-- Synthetic demo libraries from `npm run demo:seed`: the default (Security, Engineering, Overflow resumes) and `--jake-style` (General, Software Engineering, Research).
+- Synthetic demo libraries from `npm run demo:seed`: the default (Security, Engineering, Overflow resumes) and `--jake-style` (General, Cybersecurity, Systems, Software Engineering, and Everything, which runs past one page).
 - Synthetic test fixtures in `fixtures/` (see `fixtures/README.md`), with expected JSON and PDF text goldens.
 - The repository holds synthetic data only. Personal databases (`.data/`), demo databases (`.demo/`) and exports (`out/`) are gitignored. Never put real personal resume content in screenshots, fixtures or copy.
 - There are no users, testimonials or metrics, so none may be invented.

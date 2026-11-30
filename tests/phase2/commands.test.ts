@@ -149,7 +149,7 @@ describe('demo:seed command', () => {
     const demo = await start(baseEnv(root), ['--demo']);
     try {
       const names = (await (await fetch(`${demo.url}/api/resumes`)).json()).map((r: any) => r.name);
-      expect(names.sort()).toEqual(['Cybersecurity', 'General', 'Software Engineering', 'Systems']);
+      expect(names.sort()).toEqual(['Cybersecurity', 'Everything', 'General', 'Software Engineering', 'Systems']);
       const { profile } = await (await fetch(`${demo.url}/api/profile`)).json();
       expect(profile.name).toBe(readFixture('jake-style.input.json').profile.name);
     } finally {

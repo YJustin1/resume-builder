@@ -2,7 +2,7 @@
 
 A local, single-user resume builder. You keep **one library** of work experiences, projects, accomplishments, several **wording variants** per accomplishment, and skills. Each role-specific resume is a saved **configuration** that references library records rather than copying their text. Correcting a shared wording therefore updates every resume that uses it. Deleting a record that a saved resume still uses is blocked, and the affected resumes are listed. Exports are standard [JSON Resume](https://jsonresume.org) documents, rendered to HTML and PDF with reused third-party software.
 
-**Status:** Phases 0–4b are implemented: library and integrity rules, assembly and HTTP API, rendering and export, the UI, and our own Jake-style theme (SPEC D23). The three PDF full-text goldens regenerated for that theme await owner approval; until they are approved, `npm run check` reports those 5 comparisons as failures (394 of 399 pass). Phase 5 (delivery) is under way: the baseline comparison, a fresh-clone check and the planted-fault demonstration are done; the slides and a rehearsal remain. See [SPEC.md](SPEC.md) §8 and [docs/agent-log.md](docs/agent-log.md).
+**Status:** Phases 0–4b are implemented: library and integrity rules, assembly and HTTP API, rendering and export, the UI, and our own Jake-style theme (SPEC D23). The three PDF full-text goldens regenerated for that theme await owner approval; until they are approved, `npm run check` reports those 5 comparisons as failures (407 of 412 pass). Phase 5 (delivery) is under way: the baseline comparison, a fresh-clone check and the planted-fault demonstration are done; the slides and a rehearsal remain. See [SPEC.md](SPEC.md) §8 and [docs/agent-log.md](docs/agent-log.md).
 
 ## Run the app
 
@@ -13,7 +13,8 @@ PUPPETEER_SKIP_DOWNLOAD=1 npm ci
 export PUPPETEER_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"   # macOS
 export PUPPETEER_EXECUTABLE_PATH="$(ls -d ~/.cache/puppeteer/chrome/linux-*/chrome-linux64/chrome | tail -1)"   # Linux, Chrome for Testing
 npm run demo:seed -- --reset   # synthetic demo database at .demo/demo.sqlite (Security, Engineering, Overflow)
-# npm run demo:seed -- --reset --jake-style   # instead: a fictional Jake-style sample (General, Software Engineering, Research)
+# npm run demo:seed -- --reset --jake-style   # instead: a fuller fictional sample with projects, skills and education
+#   (General, Cybersecurity, Systems, Software Engineering; Everything runs past one page for the overflow warning)
 npm run demo                   # builds the UI; UI + API on http://127.0.0.1:5174 with the demo database
 npm run dev                    # UI with live reload on http://127.0.0.1:5173 (API on 5174), personal database
 npm run check                  # typecheck + all tests, including real PDF rendering and a browser smoke test
