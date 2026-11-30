@@ -41,10 +41,15 @@ First failure:
 AssertionError: expected { affectedResumes: [], blocked: false } to deeply equal { affectedResumes: [ { …(2) } ], …(1) }
 ```
 
-The service now reports a referenced variant (v11, used by Security and Cloud)
-as deletable with no affected resumes. The T04 oracle, written by hand before
-the code, expects `409 RECORD_IN_USE` naming both resumes, so the
-service-level and HTTP versions of T04, T05, T07 and T20 fail.
+The service now reports a referenced variant (v11, which only the Security
+resume uses) as deletable with no affected resumes. The T04 oracle
+(`fixtures/deletion.expected.json`), written by hand before the code, expects
+`409 RECORD_IN_USE` naming Security for v11, and naming Engineering and
+Security for its accomplishment a1, so the service-level and HTTP versions of
+T04, T05, T07 and T20 fail.
+(Correction, 2026-11-30, Codex rb-deep-audit 7: this paragraph first said v11
+was used by "Security and Cloud". Cloud belongs to the separate shared-edit
+fixture, not the library T04 loads. The recorded output above is unchanged.)
 Through HTTP the faulty delete returned `500`, not `409` (`AssertionError:
 expected 500 to be 409`): the database's `ON DELETE RESTRICT` backstop still
 refused the write, so no data was lost, but the user got a generic error with
