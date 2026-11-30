@@ -174,16 +174,19 @@ describe('T28 theme contract: printing', () => {
     async () => {
       const { bytes } = await new Api(freshLibrary('primary.input.json')).printed('r-security');
       const task = getDocument({ data: new Uint8Array(bytes), verbosity: VerbosityLevel.ERRORS, fontExtraProperties: true });
-      const pdf = await task.promise;
       const names = new Set<string>();
-      for (let n = 1; n <= pdf.numPages; n++) {
-        const page = await pdf.getPage(n);
-        const ops = await page.getOperatorList();
-        ops.fnArray.forEach((fn, i) => {
-          if (fn === OPS.setFont) names.add(String(page.commonObjs.get(ops.argsArray[i][0]).name).replace(/^[A-Z]{6}\+/, ''));
-        });
+      try {
+        const pdf = await task.promise;
+        for (let n = 1; n <= pdf.numPages; n++) {
+          const page = await pdf.getPage(n);
+          const ops = await page.getOperatorList();
+          ops.fnArray.forEach((fn, i) => {
+            if (fn === OPS.setFont) names.add(String(page.commonObjs.get(ops.argsArray[i][0]).name).replace(/^[A-Z]{6}\+/, ''));
+          });
+        }
+      } finally {
+        await task.destroy(); // also when extraction throws
       }
-      await task.destroy();
       expect([...names].sort()).toEqual(T28.fonts.pdfFontNames);
     },
     TIMEOUT,
