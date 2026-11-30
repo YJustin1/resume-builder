@@ -31,7 +31,7 @@ The project starts from the JSON Resume ecosystem's **one-file-per-resume workfl
 
 - **Tag:** `start`. At this commit the repository holds only documents, synthetic fixtures and the pinned dependency manifest; there is **no application code**.
 - **What is third-party:** every package in `package.json` and its lockfile. Versions, licences, sources and roles are in [THIRD_PARTY.md](THIRD_PARTY.md).
-- **What we build:** everything in `git diff --stat start..main`. These are the shared library and integrity rules, the impact analysis and resume assembler, the export pipeline around `resumed`, and the UI ([SPEC.md](SPEC.md) §2).
+- **What we build:** everything in `git diff --stat start..main -- . ':!experiments' ':!references'`. Those two folders were moved in after `start` but are not project work: `experiments/` holds the pre-`start` feasibility spikes behind EVALUATION.md §6, and `references/` the course documents. The rest are the shared library and integrity rules, the impact analysis and resume assembler, the export pipeline around `resumed`, and the UI ([SPEC.md](SPEC.md) §2).
 - **What the starting point cannot do:** keep shared content consistent across resumes. Each resume is an independent document, so correcting a wording in one leaves the others stale, and nothing prevents deleting content other resumes depend on. The full jsonresume.org platform behaves the same way: its resume "variants" are independent copies ([EVALUATION.md](EVALUATION.md) E12). SPEC.md §7.5 defines the repeatable comparison.
 
 ### Run the starting-point workflow
@@ -95,4 +95,4 @@ Built by Justin Ye with Claude Code (Claude Opus 5.5) as the coding agent and Op
 
 ## Data policy
 
-The repository holds synthetic data only. Personal databases (`.data/`), demo databases (`.demo/`) and generated exports (`out/`) are gitignored. No course homework or course reference material is included.
+The repository holds synthetic data only. Personal databases (`.data/`), demo databases (`.demo/`) and generated exports (`out/`) are gitignored. No course homework is included. The two public course documents the project is planned against (the proposal and the course guide) are kept in `references/` at the owner's decision (2026-11-28); see SPEC §13.

@@ -797,7 +797,7 @@ npm run check:baseline                    # §7.5 comparison
 
 - `npm run check` exits nonzero on any required failure. It never skips PDF assertions silently; a missing browser is a failure with a clear message.
 - The README gives: host and port, Node version, browser setup (macOS and Linux notes), reset and demo steps, the expected test cases, and known limitations.
-- **Never commit:** secrets, real resumes, course homework material, or course reference documents.
+- **Never commit:** secrets, real resumes, or course homework material. *(2026-11-28, owner decision: the two public course documents in §13 are kept in `references/`; this line first excluded course reference documents too.)*
 - **Gitignore:** databases, generated PDFs, environment files, build output.
 - **Do commit:** small synthetic fixtures and any evidence the slides cite.
 
@@ -853,7 +853,7 @@ It contains **no application code**. The workflow it supports is the JSON Resume
 npx resumed export fixtures/security.expected.json --theme jsonresume-theme-even -o security.pdf
 ```
 
-Everything after `start` is project work, and `git diff --stat start..main` shows it. Code written before `start` (including spike code in `../experiments`, which is not in this repo) counts as starting point. Any third-party file later copied into the repo goes under `src/render/vendor/`, with a header giving source URL, commit and licence, and is listed in THIRD_PARTY.md.
+Everything after `start` is project work, and `git diff --stat start..main -- . ':!experiments' ':!references'` shows it (those two folders were moved in after `start`; see below and §13). Code written before `start` (including the spike code in `experiments/`, written outside the repository and moved in on 2026-11-28 so a fresh clone can rerun EVALUATION.md §6) counts as starting point. Any third-party file later copied into the repo goes under `src/render/vendor/`, with a header giving source URL, commit and licence, and is listed in THIRD_PARTY.md.
 
 **Third-party packages (credited, not original work):**
 

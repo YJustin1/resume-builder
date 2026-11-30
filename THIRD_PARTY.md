@@ -22,7 +22,7 @@ This project builds on the software below. It is **reused, not original work**. 
 ## Reference material (not included in this repository)
 
 - **jsonresume.org monorepo**, https://github.com/jsonresume/jsonresume.org at commit `7d482856f107515a5e7fcc6b1952c76bdab4aef8` (MIT). It was investigated and run locally as the **behavioural baseline**: its resume "variants" are independent full copies (EVALUATION.md §3, E11, E12). None of its code is copied here. If any of its code is later adapted (e.g. the PDF printing pattern of `packages/resume-pdf`, fallback F1), the copied file goes under `src/render/vendor/` with a header giving source URL, commit and licence, and is listed in this file.
-- **Original course proposal and course guide.** They are used for planning only and are deliberately kept out of this repository.
+- **Original course proposal and course guide.** Used for planning only. At the owner's decision (2026-11-28; the course materials are public) they are kept in `references/` so a fresh clone has every planning source; they are course documents, not project work or reused code.
 
 ## Later additions
 
