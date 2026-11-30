@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, libraryLoader, type LibraryData } from './api.ts';
 import { LibraryView } from './LibraryView.tsx';
 import { ResumesView } from './ResumesView.tsx';
-import { LibraryVersion, ProblemBox, problemOf, PromptProvider, UnsavedForms, type Problem } from './ui.tsx';
+import { Announce, LibraryVersion, ProblemBox, problemOf, PromptProvider, UnsavedForms, type Problem } from './ui.tsx';
 
 type View = 'library' | 'resumes';
 const viewFromHash = (): View => (location.hash === '#/resumes' || location.hash.startsWith('#/resumes/') ? 'resumes' : 'library');
@@ -78,6 +78,10 @@ export function App() {
     });
   }, []);
   const anyUnsaved = dirty || unsavedForms.size > 0;
+  // One persistent live region for completed changes; a repeated message gets
+  // a trailing space so it is announced again.
+  const [announcement, setAnnouncement] = useState('');
+  const announce = useCallback((message: string) => setAnnouncement((prev) => (prev === message ? `${message}\u00a0` : message)), []);
 
   // Closing or reloading the tab with an unsaved resume or library form asks first.
   useEffect(() => {
@@ -91,6 +95,7 @@ export function App() {
     <PromptProvider>
       <LibraryVersion.Provider value={version}>
       <UnsavedForms.Provider value={reportForm}>
+      <Announce.Provider value={announce}>
       <header className="top">
         <h1>Resume Builder</h1>
         <nav aria-label="Main">
@@ -102,6 +107,9 @@ export function App() {
           </a>
         </nav>
       </header>
+      <p role="status" className="visually-hidden">
+        {announcement}
+      </p>
       <main>
         {/* Retry reloads; Dismiss only when a loaded library is still on screen (otherwise it would leave "Loading…" forever). */}
         <ProblemBox problem={problem} onRetry={() => void refresh()} onDismiss={library ? () => setProblem(null) : undefined} />
@@ -126,6 +134,7 @@ export function App() {
           </>
         )}
       </main>
+      </Announce.Provider>
       </UnsavedForms.Provider>
       </LibraryVersion.Provider>
     </PromptProvider>

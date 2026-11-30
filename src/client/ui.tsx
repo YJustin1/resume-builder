@@ -22,6 +22,9 @@ export interface Choice {
 /** Bumped on every library refresh; shared-record problems drop when it changes. */
 export const LibraryVersion = createContext(0);
 
+/** Announces a completed change to screen readers through App's live region (Codex rb-ux-audit, 4). */
+export const Announce = createContext<(message: string) => void>(() => undefined);
+
 /** Where open forms report unsaved input, so closing the tab can ask first (App). */
 export const UnsavedForms = createContext<(form: symbol, unsaved: boolean) => void>(() => undefined);
 
@@ -324,7 +327,8 @@ export function useSharedSave() {
  * resumes); an unreferenced one is deleted after confirmation. Returns true
  * when deleted; throws the ApiError (with affectedResumes) when blocked.
  */
-const DELETE_NOUN: Record<string, string> = {
+const DELETE_NOUN: Record<Change['type'], string> = {
+  profile: 'profile',
   variant: 'wording',
   accomplishment: 'accomplishment',
   experience: 'work entry',
@@ -332,13 +336,16 @@ const DELETE_NOUN: Record<string, string> = {
   skill: 'skill',
 };
 
+/** What a delete removes, in words ("wording", "work entry"). */
+export const deleteNoun = (type: Change['type']) => DELETE_NOUN[type];
+
 export function useCheckedDelete() {
   const prompt = usePrompt();
   return useCallback(
     async (change: Change & { op: 'delete' }, label: string, extra: string, remove: () => Promise<unknown>): Promise<boolean> => {
       const impact = await api.impact(change);
       if (impact.blocked) throw new ApiError(409, 'RECORD_IN_USE', `“${label}” cannot be deleted.`, impact.affectedResumes);
-      const noun = DELETE_NOUN[change.type] ?? 'record';
+      const noun = deleteNoun(change.type);
       const ok = await prompt('Delete permanently?', <p>Delete “{label}”? {extra} This cannot be undone.</p>, [{ value: 'delete', label: `Delete ${noun}`, danger: true }]);
       if (ok !== 'delete') return false;
       await remove(); // a 409 from a concurrent change still surfaces here

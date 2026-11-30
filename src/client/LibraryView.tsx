@@ -7,7 +7,9 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { formatRange } from './dates.ts';
 import { api, type AccomplishmentView, type EntryKind, type EntryView, type LibraryData, type Profile, type ResumeSummary, type SkillView, type VariantView } from './api.ts';
 import {
+  Announce,
   createBody,
+  deleteNoun,
   LibraryVersion,
   MoveButtons,
   patchBody,
@@ -115,9 +117,10 @@ function RecordForm(props: {
       <fieldset disabled={busy}>
         <legend>{props.legend}</legend>
         <div className="fields">
-          {props.fields.map((f) => (
+          {props.fields.map((f, i) => (
             <TextField
               key={f.key}
+              autoFocus={i === 0}
               label={f.label}
               required={f.required}
               hint={f.hint}
@@ -148,9 +151,18 @@ function RecordForm(props: {
 /** A button that reveals a create form. */
 function AddRecord(props: { label: string; fields: FieldDef[]; create: (body: Record<string, unknown>) => Promise<unknown>; refresh: () => Promise<void> }) {
   const [open, setOpen] = useState(false);
+  const announce = useContext(Announce);
+  // When the form closes (created or cancelled), focus returns to this button
+  // instead of dropping to <body> (Codex rb-ux-audit, 4).
+  const button = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !open) button.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
   if (!open)
     return (
-      <button type="button" className="add" onClick={() => setOpen(true)}>
+      <button ref={button} type="button" className="add" onClick={() => setOpen(true)}>
         + {props.label}
       </button>
     );
@@ -164,6 +176,7 @@ function AddRecord(props: { label: string; fields: FieldDef[]; create: (body: Re
       onSubmit={async (values) => {
         await props.create(createBody(values, LISTS));
         await props.refresh();
+        announce(`${props.label.replace(/^Add /, 'Added ')}.`);
         return true;
       }}
     />
@@ -196,7 +209,8 @@ function RecordControls(props: {
   name: string;
   editing: boolean;
   setEditing: (v: boolean) => void;
-  onDelete: () => Promise<void>;
+  /** Resolves true when the record was deleted. */
+  onDelete: () => Promise<boolean>;
   children?: ReactNode;
   problem: Problem | null;
   onDismiss: () => void;
@@ -208,6 +222,19 @@ function RecordControls(props: {
   // When the inline form closes (saved or cancelled) its focused control
   // unmounts; hand focus back to Edit instead of dropping it to <body>.
   const edit = useRef<HTMLButtonElement>(null);
+  // A deleted record takes its focused Delete button with it. Focus moves to
+  // the surrounding container's own Add button (the last one inside it), so
+  // the user stays where they were (Codex rb-ux-audit, 4).
+  const del = useRef<HTMLButtonElement>(null);
+  const deleteAndRefocus = async () => {
+    const record = del.current?.closest('.variant, .accomplishment, article, .skill');
+    const container = record?.parentElement?.closest<HTMLElement>('.accomplishment, article, section');
+    if (!(await props.onDelete())) return;
+    requestAnimationFrame(() => {
+      const adds = [...(container?.querySelectorAll<HTMLButtonElement>('button.add') ?? [])].filter((b) => b.offsetParent !== null);
+      adds.at(-1)?.focus();
+    });
+  };
   const wasEditing = useRef(props.editing);
   useEffect(() => {
     if (wasEditing.current && !props.editing && edit.current?.isConnected) edit.current.focus();
@@ -232,7 +259,7 @@ function RecordControls(props: {
         >
           {props.editing ? 'Cancel edit' : 'Edit'}
         </button>
-        <button type="button" className="danger" aria-label={`Delete ${props.name}`} disabled={props.busy} onClick={() => void props.onDelete()}>
+        <button ref={del} type="button" className="danger" aria-label={`Delete ${props.name}`} disabled={props.busy} onClick={() => void deleteAndRefocus()}>
           Delete
         </button>
       </span>
@@ -260,13 +287,20 @@ function useRecord(refresh: () => Promise<void>) {
   }, [notice]);
   const checkedDelete = useCheckedDelete();
   const sharedSave = useSharedSave();
-  const remove = async (...args: Parameters<typeof checkedDelete>) => {
+  const announce = useContext(Announce);
+  const remove = async (...args: Parameters<typeof checkedDelete>): Promise<boolean> => {
     setProblem(null);
     setBusy(true);
     try {
-      if (await checkedDelete(...args)) await refresh();
+      if (!(await checkedDelete(...args))) return false;
+      await refresh();
+      // The type, not the text: the user just pressed "Delete <name>", and the
+      // deleted text must not linger on the page (in the live region).
+      announce(`Deleted ${deleteNoun(args[0].type)}.`);
+      return true;
     } catch (error) {
       setProblem(problemOf(error));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -393,8 +427,8 @@ function ProfileSection({ profile, refresh, notice, onNotice }: { profile: Profi
       >
         <fieldset className="plain" disabled={busy} aria-busy={busy}>
         <div className="fields">
-          {PROFILE_FIELDS.map((f) => (
-            <TextField key={f.key} label={f.label} required={f.required} hint={f.hint} value={values[f.key] ?? ''} onChange={(v) => setValues({ ...values, [f.key]: v })} />
+          {PROFILE_FIELDS.map((f, i) => (
+            <TextField key={f.key} autoFocus={i === 0} label={f.label} required={f.required} hint={f.hint} value={values[f.key] ?? ''} onChange={(v) => setValues({ ...values, [f.key]: v })} />
           ))}
         </div>
         <h3>Education</h3>

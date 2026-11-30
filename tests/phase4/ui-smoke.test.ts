@@ -517,6 +517,38 @@ describe('UI smoke test (built client, real API, headless Chrome)', () => {
     }
   }, STEP);
 
+  it('focus follows create and delete, and both are announced (Codex rb-ux-audit, 4)', async () => {
+    const p = await browser.newPage();
+    try {
+      await p.goto(`${base}/#/library`);
+      await p.waitForFunction(() => document.body.innerText.includes('Shared library'));
+      const focused = () => p.evaluate(() => {
+        const el = document.activeElement as HTMLInputElement | null;
+        return el?.labels?.[0]?.textContent ?? el?.textContent ?? '';
+      });
+      const announced = () => p.$eval('p.visually-hidden[role="status"]', (e) => e.textContent?.trim());
+
+      await p.locator(ariaButton('+ Add skill')).click();
+      expect(await focused()).toBe('Skill *'); // the form opens with focus in its first field
+      await p.locator('form.record-form ::-p-aria([name="Cancel"][role="button"])').click();
+      await p.waitForFunction(() => document.activeElement?.textContent === '+ Add skill'); // and returns it on close
+
+      await p.locator(ariaButton('+ Add skill')).click();
+      await p.keyboard.type('Go');
+      await p.keyboard.press('Enter');
+      await p.waitForFunction(() => document.body.innerText.includes('Go'));
+      await p.waitForFunction(() => document.activeElement?.textContent === '+ Add skill');
+      expect(await announced()).toBe('Added skill.');
+
+      await p.locator(ariaButton('Delete skill Go')).click();
+      await p.locator('dialog[open] ::-p-aria([name="Delete skill"][role="button"])').click();
+      await p.waitForFunction(() => document.activeElement?.textContent === '+ Add skill'); // not dropped to <body>
+      expect(await announced()).toBe('Deleted skill.');
+    } finally {
+      await p.close();
+    }
+  }, STEP);
+
   it('collapsing a long entry keeps an open edit form and its unsaved text (Codex rb-theme-jake-code, 1)', async () => {
     const overflow = [...lib.snapshot().entries.values()].find((e) => e.name === 'Overflow Lab')!;
     const count = [...lib.snapshot().accomplishments.values()].filter((a) => a.entryId === overflow.id).length;
