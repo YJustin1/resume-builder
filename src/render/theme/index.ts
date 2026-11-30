@@ -125,10 +125,14 @@ const SERIF = 'Georgia, "Times New Roman", serif';
 
 // Small caps come only from the Caps face (never font-variant or text-transform),
 // so the PDF text keeps the stored case (§3.6, verified by the D24 spike).
+// Text that cannot fit the line (an unbroken URL, a long location) wraps instead
+// of running past the margin: overflow-wrap breaks only where a line would
+// otherwise overflow, and a right-hand date or location keeps its one-line width
+// up to half the row, so content that fits lays out exactly as before.
 const STYLES = `${FONT_FACES}
 *{box-sizing:border-box}
 html{-webkit-print-color-adjust:exact}
-body{margin:0;font-family:"LM Roman",${SERIF};font-size:11pt;line-height:1.2;color:#000}
+body{margin:0;font-family:"LM Roman",${SERIF};font-size:11pt;line-height:1.2;color:#000;overflow-wrap:anywhere}
 a{color:inherit;text-decoration:none}
 header{text-align:center;margin-bottom:4pt}
 h1{font-family:"LM Roman Caps",${SERIF};font-weight:normal;font-size:24pt;margin:0 0 2pt}
@@ -143,7 +147,7 @@ h2{font-family:"LM Roman Caps",${SERIF};font-weight:normal;font-size:13pt;margin
 .entry{margin:0 0 5pt}
 .head{break-inside:avoid;break-after:avoid}
 .row{display:flex;justify-content:space-between;gap:12pt}
-.row .r{white-space:nowrap}
+.row .r{flex:none;max-width:50%;text-align:right}
 .sub{font-size:10pt;font-style:italic}
 .sub .r{font-style:italic}
 .highlights{padding-left:18pt;margin-top:2pt;font-size:10pt}

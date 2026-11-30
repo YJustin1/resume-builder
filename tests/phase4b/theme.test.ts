@@ -9,10 +9,11 @@ import puppeteer from 'puppeteer';
 import { getDocument, VerbosityLevel, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { resumedPrinter } from '../../src/render/adapter.ts';
 import { elements, parseHtml, textContent } from '../../src/render/dom.ts';
+import { loadFixture } from '../../src/db/seed.ts';
 import { render } from '../../src/render/theme/index.ts';
 import { freshLibrary, readFixture } from '../support/harness.ts';
 import { Api } from '../support/http.ts';
-import { hrefs, listItems, occurrences, printedBulletProblems } from '../support/pdf.ts';
+import { hrefs, listItems, marginProblems, occurrences, printedBulletProblems } from '../support/pdf.ts';
 import { probeRenderer } from '../support/render.ts';
 
 const T28 = readFixture('theme.expected.json');
@@ -165,6 +166,33 @@ describe('T28 theme contract: printing', () => {
       } finally {
         await browser.close();
       }
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'text too long for its line wraps inside the margins: nothing is clipped, shrunk or lost',
+    async () => {
+      // Valid input the API accepts: an unbroken email, URL, location and wording.
+      const input = readFixture('primary.input.json');
+      const word = (seed: string, n: number) => Array.from({ length: n }, (_, i) => seed[i % seed.length]).join('');
+      const email = `${word('reviewer', 90)}@example.com`;
+      const url = `https://example.com/${word('portfolio', 140)}`;
+      const location = word('Northwindcity', 120);
+      const wording = word('Unbrokenwording', 500);
+      input.profile = { ...input.profile, email, url, phone: '+1 555 0100' };
+      input.experiences[0].location = location;
+      input.variants.find((v: { id: string }) => v.id === 'v11').text = wording;
+      const lib = freshLibrary();
+      loadFixture(lib, input);
+      const { pdf } = await new Api(lib).printed('r-security');
+      expect(marginProblems(pdf)).toEqual([]);
+      // Chrome scales an over-wide page down to fit, which would pass the margin
+      // check: the name line's baseline, set by its 24pt size, must not move.
+      const normal = await new Api(freshLibrary('primary.input.json')).printed('r-security');
+      expect(Math.abs(pdf.geometry[0]!.topBaseline - normal.pdf.geometry[0]!.topBaseline)).toBeLessThan(0.01);
+      const unspaced = pdf.text.replace(/\s/g, '');
+      for (const value of [email, url.replace(/^https:\/\//, ''), location, wording]) expect(unspaced).toContain(value);
     },
     TIMEOUT,
   );
