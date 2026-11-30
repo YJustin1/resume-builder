@@ -470,7 +470,7 @@ Requirements:
 | `POST /api/accomplishments/:id/variants`, `PATCH/DELETE /api/variants/:id` | Wording variants |
 | `GET/POST /api/skills`, `PATCH/DELETE /api/skills/:id` | Skills |
 | `GET /api/library` | Nested library for the editor. Every entry, accomplishment, wording variant and skill carries `usage` (the number of saved resumes that use it) and `usedBy` (those resumes' IDs: unique, sorted, `[]` when unused; always `usage === usedBy.length`), so the UI can name the resumes |
-| `POST /api/impact` | Body `{change}`; returns the `impactOf` result (read-only) |
+| `POST /api/impact` | The body **is** the FR-04 change object (not wrapped), e.g. `{"op":"delete","type":"variant","id":"v11"}` → `200 {"affectedResumes":[{"id":"r-security","name":"Security"}],"blocked":true}`; a body that is not a valid change is `400 INVALID_INPUT`. Read-only |
 | `GET/POST /api/resumes`, `GET/PUT/DELETE /api/resumes/:id` | List/create (a new resume is empty); read/replace name + whole configuration; delete |
 | `GET /api/resumes/:id/export/json`, `/preview`, `/export/pdf` | JSON download, HTML preview, PDF download (with the page-count headers) |
 

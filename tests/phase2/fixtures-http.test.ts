@@ -84,6 +84,21 @@ describe('T21 shared correction across three resumes (shared-edit.expected.json)
   });
 });
 
+describe('POST /api/impact contract (SPEC §6)', () => {
+  it('the body is the change itself, exactly as documented; a wrapped change is invalid input (Codex rb-deep-audit, 6)', async () => {
+    const api = new Api(freshLibrary('primary.input.json'));
+    const before = dumpRows(api.lib.db);
+    const change = { op: 'delete', type: 'variant', id: 'v11' };
+    const res = await api.call('POST', '/api/impact', change);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ affectedResumes: [{ id: 'r-security', name: 'Security' }], blocked: true });
+    const wrapped = await api.call('POST', '/api/impact', { change });
+    expect(wrapped.status).toBe(400);
+    expect(wrapped.body.error.code).toBe('INVALID_INPUT');
+    expect(dumpRows(api.lib.db)).toEqual(before); // read-only
+  });
+});
+
 describe('T27 first run (first-run.expected.json)', () => {
   it('from an empty database through profile creation', async () => {
     const fixture = readFixture('first-run.expected.json');
