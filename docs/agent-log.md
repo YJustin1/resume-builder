@@ -396,3 +396,15 @@ Planted faults: a relative `outDir` and a `decodeURIComponent`-only check each f
 - Approve the three candidate goldens in `out/goldens-candidate/` (now with the T23 header note) and copy them into `fixtures/` with an approval line; `npm run check` should then pass in full.
 - Approve `fixtures/theme.expected.json`; visually inspect the new PDFs.
 - Read through the Jake-style sample: its resumes now include some plain `-gen` wordings beside the track-specific ones.
+
+## Writeup slides and demo dry run (2026-12-03)
+
+**Instructions (owner):** "What is left to finish?", "Are all these requirements met?" (course final-project and writeup requirements), "Fix the blockers and weak for now."
+
+**Agent work:**
+- `docs/slides/build.py` now takes the described commit as an argument, computes slide 2's commit and diff numbers from git at that commit, and turns cited paths and commits into GitHub links pinned to it (it exits if a cited path is not in that commit). Rendered with `render.ps1` (PowerPoint); the PDF carries 25 links.
+- Slide 2 states the before/after check (`check:baseline`: 1 stale resume at `start`, 0 here). Slide 3 no longer claims "15 service and 27 HTTP" deletion tests: the HTTP file covers every fixture and now holds 28 tests; the planted-fault numbers (5 of 42 at b48dc31) are unchanged.
+- Golden approval was not done: writing the owner's `# Approved:` line is the owner's decision. Regenerated candidates match `out/goldens-candidate/` exactly, apart from the hand-added T23 note.
+- Clean-start dry run (fresh clone, `PUPPETEER_SKIP_DOWNLOAD=1 npm ci`, `demo:seed`, `demo`, requests with curl): impact preview, 409 `RECORD_IN_USE` naming Security, 2-page overflow PDF with `x-overflow-warning: true`, UI served. The default seed has no wording used by two resumes; the `--jake-style` seed has 25, so slide 1's shared-correction step needs `--jake-style`.
+
+**Open for the owner:** approve the three goldens; rebuild the deck against the resulting commit (`uv run python docs/slides/build.py TEMPLATE.pptx OUT.pptx <sha>`, then `render.ps1`); rehearse live; push; submit.
